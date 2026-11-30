@@ -1,0 +1,286 @@
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { prisma } from "@/lib/prisma";
+import { authenticateUser, registerCustomer } from "@/services/auth.service";
+import { getRevenueReport } from "@/services/report.service";
+import {
+  cancelReservationByOwner,
+  completeReservationByOwner,
+  createOnlineReservation,
+  createWalkInReservation,
+  expireOverduePendingReservations,
+  getAvailableSlots,
+  rescheduleCustomerReservation,
+  uploadPaymentProof,
+  verifyPaymentByOwner,
+} from "@/services/reservation.service";
+
+describe("Integrasi Backend & MySQL: Auth, Booking, Anti-Bentrok, Reschedule, Pembayaran, Walk-In, & Laporan", () => {
+  const testEmail = `test_cust_${Date.now()}@example.com`;
+  const testDate = "2026-12-03"; // H+3 dari 2026-11-30
+  const fixedNow = new Date("2026-11-30T02:00:00.000Z"); // 09:00 WIB
+
+  let customerId: number;
+  let haircutServiceId: number;
+  let smoothingServiceId: number;
+  let productId: number;
+  let initialProductStock: number;
+  const createdReservationIds: number[] = [];
+
+  beforeAll(async () => {
+    const haircut = await prisma.service.findFirstOrThrow({
+      where: { duration_minutes: 60, is_active: true },
+      orderBy: { id: "asc" },
+    });
+    const smoothing = await prisma.service.findFirstOrThrow({
+      where: { duration_minutes: 120, is_active: true },
+      orderBy: { id: "asc" },
+    });
+    const product = await prisma.product.findFirstOrThrow({
+      where: { is_active: true, stock: { gte: 2 } },
+      orderBy: { id: "asc" },
+    });
+
+    haircutServiceId = haircut.id;
+    smoothingServiceId = smoothing.id;
+    productId = product.id;
+    initialProductStock = product.stock;
+  });
+
+  afterAll(async () => {
+    if (createdReservationIds.length > 0) {
+      await prisma.reservation.deleteMany({
+        where: { id: { in: createdReservationIds } },
+      });
+    }
+    if (customerId) {
+      await prisma.user.deleteMany({ where: { id: customerId } });
+    }
+    if (productId) {
+      await prisma.product.update({
+        where: { id: productId },
+        data: { stock: initialProductStock },
+      });
+    }
+    await prisma.$disconnect();
+  });
+
+  it("1. Registrasi pelanggan dan autentikasi (pelanggan & owner)", async () => {
+    const user = await registerCustomer({
+      name: "Pelanggan Uji",
+      email: testEmail,
+      phone: "081234567899",
+      password: "PasswordAman123!",
+    });
+    customerId = user.id;
+    expect(user.role).toBe("CUSTOMER");
+
+    await expect(
+      registerCustomer({
+        name: "Duplikat",
+        email: testEmail,
+        phone: "081234567890",
+        password: "PasswordAman123!",
+      })
+    ).rejects.toMatchObject({ code: "EMAIL_ALREADY_EXISTS" });
+
+    const loggedCustomer = await authenticateUser({
+      identifier: testEmail,
+      password: "PasswordAman123!",
+    });
+    expect(loggedCustomer.id).toBe(customerId);
+
+    const loggedOwner = await authenticateUser({
+      identifier: "owner",
+      password: "OwnerEigib2026!",
+    });
+    expect(loggedOwner.role).toBe("OWNER");
+  });
+
+  it("2. Booking online 2-jam melintasi istirahat Zuhur + add-on produk + anti double-booking", async () => {
+    const res1 = await createOnlineReservation(
+      customerId,
+      {
+        service_id: smoothingServiceId,
+        booking_date: testDate,
+        time_slot: "11:00",
+        haircut_description: "Lurus natural",
+        payment_method: "TRANSFER",
+        products: [{ product_id: productId, quantity: 1 }],
+      },
+      fixedNow
+    );
+    createdReservationIds.push(res1.id);
+
+    expect(res1.status).toBe("PENDING");
+    expect(res1.booking_code).toMatch(/^EIGIB-20261203-\d{3}$/);
+    expect(JSON.parse(res1.locked_slots)).toEqual(["11:00", "13:00"]);
+
+    // Cek stok produk langsung berkurang 1
+    const updatedProduct = await prisma.product.findUniqueOrThrow({
+      where: { id: productId },
+    });
+    expect(updatedProduct.stock).toBe(initialProductStock - 1);
+
+    // Cek slot 13:00 terdeteksi OCCUPIED dan tidak bisa dipesan orang lain
+    const availability = await getAvailableSlots(testDate, haircutServiceId, fixedNow);
+    const slot13 = availability.slots.find((s) => s.time_slot === "13:00");
+    expect(slot13?.available).toBe(false);
+
+    await expect(
+      createOnlineReservation(
+        customerId,
+        {
+          service_id: haircutServiceId,
+          booking_date: testDate,
+          time_slot: "13:00",
+          payment_method: "QRIS",
+          products: [],
+        },
+        fixedNow
+      )
+    ).rejects.toMatchObject({ code: "SLOT_ALREADY_OCCUPIED" });
+  });
+
+  it("3. Upload bukti bayar & verifikasi ditolak mengembalikan stok dan membebaskan slot", async () => {
+    const resId = createdReservationIds[0];
+    const afterProof = await uploadPaymentProof(
+      customerId,
+      resId,
+      "/api/uploads/payments/test-proof.jpg",
+      fixedNow
+    );
+    expect(afterProof.payment?.payment_status).toBe("WAITING_APPROVAL");
+
+    const rejected = await verifyPaymentByOwner(
+      resId,
+      { action: "REJECT", rejection_reason: "Nominal transfer tidak sesuai" },
+      fixedNow
+    );
+    expect(rejected.status).toBe("CANCELLED");
+    expect(rejected.payment?.payment_status).toBe("REJECTED");
+
+    const restoredProduct = await prisma.product.findUniqueOrThrow({
+      where: { id: productId },
+    });
+    expect(restoredProduct.stock).toBe(initialProductStock);
+  });
+
+  it("4. Batas maksimal 1 booking aktif CASH per pelanggan (Opsi A)", async () => {
+    const cash1 = await createOnlineReservation(
+      customerId,
+      {
+        service_id: haircutServiceId,
+        booking_date: testDate,
+        time_slot: "10:00",
+        payment_method: "CASH",
+        products: [],
+      },
+      fixedNow
+    );
+    createdReservationIds.push(cash1.id);
+    expect(cash1.status).toBe("CONFIRMED");
+
+    // Booking CASH kedua saat yang pertama masih aktif harus ditolak
+    await expect(
+      createOnlineReservation(
+        customerId,
+        {
+          service_id: haircutServiceId,
+          booking_date: testDate,
+          time_slot: "14:00",
+          payment_method: "CASH",
+          products: [],
+        },
+        fixedNow
+      )
+    ).rejects.toMatchObject({ code: "ACTIVE_CASH_BOOKING_LIMIT" });
+  });
+
+  it("5. Reschedule bebas dengan batas minimal 1 jam sebelum jadwal", async () => {
+    const cashResId = createdReservationIds[createdReservationIds.length - 1];
+
+    // Gagal jika kurang dari 1 jam sebelum 10:00 WIB pada 2026-12-03 (09:30 WIB = 02:30 UTC)
+    const tooLateNow = new Date("2026-12-03T02:30:00.000Z");
+    await expect(
+      rescheduleCustomerReservation(
+        customerId,
+        cashResId,
+        { booking_date: testDate, time_slot: "16:00" },
+        tooLateNow
+      )
+    ).rejects.toMatchObject({ code: "RESCHEDULE_WINDOW_CLOSED" });
+
+    // Berhasil jika masih >= 1 jam sebelum jadwal (misal 08:30 WIB = 01:30 UTC)
+    const validRescheduleNow = new Date("2026-12-03T01:30:00.000Z");
+    const rescheduled = await rescheduleCustomerReservation(
+      customerId,
+      cashResId,
+      { booking_date: testDate, time_slot: "16:00" },
+      validRescheduleNow
+    );
+    expect(rescheduled.time_slot).toBe("16:00");
+
+    // Batalkan agar slot bersih
+    await cancelReservationByOwner(cashResId, "Cleanup test");
+  });
+
+  it("6. Auto-cancel kedaluwarsa 60 menit (BR-02) membebaskan slot & mengembalikan stok", async () => {
+    const pendingRes = await createOnlineReservation(
+      customerId,
+      {
+        service_id: haircutServiceId,
+        booking_date: testDate,
+        time_slot: "19:00",
+        payment_method: "TRANSFER",
+        products: [{ product_id: productId, quantity: 1 }],
+      },
+      fixedNow
+    );
+    createdReservationIds.push(pendingRes.id);
+
+    const after65Min = new Date(fixedNow.getTime() + 65 * 60 * 1000);
+    const expiredCount = await expireOverduePendingReservations(after65Min);
+    expect(expiredCount).toBeGreaterThanOrEqual(1);
+
+    const reloaded = await prisma.reservation.findUniqueOrThrow({
+      where: { id: pendingRes.id },
+      include: { payment: true },
+    });
+    expect(reloaded.status).toBe("CANCELLED");
+    expect(reloaded.payment?.payment_status).toBe("REJECTED");
+
+    const productAfter = await prisma.product.findUniqueOrThrow({
+      where: { id: productId },
+    });
+    expect(productAfter.stock).toBe(initialProductStock);
+  });
+
+  it("7. Entri Walk-In, selesaikan order, dan agregasi laporan omzet", async () => {
+    const walkIn = await createWalkInReservation(
+      {
+        customer_name: "Tamu Walk-In",
+        customer_phone: "089988776655",
+        service_id: haircutServiceId,
+        booking_date: testDate,
+        time_slot: "20:00",
+        products: [{ product_id: productId, quantity: 1 }],
+      },
+      fixedNow
+    );
+    createdReservationIds.push(walkIn.id);
+    expect(walkIn.source).toBe("WALK_IN");
+    expect(walkIn.status).toBe("CONFIRMED");
+
+    const completed = await completeReservationByOwner(walkIn.id, "CASH", fixedNow);
+    expect(completed.status).toBe("COMPLETED");
+    expect(completed.payment?.payment_status).toBe("PAID");
+
+    const report = await getRevenueReport({
+      start_date: testDate,
+      end_date: testDate,
+    });
+    expect(report.total_completed_reservations).toBeGreaterThanOrEqual(1);
+    expect(report.service_revenue).toBeGreaterThan(0);
+    expect(report.product_revenue).toBeGreaterThan(0);
+  });
+});
