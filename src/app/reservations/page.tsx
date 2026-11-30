@@ -1,11 +1,16 @@
 "use client";
 
-import { motion } from "motion/react";
 import Link from "next/link";
 import { Calendar, Clock, RefreshCw, Scissors, Ticket, Upload } from "lucide-react";
 import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
-import { ViewfinderCrosshairs } from "@/components/MotionPrimitives";
+import {
+  RevealBlock,
+  ScrollCounter,
+  ScrollHairline,
+  ScrollParallaxHeader,
+  ViewfinderCrosshairs,
+} from "@/components/MotionPrimitives";
 
 interface ReservationItem {
   id: number;
@@ -48,10 +53,6 @@ function getNextDates() {
   return Array.from({ length: 8 }, (_, i) =>
     new Date(nowWib.getTime() + i * 24 * 60 * 60 * 1000).toISOString().slice(0, 10)
   );
-}
-
-function formatRupiah(val: number) {
-  return `Rp ${val.toLocaleString("id-ID")}`;
 }
 
 function ReservationsContent() {
@@ -164,7 +165,7 @@ function ReservationsContent() {
 
   if (unauthorized) {
     return (
-      <div className="mx-auto flex min-h-[60dvh] max-w-lg flex-col items-center justify-center px-4 text-center">
+      <RevealBlock className="mx-auto flex min-h-[60dvh] max-w-lg flex-col items-center justify-center px-4 text-center">
         <Ticket className="h-10 w-10 text-[#ea301f]" />
         <h1 className="mt-4 font-display text-3xl font-bold text-[#ffffe3] uppercase">
           Masuk untuk Melihat Tiket
@@ -178,37 +179,36 @@ function ReservationsContent() {
         >
           Masuk ke Akun
         </Link>
-      </div>
+      </RevealBlock>
     );
   }
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-8 sm:px-8 sm:py-12">
-      <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-        <div>
-          <span className="font-mono-tech text-[11px] uppercase tracking-[0.18em] text-[#ea301f]">
-            [ TIKET DIGITAL &amp; RIWAYAT ]
-          </span>
-          <h1 className="mt-1 font-display text-3xl sm:text-5xl font-bold tracking-[-0.04em] text-[#ffffe3] uppercase">
-            Reservasi Saya
-          </h1>
-        </div>
-        <div className="flex gap-2">
-          <button
-            type="button"
-            onClick={fetchReservations}
-            className="inline-flex min-h-[44px] items-center gap-2 border border-[#ffffe3]/20 bg-[#111111] px-4 py-2 font-mono-tech text-xs text-[#ffffe3] press-tactile"
-          >
-            <RefreshCw className="h-3.5 w-3.5" /> Muat Ulang
-          </button>
-          <Link
-            href="/booking"
-            className="inline-flex min-h-[44px] items-center bg-[#ea301f] px-4 py-2 font-mono-tech text-xs font-semibold uppercase text-[#ffffe3] press-tactile"
-          >
-            + Booking Baru
-          </Link>
-        </div>
-      </div>
+      <ScrollParallaxHeader
+        eyebrow="[ TIKET DIGITAL & RIWAYAT ]"
+        title="Reservasi"
+        accentWord="saya"
+        exposureLabel="TICKET // LOGS"
+        subtitle="Pantau status konfirmasi, unggah bukti pembayaran QRIS/Transfer, atau atur ulang jadwal."
+        action={
+          <div className="flex gap-2">
+            <button
+              type="button"
+              onClick={fetchReservations}
+              className="inline-flex min-h-[44px] items-center gap-2 border border-[#ffffe3]/20 bg-[#111111] px-4 py-2 font-mono-tech text-xs text-[#ffffe3] press-tactile"
+            >
+              <RefreshCw className="h-3.5 w-3.5" /> Muat Ulang
+            </button>
+            <Link
+              href="/booking"
+              className="inline-flex min-h-[44px] items-center bg-[#ea301f] px-4 py-2 font-mono-tech text-xs font-semibold uppercase text-[#ffffe3] press-tactile"
+            >
+              + Booking Baru
+            </Link>
+          </div>
+        }
+      />
 
       {loading ? (
         <div className="space-y-4">
@@ -217,7 +217,7 @@ function ReservationsContent() {
           ))}
         </div>
       ) : items.length === 0 ? (
-        <div className="border border-[#ffffe3]/15 bg-[#111111] p-10 text-center">
+        <RevealBlock className="border border-[#ffffe3]/15 bg-[#111111] p-10 text-center">
           <Scissors className="mx-auto h-8 w-8 text-[#a3a3a3]" />
           <p className="mt-3 font-display text-xl font-bold text-[#ffffe3]">
             Belum Ada Reservasi
@@ -231,10 +231,10 @@ function ReservationsContent() {
           >
             Pesan Sekarang
           </Link>
-        </div>
+        </RevealBlock>
       ) : (
         <div className="space-y-5">
-          {items.map((item) => {
+          {items.map((item, idx) => {
             const locked: string[] = (() => {
               try {
                 return JSON.parse(item.locked_slots);
@@ -251,59 +251,60 @@ function ReservationsContent() {
               item.status === "PENDING" || item.status === "CONFIRMED";
 
             return (
-              <motion.article
-                key={item.id}
-                initial={{ opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                className="relative border border-[#ffffe3]/20 bg-[#111111] p-5 sm:p-6"
-              >
-                <ViewfinderCrosshairs />
+              <RevealBlock key={item.id} delay={Math.min(idx * 0.05, 0.25)}>
+                <article className="group relative overflow-hidden border border-[#ffffe3]/20 bg-[#111111] p-5 sm:p-6 transition-colors duration-200 hover:border-[#ffffe3]/40">
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-y-0 left-0 w-1 origin-top scale-y-0 bg-[#ea301f] transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:scale-y-100"
+                  />
+                  <ViewfinderCrosshairs />
 
-                <div className="flex flex-col justify-between gap-3 border-b border-[#ffffe3]/15 pb-4 sm:flex-row sm:items-center">
-                  <div>
-                    <span className="font-mono-tech text-xs font-bold tracking-wider text-[#ea301f]">
-                      {item.booking_code}
-                    </span>
-                    <h2 className="mt-0.5 font-display text-xl font-bold text-[#ffffe3]">
-                      {item.service.name}
-                    </h2>
-                  </div>
-
-                  <div className="flex flex-wrap gap-2 font-mono-tech text-[11px] uppercase">
-                    <span
-                      className={`px-2.5 py-1 font-semibold ${
-                        item.status === "CONFIRMED"
-                          ? "bg-emerald-500/20 text-emerald-300"
-                          : item.status === "COMPLETED"
-                          ? "bg-[#ffffe3]/15 text-[#ffffe3]"
-                          : item.status === "CANCELLED"
-                          ? "bg-[#ea301f]/20 text-[#ea301f]"
-                          : "bg-amber-500/20 text-amber-300"
-                      }`}
-                    >
-                      {item.status}
-                    </span>
-                    {item.payment && (
-                      <span className="border border-[#ffffe3]/20 px-2.5 py-1 text-[#d4d4d4]">
-                        {item.payment.payment_method} · {item.payment.payment_status}
+                  <div className="flex flex-col justify-between gap-3 pb-4 sm:flex-row sm:items-center">
+                    <div>
+                      <span className="font-mono-tech text-xs font-bold tracking-wider text-[#ea301f]">
+                        {item.booking_code}
                       </span>
-                    )}
-                  </div>
-                </div>
+                      <h2 className="mt-0.5 font-display text-xl font-bold text-[#ffffe3]">
+                        {item.service.name}
+                      </h2>
+                    </div>
 
-                <div className="mt-4 grid grid-cols-1 gap-3 text-sm sm:grid-cols-3">
-                  <div className="flex items-center gap-2 font-mono-tech text-xs text-[#d4d4d4]">
-                    <Calendar className="h-4 w-4 text-[#ea301f]" />
-                    <span>{dateDisplay}</span>
+                    <div className="flex flex-wrap gap-2 font-mono-tech text-[11px] uppercase">
+                      <span
+                        className={`px-2.5 py-1 font-semibold ${
+                          item.status === "CONFIRMED"
+                            ? "bg-emerald-500/20 text-emerald-300"
+                            : item.status === "COMPLETED"
+                            ? "bg-[#ffffe3]/15 text-[#ffffe3]"
+                            : item.status === "CANCELLED"
+                            ? "bg-[#ea301f]/20 text-[#ea301f]"
+                            : "bg-amber-500/20 text-amber-300"
+                        }`}
+                      >
+                        {item.status}
+                      </span>
+                      {item.payment && (
+                        <span className="border border-[#ffffe3]/20 px-2.5 py-1 text-[#d4d4d4]">
+                          {item.payment.payment_method} · {item.payment.payment_status}
+                        </span>
+                      )}
+                    </div>
                   </div>
-                  <div className="flex items-center gap-2 font-mono-tech text-xs text-[#d4d4d4]">
-                    <Clock className="h-4 w-4 text-[#ea301f]" />
-                    <span>{locked.join(" & ")} WIB</span>
+                  <ScrollHairline color="bg-[#ffffe3]/15" />
+
+                  <div className="mt-4 grid grid-cols-1 gap-3 text-sm sm:grid-cols-3">
+                    <div className="flex items-center gap-2 font-mono-tech text-xs text-[#d4d4d4]">
+                      <Calendar className="h-4 w-4 text-[#ea301f]" />
+                      <span>{dateDisplay}</span>
+                    </div>
+                    <div className="flex items-center gap-2 font-mono-tech text-xs text-[#d4d4d4]">
+                      <Clock className="h-4 w-4 text-[#ea301f]" />
+                      <span>{locked.join(" & ")} WIB</span>
+                    </div>
+                    <div className="font-mono-tech text-sm font-bold text-[#ffffe3] sm:text-right">
+                      <ScrollCounter value={item.total_amount} prefix="Rp " />
+                    </div>
                   </div>
-                  <div className="font-mono-tech text-sm font-bold text-[#ffffe3] sm:text-right">
-                    {formatRupiah(item.total_amount)}
-                  </div>
-                </div>
 
                 {item.haircut_description && (
                   <p className="mt-3 border-l-2 border-[#ea301f] bg-[#09080a] px-3 py-2 text-xs text-[#d4d4d4]">
@@ -362,7 +363,8 @@ function ReservationsContent() {
                     )}
                   </div>
                 )}
-              </motion.article>
+                </article>
+              </RevealBlock>
             );
           })}
         </div>

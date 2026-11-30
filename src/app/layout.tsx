@@ -9,7 +9,10 @@ import {
   Share_Tech_Mono,
   Source_Serif_4,
 } from "next/font/google";
-import { ScrollProgressLine } from "@/components/MotionPrimitives";
+import {
+  BottomProgressiveBlur,
+  ScrollProgressLine,
+} from "@/components/MotionPrimitives";
 import { Navbar } from "@/components/Navbar";
 import { Preloader } from "@/components/Preloader";
 import { Providers } from "@/components/Providers";
@@ -106,6 +109,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <Navbar />
           <main className="flex-1">{children}</main>
           <PublicFooters />
+          <BottomProgressiveBlur />
         </Providers>
       </body>
     </html>

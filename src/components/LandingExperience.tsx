@@ -1,17 +1,22 @@
 "use client";
 
-import { motion, useScroll, useTransform } from "motion/react";
+import { motion, useReducedMotion, useScroll, useTransform } from "motion/react";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight, Clock, MapPin, Phone, Plus, Scissors, Sparkles } from "lucide-react";
 import { useRef, useState } from "react";
 import { LinieFaqSection } from "./LinieFaqSection";
 import {
+  FannedCard,
   KineticSplitText,
+  ParallaxExposureRuler,
   RevealBlock,
+  ScrollCounter,
+  ScrollHairline,
   ScrollScrubStatement,
   ShowcaseScrollSplit,
   ViewfinderCrosshairs,
+  WaterfallColumn,
 } from "./MotionPrimitives";
 
 export interface PublicServiceItem {
@@ -65,10 +70,6 @@ const BOOKING_STEPS = [
   },
 ];
 
-function formatRupiah(amount: number): string {
-  return `Rp ${amount.toLocaleString("id-ID")}`;
-}
-
 export function LandingExperience({
   shop,
   services,
@@ -79,12 +80,22 @@ export function LandingExperience({
   products: PublicProductItem[];
 }) {
   const heroRef = useRef<HTMLElement>(null);
+  const servicesSectionRef = useRef<HTMLElement>(null);
+  const shouldReduce = useReducedMotion();
+
   const { scrollYProgress: heroScroll } = useScroll({
     target: heroRef,
     offset: ["start start", "end start"],
   });
   const heroScale = useTransform(heroScroll, [0, 1], [1, 0.96]);
   const heroOpacity = useTransform(heroScroll, [0, 0.85], [1, 0.45]);
+  const heroY = useTransform(heroScroll, [0, 1], [0, 44]);
+  const heroCardY = useTransform(heroScroll, [0, 1], [0, -26]);
+
+  const { scrollYProgress: servicesProgress } = useScroll({
+    target: servicesSectionRef,
+    offset: ["start 80%", "end 60%"],
+  });
 
   const [activeStep, setActiveStep] = useState(0);
 
@@ -124,24 +135,19 @@ export function LandingExperience({
         />
 
         <motion.div
-          style={{ scale: heroScale, opacity: heroOpacity }}
+          style={shouldReduce ? undefined : { scale: heroScale, opacity: heroOpacity }}
           className="mx-auto flex w-full max-w-[1600px] flex-1 flex-col justify-between px-4 py-8 sm:px-8 sm:py-12 lg:px-12"
         >
-          {/* Top Viewfinder Micro Header */}
-          <div className="flex items-center justify-between font-mono-tech text-[11px] uppercase tracking-[0.18em] text-[#a3a3a3]">
-            <span className="flex items-center gap-2">
-              <span className="inline-block h-2 w-2 bg-[#ea301f]" />
-              [ EIGIB · BELIMBING PADANG ]
-            </span>
-            <span className="hidden sm:inline">
-              3 . . 2 . . 1 . . 0 . . 1 . . 2 . . 3
-            </span>
-          </div>
+          {/* Top Viewfinder Micro Header (DG Cinema Scrolling Exposure Gauge) */}
+          <ParallaxExposureRuler label="EIGIB · BELIMBING PADANG" />
 
           {/* Center Hero Grid: Display Statement + Floating Availability Card */}
           <div className="my-8 grid grid-cols-1 items-end gap-8 lg:grid-cols-12 lg:gap-6">
-            {/* Left 8 cols: Monumental Dual-Tone Typography */}
-            <div className="lg:col-span-8">
+            {/* Left 8 cols: Monumental Dual-Tone Typography with Parallax Depth */}
+            <motion.div
+              style={shouldReduce ? undefined : { y: heroY }}
+              className="lg:col-span-8 will-change-transform"
+            >
               <motion.div
                 initial={{ opacity: 0, y: 18 }}
                 animate={{ opacity: 1, y: 0 }}
@@ -203,18 +209,19 @@ export function LandingExperience({
                   Lihat Tarif & Layanan
                 </Link>
               </motion.div>
-            </div>
+            </motion.div>
 
-            {/* Right 4 cols: Floating Availability Card (Mugen Studio Sarah Park card motif) */}
+            {/* Right 4 cols: Floating Availability Card (Mugen Studio Sarah Park + Counter-Parallax) */}
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
+              style={shouldReduce ? undefined : { y: heroCardY }}
               transition={{
                 duration: 0.45,
                 delay: 0.18,
                 ease: [0.23, 1, 0.32, 1],
               }}
-              className="lg:col-span-4"
+              className="lg:col-span-4 will-change-transform"
             >
               <div className="relative border border-[#ffffe3]/25 bg-[#09080a] p-5">
                 <ViewfinderCrosshairs />
@@ -253,9 +260,14 @@ export function LandingExperience({
                 <div className="mt-4 flex items-center justify-between border-b border-[#ffffe3]/15 pb-4">
                   <div>
                     <p className="font-mono-tech text-xs text-[#ffffe3]">
-                      {shop.is_open
-                        ? `${shop.availableSlotsTodayCount} slot tersedia hari ini`
-                        : "Booking dijeda"}
+                      {shop.is_open ? (
+                        <>
+                          <ScrollCounter value={shop.availableSlotsTodayCount} format="plain" />{" "}
+                          slot tersedia hari ini
+                        </>
+                      ) : (
+                        "Booking dijeda"
+                      )}
                     </p>
                     <p className="mt-0.5 font-mono-tech text-[11px] text-[#a3a3a3]">
                       {shop.open_time} – {shop.close_time} WIB
@@ -288,7 +300,7 @@ export function LandingExperience({
                 <div className="mt-4 flex items-center justify-between font-mono-tech text-xs">
                   <span className="text-[#a3a3a3]">Cukur mulai dari</span>
                   <span className="text-sm font-bold text-[#ffffe3]">
-                    Rp 20.000
+                    <ScrollCounter value={20000} prefix="Rp " />
                   </span>
                 </div>
 
@@ -318,37 +330,37 @@ export function LandingExperience({
         </div>
       </section>
 
-      {/* 2. METADATA BAR 4-KOLOM (Elian Kent) */}
+      {/* 2. METADATA BAR 4-KOLOM (Elian Kent Staggered Grid + Hairline Sweep) */}
       <section className="border-b border-[#ffffe3]/15 bg-[#09080a]">
         <div className="mx-auto grid max-w-[1600px] grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-[#ffffe3]/15">
-          <div className="p-5 sm:p-6">
+          <RevealBlock delay={0} className="p-5 sm:p-6">
             <div className="flex items-center gap-2 font-mono-tech text-[11px] uppercase tracking-wider text-[#a3a3a3]">
               <MapPin className="h-3.5 w-3.5 text-[#ea301f]" /> Lokasi Toko
             </div>
             <p className="mt-2 font-display text-base font-semibold text-[#ffffe3]">
               Jl. Mangga 1 No. 206, Belimbing, Padang
             </p>
-          </div>
+          </RevealBlock>
 
-          <div className="p-5 sm:p-6">
+          <RevealBlock delay={0.06} className="p-5 sm:p-6">
             <div className="flex items-center gap-2 font-mono-tech text-[11px] uppercase tracking-wider text-[#a3a3a3]">
               <Clock className="h-3.5 w-3.5 text-[#ea301f]" /> Jam Operasional
             </div>
             <p className="mt-2 font-display text-base font-semibold text-[#ffffe3]">
               {shop.open_time} – {shop.close_time} WIB (Jeda Sholat 12/15/18)
             </p>
-          </div>
+          </RevealBlock>
 
-          <div className="p-5 sm:p-6">
+          <RevealBlock delay={0.12} className="p-5 sm:p-6">
             <div className="flex items-center gap-2 font-mono-tech text-[11px] uppercase tracking-wider text-[#a3a3a3]">
               <Scissors className="h-3.5 w-3.5 text-[#ea301f]" /> Aturan Kursi
             </div>
             <p className="mt-2 font-display text-base font-semibold text-[#ffffe3]">
               1 Kursi · Anti Double-Booking
             </p>
-          </div>
+          </RevealBlock>
 
-          <div className="p-5 sm:p-6">
+          <RevealBlock delay={0.18} className="p-5 sm:p-6">
             <div className="flex items-center gap-2 font-mono-tech text-[11px] uppercase tracking-wider text-[#a3a3a3]">
               <Phone className="h-3.5 w-3.5 text-[#ea301f]" /> WhatsApp Resmi
             </div>
@@ -360,8 +372,9 @@ export function LandingExperience({
             >
               0821-7506-6596 ↗
             </a>
-          </div>
+          </RevealBlock>
         </div>
+        <ScrollHairline color="bg-[#ea301f]/35" />
       </section>
 
       {/* 3. SCROLL-SCRUBBED STATEMENT (Elian Kent) */}
@@ -399,33 +412,39 @@ export function LandingExperience({
             <span className="text-[#ffffe3]">45–120 MENIT</span>
           </div>
           <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-3">
-            <div className="border border-[#ffffe3]/15 bg-[#09080a] p-4">
-              <p className="font-mono-tech text-[11px] text-[#ea301f]">01</p>
-              <p className="mt-1 font-display text-base font-bold text-[#ffffe3]">
-                Konsultasi Model
-              </p>
-              <p className="mt-1 text-xs text-[#a3a3a3]">
-                Tulis catatan potongan langsung saat booking.
-              </p>
-            </div>
-            <div className="border border-[#ffffe3]/15 bg-[#09080a] p-4">
-              <p className="font-mono-tech text-[11px] text-[#ea301f]">02</p>
-              <p className="mt-1 font-display text-base font-bold text-[#ffffe3]">
-                1 Kursi Terkunci
-              </p>
-              <p className="mt-1 text-xs text-[#a3a3a3]">
-                Sinkron antara online &amp; tamu walk-in.
-              </p>
-            </div>
-            <div className="border border-[#ffffe3]/15 bg-[#09080a] p-4">
-              <p className="font-mono-tech text-[11px] text-[#ea301f]">03</p>
-              <p className="mt-1 font-display text-base font-bold text-[#ffffe3]">
-                Hair Care Siap Ambil
-              </p>
-              <p className="mt-1 text-xs text-[#a3a3a3]">
-                Pomade, clay &amp; serum diserahkan di toko.
-              </p>
-            </div>
+            <FannedCard index={0}>
+              <div className="h-full border border-[#ffffe3]/15 bg-[#09080a] p-4 transition-colors duration-200 hover:border-[#ea301f]/60">
+                <p className="font-mono-tech text-[11px] text-[#ea301f]">01</p>
+                <p className="mt-1 font-display text-base font-bold text-[#ffffe3]">
+                  Konsultasi Model
+                </p>
+                <p className="mt-1 text-xs text-[#a3a3a3]">
+                  Tulis catatan potongan langsung saat booking.
+                </p>
+              </div>
+            </FannedCard>
+            <FannedCard index={1}>
+              <div className="h-full border border-[#ffffe3]/15 bg-[#09080a] p-4 transition-colors duration-200 hover:border-[#ea301f]/60">
+                <p className="font-mono-tech text-[11px] text-[#ea301f]">02</p>
+                <p className="mt-1 font-display text-base font-bold text-[#ffffe3]">
+                  1 Kursi Terkunci
+                </p>
+                <p className="mt-1 text-xs text-[#a3a3a3]">
+                  Sinkron antara online &amp; tamu walk-in.
+                </p>
+              </div>
+            </FannedCard>
+            <FannedCard index={2}>
+              <div className="h-full border border-[#ffffe3]/15 bg-[#09080a] p-4 transition-colors duration-200 hover:border-[#ea301f]/60">
+                <p className="font-mono-tech text-[11px] text-[#ea301f]">03</p>
+                <p className="mt-1 font-display text-base font-bold text-[#ffffe3]">
+                  Hair Care Siap Ambil
+                </p>
+                <p className="mt-1 text-xs text-[#a3a3a3]">
+                  Pomade, clay &amp; serum diserahkan di toko.
+                </p>
+              </div>
+            </FannedCard>
           </div>
         </div>
       </ShowcaseScrollSplit>
@@ -433,104 +452,131 @@ export function LandingExperience({
       {/* 4. DAFTAR LAYANAN & TARIF (Astrox + Mugen Sticky Header + Kinetic Hover) */}
       <section
         id="layanan"
+        ref={servicesSectionRef}
         className="border-t border-[#ffffe3]/15 bg-[#111111] py-16 sm:py-24"
       >
         <div className="mx-auto max-w-[1600px] px-4 sm:px-8 lg:px-12">
           <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
-            {/* Left Sticky Heading */}
+            {/* Left Sticky Heading with Vertical Scroll Progress Rail */}
             <div className="lg:col-span-4 lg:sticky lg:top-24 lg:self-start">
-              <h2 className="font-display text-4xl sm:text-6xl font-bold leading-[0.92] tracking-[-0.04em] text-[#ffffe3] uppercase">
-                Layanan{" "}
-                <span className="font-editorial-italic font-semibold lowercase text-[#ea301f]">
-                  &amp; tarif
-                </span>
-              </h2>
-              <p className="mt-4 text-sm sm:text-base text-[#a3a3a3] leading-relaxed">
-                Seluruh daftar layanan langsung terhubung ke sistem jadwal. Layanan
-                perawatan 120 menit yang dimulai sebelum waktu sholat akan dijeda
-                otomatis dan dilanjutkan di sesi aktif berikutnya.
-              </p>
-              <Link
-                href="/booking"
-                data-cursor="cta"
-                data-cursor-label="BOOKING ↗"
-                className="mt-6 inline-flex min-h-[44px] items-center gap-2 border border-[#ffffe3]/25 bg-[#09080a] px-5 py-2.5 font-mono-tech text-xs uppercase text-[#ffffe3] press-tactile hover:border-[#ea301f] hover:bg-[#ea301f]"
-              >
-                Pilih Jadwal Sekarang <ArrowUpRight className="h-4 w-4" />
-              </Link>
+              <RevealBlock>
+                <h2 className="font-display text-4xl sm:text-6xl font-bold leading-[0.92] tracking-[-0.04em] text-[#ffffe3] uppercase">
+                  Layanan{" "}
+                  <span className="font-editorial-italic font-semibold lowercase text-[#ea301f]">
+                    &amp; tarif
+                  </span>
+                </h2>
+                <ScrollHairline className="mt-5" color="bg-[#ffffe3]/20" />
+                <div className="mt-4 flex gap-3">
+                  <div
+                    aria-hidden="true"
+                    className="relative hidden sm:block w-[2px] shrink-0 overflow-hidden bg-[#ffffe3]/15"
+                  >
+                    <motion.div
+                      style={
+                        shouldReduce
+                          ? { scaleY: 1 }
+                          : { scaleY: servicesProgress }
+                      }
+                      className="h-full w-full origin-top bg-[#ea301f]"
+                    />
+                  </div>
+                  <p className="text-sm sm:text-base text-[#a3a3a3] leading-relaxed">
+                    Seluruh daftar layanan langsung terhubung ke sistem jadwal. Layanan
+                    perawatan 120 menit yang dimulai sebelum waktu sholat akan dijeda
+                    otomatis dan dilanjutkan di sesi aktif berikutnya.
+                  </p>
+                </div>
+                <Link
+                  href="/booking"
+                  data-cursor="cta"
+                  data-cursor-label="BOOKING ↗"
+                  className="mt-6 inline-flex min-h-[44px] items-center gap-2 border border-[#ffffe3]/25 bg-[#09080a] px-5 py-2.5 font-mono-tech text-xs uppercase text-[#ffffe3] press-tactile hover:border-[#ea301f] hover:bg-[#ea301f]"
+                >
+                  Pilih Jadwal Sekarang <ArrowUpRight className="h-4 w-4" />
+                </Link>
+              </RevealBlock>
             </div>
 
             {/* Right Interactive Service Directory */}
             <div className="lg:col-span-8 divide-y divide-[#ffffe3]/15 border-t border-b border-[#ffffe3]/15">
               {services.map((srv, idx) => (
-                <Link
+                <RevealBlock
                   key={srv.id}
-                  href={`/booking?serviceId=${srv.id}`}
-                  data-cursor="service"
-                  data-cursor-label="PILIH ↗"
-                  className="group relative flex flex-col justify-between gap-4 overflow-hidden py-6 px-3 sm:flex-row sm:items-center sm:px-5 press-tactile"
+                  delay={Math.min(idx * 0.04, 0.22)}
                 >
-                  {/* GPU sweep highlight bar on desktop hover */}
-                  <span
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-y-0 left-0 w-1 origin-left scale-y-0 bg-[#ea301f] transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] md:group-hover:scale-y-100"
-                  />
-                  <span
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-0 bg-[#171717] opacity-0 transition-opacity duration-200 md:group-hover:opacity-100"
-                  />
+                  <Link
+                    href={`/booking?serviceId=${srv.id}`}
+                    data-cursor="service"
+                    data-cursor-label="PILIH ↗"
+                    className="group relative flex flex-col justify-between gap-4 overflow-hidden py-6 px-3 sm:flex-row sm:items-center sm:px-5 press-tactile"
+                  >
+                    {/* GPU sweep highlight bar on desktop hover */}
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-y-0 left-0 w-1 origin-left scale-y-0 bg-[#ea301f] transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] md:group-hover:scale-y-100"
+                    />
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-0 bg-[#171717] opacity-0 transition-opacity duration-200 md:group-hover:opacity-100"
+                    />
 
-                  <div className="relative z-10 flex items-start gap-4">
-                    <span className="font-mono-tech text-xs font-semibold text-[#ea301f] pt-1 transition-transform duration-200 md:group-hover:translate-x-1">
-                      {String(idx + 1).padStart(2, "0")}.
-                    </span>
-                    <div>
-                      <h3 className="font-display text-xl sm:text-2xl font-bold tracking-[-0.02em] text-[#ffffe3]">
-                        <KineticSplitText text={srv.name} />
-                      </h3>
-                      {srv.description && (
-                        <p className="mt-1 max-w-xl text-sm text-[#a3a3a3]">
-                          {srv.description}
-                        </p>
-                      )}
+                    <div className="relative z-10 flex items-start gap-4">
+                      <span className="font-mono-tech text-xs font-semibold text-[#ea301f] pt-1 transition-transform duration-200 md:group-hover:translate-x-1">
+                        {String(idx + 1).padStart(2, "0")}.
+                      </span>
+                      <div>
+                        <h3 className="font-display text-xl sm:text-2xl font-bold tracking-[-0.02em] text-[#ffffe3]">
+                          <KineticSplitText text={srv.name} />
+                        </h3>
+                        {srv.description && (
+                          <p className="mt-1 max-w-xl text-sm text-[#a3a3a3]">
+                            {srv.description}
+                          </p>
+                        )}
+                      </div>
                     </div>
-                  </div>
 
-                  <div className="relative z-10 flex items-center justify-between gap-4 sm:justify-end pl-8 sm:pl-0 shrink-0">
-                    {/* Astrox-inspired tilted quick badge on hover */}
-                    <span className="hidden lg:inline-block border border-[#ea301f] bg-[#ea301f]/15 px-2 py-0.5 font-mono-tech text-[10px] font-bold uppercase text-[#ea301f] opacity-0 scale-95 -rotate-3 transition-[opacity,transform] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:opacity-100 group-hover:scale-100 group-hover:rotate-[-4deg]">
-                      BOOK SLOT
-                    </span>
-                    <span className="border border-[#ffffe3]/20 bg-[#09080a] px-2.5 py-1 font-mono-tech text-[11px] uppercase text-[#a3a3a3]">
-                      {srv.duration_minutes} MENIT
-                    </span>
-                    <span className="font-mono-tech text-base sm:text-lg font-bold text-[#ffffe3]">
-                      {formatRupiah(srv.price)}
-                    </span>
-                    <ArrowUpRight className="h-4 w-4 text-[#a3a3a3] transition-transform duration-150 md:group-hover:translate-x-1 md:group-hover:-translate-y-1 md:group-hover:text-[#ea301f]" />
-                  </div>
-                </Link>
+                    <div className="relative z-10 flex items-center justify-between gap-4 sm:justify-end pl-8 sm:pl-0 shrink-0">
+                      {/* Astrox-inspired tilted quick badge on hover */}
+                      <span className="hidden lg:inline-block border border-[#ea301f] bg-[#ea301f]/15 px-2 py-0.5 font-mono-tech text-[10px] font-bold uppercase text-[#ea301f] opacity-0 scale-95 -rotate-3 transition-[opacity,transform] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:opacity-100 group-hover:scale-100 group-hover:rotate-[-4deg]">
+                        BOOK SLOT
+                      </span>
+                      <span className="border border-[#ffffe3]/20 bg-[#09080a] px-2.5 py-1 font-mono-tech text-[11px] uppercase text-[#a3a3a3]">
+                        {srv.duration_minutes} MENIT
+                      </span>
+                      <span className="font-mono-tech text-base sm:text-lg font-bold text-[#ffffe3]">
+                        <ScrollCounter value={srv.price} prefix="Rp " />
+                      </span>
+                      <ArrowUpRight className="h-4 w-4 text-[#a3a3a3] transition-transform duration-150 md:group-hover:translate-x-1 md:group-hover:-translate-y-1 md:group-hover:text-[#ea301f]" />
+                    </div>
+                  </Link>
+                </RevealBlock>
               ))}
             </div>
           </div>
         </div>
       </section>
 
-      {/* 5. ALUR BOOKING 4 LANGKAH (Mugen Horizontal Accordion) */}
+      {/* 5. ALUR BOOKING 4 LANGKAH (Mugen Horizontal Accordion + Scroll Reveal) */}
       <section className="border-t border-[#ffffe3]/15 bg-[#09080a] py-16 sm:py-24">
         <div className="mx-auto max-w-[1600px] px-4 sm:px-8 lg:px-12">
-          <div className="mb-10 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-            <h2 className="font-display text-4xl sm:text-5xl font-bold tracking-[-0.04em] text-[#ffffe3]">
-              Alur booking{" "}
-              <span className="text-[#a3a3a3]">cepat &amp; jelas.</span>
-            </h2>
-            <span className="font-mono-tech text-xs text-[#a3a3a3]">
-              Klik langkah untuk melihat detail
-            </span>
-          </div>
+          <RevealBlock>
+            <div className="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+              <h2 className="font-display text-4xl sm:text-5xl font-bold tracking-[-0.04em] text-[#ffffe3]">
+                Alur booking{" "}
+                <span className="text-[#a3a3a3]">cepat &amp; jelas.</span>
+              </h2>
+              <span className="font-mono-tech text-xs text-[#a3a3a3]">
+                Klik langkah untuk melihat detail
+              </span>
+            </div>
+          </RevealBlock>
+          <ScrollHairline className="mb-10" color="bg-[#ffffe3]/15" />
 
           {/* Desktop Horizontal Expandable Cards */}
-          <div className="hidden lg:flex h-[320px] gap-3">
+          <RevealBlock delay={0.08}>
+            <div className="hidden lg:flex h-[320px] gap-3">
             {BOOKING_STEPS.map((step, idx) => {
               const isActive = activeStep === idx;
               return (
@@ -578,7 +624,8 @@ export function LandingExperience({
                 </motion.button>
               );
             })}
-          </div>
+            </div>
+          </RevealBlock>
 
           {/* Mobile/Android Clean Stacked Step Switcher */}
           <div className="flex flex-col gap-2 lg:hidden">
@@ -620,98 +667,103 @@ export function LandingExperience({
         </div>
       </section>
 
-      {/* 6. KATALOG PRODUK HAIR CARE (RAWLINE Sharp Grid) */}
+      {/* 6. KATALOG PRODUK HAIR CARE (RAWLINE Sharp Grid + Waterfall Parallax) */}
       <section
         id="produk"
         className="border-t border-[#ffffe3]/15 bg-[#111111] py-16 sm:py-24"
       >
         <div className="mx-auto max-w-[1600px] px-4 sm:px-8 lg:px-12">
-          <div className="mb-10 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-            <div>
-              <h2 className="font-display text-4xl sm:text-6xl font-bold tracking-[-0.04em] text-[#ffffe3] uppercase">
-                <span className="font-editorial-italic font-semibold lowercase text-[#ea301f] mr-3">
-                  hair care
-                </span>
-                KATALOG
-              </h2>
-              <p className="mt-3 max-w-xl text-sm sm:text-base text-[#a3a3a3]">
-                Produk perawatan rambut yang tersedia di etalase barbershop. Dapat
-                ditambahkan saat memesan jadwal dan diambil langsung setelah cukur.
-              </p>
+          <RevealBlock>
+            <div className="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+              <div>
+                <h2 className="font-display text-4xl sm:text-6xl font-bold tracking-[-0.04em] text-[#ffffe3] uppercase">
+                  <span className="font-editorial-italic font-semibold lowercase text-[#ea301f] mr-3">
+                    hair care
+                  </span>
+                  KATALOG
+                </h2>
+                <p className="mt-3 max-w-xl text-sm sm:text-base text-[#a3a3a3]">
+                  Produk perawatan rambut yang tersedia di etalase barbershop. Dapat
+                  ditambahkan saat memesan jadwal dan diambil langsung setelah cukur.
+                </p>
+              </div>
+              <Link
+                href="/booking"
+                className="inline-flex min-h-[44px] items-center gap-2 border border-[#ffffe3]/25 px-4 py-2 font-mono-tech text-xs uppercase text-[#ffffe3] press-tactile hover:border-[#ea301f] hover:text-[#ea301f]"
+              >
+                Tambah saat Booking <ArrowUpRight className="h-4 w-4" />
+              </Link>
             </div>
-            <Link
-              href="/booking"
-              className="inline-flex min-h-[44px] items-center gap-2 border border-[#ffffe3]/25 px-4 py-2 font-mono-tech text-xs uppercase text-[#ffffe3] press-tactile hover:border-[#ea301f] hover:text-[#ea301f]"
-            >
-              Tambah saat Booking <ArrowUpRight className="h-4 w-4" />
-            </Link>
-          </div>
+          </RevealBlock>
+          <ScrollHairline className="mb-10" color="bg-[#ffffe3]/15" />
 
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {products.map((prod, idx) => {
               const outOfStock = prod.stock <= 0;
               return (
-                <RevealBlock key={prod.id} delay={Math.min(idx * 0.05, 0.25)}>
-                  <div
-                    data-cursor="product"
-                    data-cursor-label={outOfStock ? "STOK HABIS" : `STOK ${prod.stock}`}
-                    className="group relative flex h-full flex-col justify-between overflow-hidden border border-[#474747] bg-[#09080a] p-5 transition-[transform,background-color,border-color] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] md:hover:-translate-y-1 md:hover:border-[#ffffe3]/60 md:hover:bg-[#141414]"
-                  >
-                    {/* RAWLINE bottom 5px crimson bar reveal on hover */}
-                    <span
-                      aria-hidden="true"
-                      className="pointer-events-none absolute inset-x-0 bottom-0 h-[4px] origin-left scale-x-0 bg-[#ea301f] transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] md:group-hover:scale-x-100"
-                    />
-                    <div>
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="border border-[#ffffe3]/20 px-2.5 py-1 font-mono-tech text-[11px] uppercase text-[#a3a3a3]">
-                          {prod.category}
-                        </span>
-                        <span
-                          className={`px-2.5 py-1 font-mono-tech text-[11px] font-semibold uppercase ${
-                            outOfStock
-                              ? "bg-[#ea301f]/15 text-[#ea301f]"
-                              : "bg-[#ffffe3]/10 text-[#ffffe3]"
-                          }`}
-                        >
-                          {outOfStock ? "Habis" : `Stok: ${prod.stock}`}
-                        </span>
-                      </div>
+                <WaterfallColumn key={prod.id} columnIndex={idx}>
+                  <RevealBlock delay={Math.min(idx * 0.05, 0.25)} className="h-full">
+                    <div
+                      data-cursor="product"
+                      data-cursor-label={outOfStock ? "STOK HABIS" : `STOK ${prod.stock}`}
+                      className="group relative flex h-full flex-col justify-between overflow-hidden border border-[#474747] bg-[#09080a] p-5 transition-[transform,background-color,border-color] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] md:hover:-translate-y-1 md:hover:border-[#ffffe3]/60 md:hover:bg-[#141414]"
+                    >
+                      {/* RAWLINE bottom 5px crimson bar reveal on hover */}
+                      <span
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-x-0 bottom-0 h-[4px] origin-left scale-x-0 bg-[#ea301f] transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] md:group-hover:scale-x-100"
+                      />
+                      <div>
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="border border-[#ffffe3]/20 px-2.5 py-1 font-mono-tech text-[11px] uppercase text-[#a3a3a3]">
+                            {prod.category}
+                          </span>
+                          <span
+                            className={`px-2.5 py-1 font-mono-tech text-[11px] font-semibold uppercase ${
+                              outOfStock
+                                ? "bg-[#ea301f]/15 text-[#ea301f]"
+                                : "bg-[#ffffe3]/10 text-[#ffffe3]"
+                            }`}
+                          >
+                            {outOfStock ? "Habis" : `Stok: ${prod.stock}`}
+                          </span>
+                        </div>
 
-                      <div className="my-6 flex h-32 items-center justify-center border border-[#ffffe3]/10 bg-[#111111] overflow-hidden">
-                        {prod.image_url ? (
-                          <Image
-                            src={prod.image_url}
-                            alt={prod.name}
-                            width={180}
-                            height={120}
-                            className="h-full w-full object-contain p-2 transition-transform duration-250 ease-[cubic-bezier(0.23,1,0.32,1)] md:group-hover:scale-105"
-                          />
-                        ) : (
-                          <Sparkles className="h-8 w-8 text-[#ffffe3]/25 transition-transform duration-250 md:group-hover:scale-110 md:group-hover:text-[#ea301f]" />
+                        <div className="my-6 flex h-32 items-center justify-center border border-[#ffffe3]/10 bg-[#111111] overflow-hidden">
+                          {prod.image_url ? (
+                            <Image
+                              src={prod.image_url}
+                              alt={prod.name}
+                              width={180}
+                              height={120}
+                              className="h-full w-full object-contain p-2 transition-transform duration-250 ease-[cubic-bezier(0.23,1,0.32,1)] md:group-hover:scale-105"
+                            />
+                          ) : (
+                            <Sparkles className="h-8 w-8 text-[#ffffe3]/25 transition-transform duration-250 md:group-hover:scale-110 md:group-hover:text-[#ea301f]" />
+                          )}
+                        </div>
+
+                        <h3 className="font-display text-xl font-bold uppercase tracking-[-0.02em] text-[#ffffe3] md:group-hover:text-[#ea301f] transition-colors">
+                          {prod.name}
+                        </h3>
+                        {prod.description && (
+                          <p className="mt-1.5 text-sm text-[#a3a3a3] leading-relaxed">
+                            {prod.description}
+                          </p>
                         )}
                       </div>
 
-                      <h3 className="font-display text-xl font-bold uppercase tracking-[-0.02em] text-[#ffffe3] md:group-hover:text-[#ea301f] transition-colors">
-                        {prod.name}
-                      </h3>
-                      {prod.description && (
-                        <p className="mt-1.5 text-sm text-[#a3a3a3] leading-relaxed">
-                          {prod.description}
-                        </p>
-                      )}
+                      <div className="mt-6 flex items-center justify-between border-t border-[#ffffe3]/10 pt-4">
+                        <span className="font-mono-tech text-lg font-bold text-[#ffffe3]">
+                          <ScrollCounter value={prod.price} prefix="Rp " />
+                        </span>
+                        <span className="font-mono-tech text-[11px] uppercase text-[#a3a3a3]">
+                          Ambil di tempat
+                        </span>
+                      </div>
                     </div>
-
-                    <div className="mt-6 flex items-center justify-between border-t border-[#ffffe3]/10 pt-4">
-                      <span className="font-mono-tech text-lg font-bold text-[#ffffe3]">
-                        {formatRupiah(prod.price)}
-                      </span>
-                      <span className="font-mono-tech text-[11px] uppercase text-[#a3a3a3]">
-                        Ambil di tempat
-                      </span>
-                    </div>
-                  </div>
-                </RevealBlock>
+                  </RevealBlock>
+                </WaterfallColumn>
               );
             })}
           </div>

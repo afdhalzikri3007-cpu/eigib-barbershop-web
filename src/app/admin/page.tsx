@@ -12,6 +12,13 @@ import {
 import { Suspense, useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 import { AdminSidebar, type AdminTabId } from "@/components/AdminSidebar";
+import {
+  ParallaxExposureRuler,
+  RevealBlock,
+  ScrollCounter,
+  ScrollHairline,
+  ViewfinderCrosshairs,
+} from "@/components/MotionPrimitives";
 
 type AdminTab = AdminTabId;
 
@@ -405,8 +412,10 @@ function AdminDashboardContent() {
       {/* PANEL UTAMA OPERASIONAL KANAN */}
       <div className="flex-1 min-w-0 px-4 py-6 sm:px-8 lg:px-10 lg:py-8">
         <div className="mx-auto max-w-[1200px]">
+          <ParallaxExposureRuler label="ADMIN // CONSOLE" className="mb-5" />
           {/* Header + Quick Shop Status Toggle (Mobile-First Solo Operator) */}
-          <div className="mb-6 flex flex-col justify-between gap-4 border border-[#ffffe3]/15 bg-[#111111] p-5 sm:flex-row sm:items-center">
+          <RevealBlock className="relative mb-6 flex flex-col justify-between gap-4 border border-[#ffffe3]/15 bg-[#111111] p-5 sm:flex-row sm:items-center">
+            <ViewfinderCrosshairs />
             <div>
               <span className="font-mono-tech text-[11px] uppercase tracking-[0.18em] text-[#00cf78]">
                 [ PANEL OWNER · KHIBRAN HAWARI ]
@@ -447,7 +456,8 @@ function AdminDashboardContent() {
                 <RefreshCw className="h-4 w-4" />
               </button>
             </div>
-          </div>
+          </RevealBlock>
+          <ScrollHairline className="mb-6" color="bg-[#ffffe3]/15" />
 
           {/* TAB 1: ANTREAN & KASIR */}
       {tab === "reservations" && (
@@ -470,7 +480,7 @@ function AdminDashboardContent() {
           </div>
 
           <div className="space-y-3">
-            {reservations.map((r) => {
+            {reservations.map((r, rIdx) => {
               const locked: string[] = (() => {
                 try {
                   return JSON.parse(r.locked_slots);
@@ -483,10 +493,8 @@ function AdminDashboardContent() {
                 r.payment?.payment_status === "WAITING_APPROVAL";
 
               return (
-                <div
-                  key={r.id}
-                  className="border border-[#ffffe3]/20 bg-[#111111] p-4 sm:p-5"
-                >
+                <RevealBlock key={r.id} delay={Math.min(rIdx * 0.04, 0.2)}>
+                  <div className="border border-[#ffffe3]/20 bg-[#111111] p-4 sm:p-5 transition-colors hover:border-[#ffffe3]/40">
                   <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
                     <div>
                       <div className="flex flex-wrap items-center gap-2 font-mono-tech text-xs">
@@ -588,6 +596,7 @@ function AdminDashboardContent() {
                     </div>
                   </div>
                 </div>
+              </RevealBlock>
               );
             })}
           </div>
@@ -635,41 +644,40 @@ function AdminDashboardContent() {
           </form>
 
           <div className="divide-y divide-[#ffffe3]/15 border border-[#ffffe3]/20 bg-[#111111]">
-            {services.map((srv) => (
-              <div
-                key={srv.id}
-                className="flex flex-col justify-between gap-3 p-4 sm:flex-row sm:items-center"
-              >
-                <div>
-                  <p className="font-display text-lg font-bold text-[#ffffe3]">
-                    {srv.name}{" "}
-                    {!srv.is_active && (
-                      <span className="ml-2 font-mono-tech text-xs text-[#ea301f]">
-                        [NONAKTIF]
-                      </span>
-                    )}
-                  </p>
-                  <p className="font-mono-tech text-xs text-[#a3a3a3]">
-                    {formatRupiah(srv.price)} · {srv.duration_minutes} menit
-                  </p>
+            {services.map((srv, sIdx) => (
+              <RevealBlock key={srv.id} delay={Math.min(sIdx * 0.04, 0.2)}>
+                <div className="flex flex-col justify-between gap-3 p-4 sm:flex-row sm:items-center">
+                  <div>
+                    <p className="font-display text-lg font-bold text-[#ffffe3]">
+                      {srv.name}{" "}
+                      {!srv.is_active && (
+                        <span className="ml-2 font-mono-tech text-xs text-[#ea301f]">
+                          [NONAKTIF]
+                        </span>
+                      )}
+                    </p>
+                    <p className="font-mono-tech text-xs text-[#a3a3a3]">
+                      <ScrollCounter value={srv.price} prefix="Rp " /> · {srv.duration_minutes} menit
+                    </p>
+                  </div>
+                  <div className="flex gap-2">
+                    <button
+                      type="button"
+                      onClick={() => handleUpdateServicePrice(srv)}
+                      className="min-h-[40px] border border-[#4d4d4d] px-3 font-mono-tech text-xs text-[#ffffe3]"
+                    >
+                      Ubah Harga
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleToggleServiceActive(srv)}
+                      className="min-h-[40px] border border-[#4d4d4d] px-3 font-mono-tech text-xs text-[#a3a3a3]"
+                    >
+                      {srv.is_active ? "Nonaktifkan" : "Aktifkan"}
+                    </button>
+                  </div>
                 </div>
-                <div className="flex gap-2">
-                  <button
-                    type="button"
-                    onClick={() => handleUpdateServicePrice(srv)}
-                    className="min-h-[40px] border border-[#4d4d4d] px-3 font-mono-tech text-xs text-[#ffffe3]"
-                  >
-                    Ubah Harga
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => handleToggleServiceActive(srv)}
-                    className="min-h-[40px] border border-[#4d4d4d] px-3 font-mono-tech text-xs text-[#a3a3a3]"
-                  >
-                    {srv.is_active ? "Nonaktifkan" : "Aktifkan"}
-                  </button>
-                </div>
-              </div>
+              </RevealBlock>
             ))}
           </div>
         </div>
@@ -725,47 +733,47 @@ function AdminDashboardContent() {
           </form>
 
           <div className="divide-y divide-[#ffffe3]/15 border border-[#ffffe3]/20 bg-[#111111]">
-            {products.map((prd) => (
-              <div
-                key={prd.id}
-                className="flex flex-col justify-between gap-3 p-4 sm:flex-row sm:items-center"
-              >
-                <div>
-                  <span className="font-mono-tech text-[11px] uppercase text-[#ea301f]">
-                    {prd.category}
-                  </span>
-                  <p className="font-display text-lg font-bold text-[#ffffe3]">
-                    {prd.name}
-                  </p>
-                  <p className="font-mono-tech text-xs text-[#a3a3a3]">
-                    {formatRupiah(prd.price)} · Stok: {prd.stock}
-                  </p>
-                </div>
+            {products.map((prd, pIdx) => (
+              <RevealBlock key={prd.id} delay={Math.min(pIdx * 0.04, 0.2)}>
+                <div className="flex flex-col justify-between gap-3 p-4 sm:flex-row sm:items-center">
+                  <div>
+                    <span className="font-mono-tech text-[11px] uppercase text-[#ea301f]">
+                      {prd.category}
+                    </span>
+                    <p className="font-display text-lg font-bold text-[#ffffe3]">
+                      {prd.name}
+                    </p>
+                    <p className="font-mono-tech text-xs text-[#a3a3a3]">
+                      <ScrollCounter value={prd.price} prefix="Rp " /> · Stok:{" "}
+                      <ScrollCounter value={prd.stock} format="plain" />
+                    </p>
+                  </div>
 
-                <div className="flex flex-wrap items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => handleAdjustProductStock(prd, -1)}
-                    className="h-10 w-10 border border-[#4d4d4d] font-mono-tech text-sm text-[#ffffe3]"
-                  >
-                    -1
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => handleAdjustProductStock(prd, 1)}
-                    className="h-10 w-10 border border-[#4d4d4d] font-mono-tech text-sm text-[#ffffe3]"
-                  >
-                    +1
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => handleUpdateProductPrice(prd)}
-                    className="min-h-[40px] border border-[#4d4d4d] px-3 font-mono-tech text-xs text-[#ffffe3]"
-                  >
-                    Ubah Harga
-                  </button>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => handleAdjustProductStock(prd, -1)}
+                      className="h-10 w-10 border border-[#4d4d4d] font-mono-tech text-sm text-[#ffffe3]"
+                    >
+                      -1
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleAdjustProductStock(prd, 1)}
+                      className="h-10 w-10 border border-[#4d4d4d] font-mono-tech text-sm text-[#ffffe3]"
+                    >
+                      +1
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleUpdateProductPrice(prd)}
+                      className="min-h-[40px] border border-[#4d4d4d] px-3 font-mono-tech text-xs text-[#ffffe3]"
+                    >
+                      Ubah Harga
+                    </button>
+                  </div>
                 </div>
-              </div>
+              </RevealBlock>
             ))}
           </div>
         </div>
@@ -774,10 +782,11 @@ function AdminDashboardContent() {
       {/* TAB 4: PENGATURAN TOKO & BLOKIR SLOT */}
       {tab === "settings" && setting && (
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-          <div className="border border-[#ffffe3]/20 bg-[#111111] p-5 space-y-4">
+          <RevealBlock delay={0} className="border border-[#ffffe3]/20 bg-[#111111] p-5 space-y-4">
             <h2 className="font-display text-xl font-bold text-[#ffffe3] uppercase">
               Pesan Banner Tutup / Darurat
             </h2>
+            <ScrollHairline color="bg-[#ffffe3]/15" />
             <textarea
               rows={3}
               value={announcementDraft}
@@ -804,12 +813,13 @@ function AdminDashboardContent() {
             >
               Simpan Pengumuman
             </button>
-          </div>
+          </RevealBlock>
 
-          <div className="border border-[#ffffe3]/20 bg-[#111111] p-5 space-y-4">
+          <RevealBlock delay={0.08} className="border border-[#ffffe3]/20 bg-[#111111] p-5 space-y-4">
             <h2 className="font-display text-xl font-bold text-[#ffffe3] uppercase">
               Blokir Slot / Tanggal Tertentu
             </h2>
+            <ScrollHairline color="bg-[#ffffe3]/15" />
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <input
                 type="date"
@@ -859,7 +869,7 @@ function AdminDashboardContent() {
                 ))}
               </div>
             )}
-          </div>
+          </RevealBlock>
         </div>
       )}
 
@@ -867,44 +877,46 @@ function AdminDashboardContent() {
       {tab === "reports" && report && (
         <div className="space-y-6">
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <div className="border border-[#ffffe3]/20 bg-[#111111] p-5">
+            <RevealBlock delay={0} className="border border-[#ffffe3]/20 bg-[#111111] p-5">
               <span className="font-mono-tech text-[11px] uppercase text-[#a3a3a3]">
                 Total Omzet Bersih
               </span>
               <p className="mt-2 font-mono-tech text-2xl font-bold text-[#ea301f]">
-                {formatRupiah(report.total_revenue)}
+                <ScrollCounter value={report.total_revenue} prefix="Rp " />
               </p>
-            </div>
-            <div className="border border-[#ffffe3]/20 bg-[#111111] p-5">
+            </RevealBlock>
+            <RevealBlock delay={0.05} className="border border-[#ffffe3]/20 bg-[#111111] p-5">
               <span className="font-mono-tech text-[11px] uppercase text-[#a3a3a3]">
                 Omzet Layanan Pangkas
               </span>
               <p className="mt-2 font-mono-tech text-2xl font-bold text-[#ffffe3]">
-                {formatRupiah(report.service_revenue)}
+                <ScrollCounter value={report.service_revenue} prefix="Rp " />
               </p>
-            </div>
-            <div className="border border-[#ffffe3]/20 bg-[#111111] p-5">
+            </RevealBlock>
+            <RevealBlock delay={0.1} className="border border-[#ffffe3]/20 bg-[#111111] p-5">
               <span className="font-mono-tech text-[11px] uppercase text-[#a3a3a3]">
                 Omzet Produk Hair Care
               </span>
               <p className="mt-2 font-mono-tech text-2xl font-bold text-[#ffffe3]">
-                {formatRupiah(report.product_revenue)}
+                <ScrollCounter value={report.product_revenue} prefix="Rp " />
               </p>
-            </div>
-            <div className="border border-[#ffffe3]/20 bg-[#111111] p-5">
+            </RevealBlock>
+            <RevealBlock delay={0.15} className="border border-[#ffffe3]/20 bg-[#111111] p-5">
               <span className="font-mono-tech text-[11px] uppercase text-[#a3a3a3]">
                 Order Selesai / Produk Terjual
               </span>
               <p className="mt-2 font-mono-tech text-2xl font-bold text-[#ffffe3]">
-                {report.total_completed_reservations} / {report.total_products_sold}
+                <ScrollCounter value={report.total_completed_reservations} format="plain" /> /{" "}
+                <ScrollCounter value={report.total_products_sold} format="plain" />
               </p>
-            </div>
+            </RevealBlock>
           </div>
 
-          <div className="border border-[#ffffe3]/20 bg-[#111111] p-5">
+          <RevealBlock delay={0.1} className="border border-[#ffffe3]/20 bg-[#111111] p-5">
             <h3 className="mb-3 font-display text-lg font-bold text-[#ffffe3] uppercase">
               Rekap Harian
             </h3>
+            <ScrollHairline className="mb-4" color="bg-[#ffffe3]/15" />
             {report.daily_trend.length === 0 ? (
               <p className="text-sm text-[#a3a3a3]">
                 Belum ada transaksi selesai yang tercatat.
@@ -937,7 +949,7 @@ function AdminDashboardContent() {
                 </table>
               </div>
             )}
-          </div>
+          </RevealBlock>
         </div>
       )}
 

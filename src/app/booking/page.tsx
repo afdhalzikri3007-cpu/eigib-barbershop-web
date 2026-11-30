@@ -19,6 +19,13 @@ import {
 } from "lucide-react";
 import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
+import {
+  RevealBlock,
+  ScrollCounter,
+  ScrollHairline,
+  ScrollParallaxHeader,
+  ViewfinderCrosshairs,
+} from "@/components/MotionPrimitives";
 
 interface ServiceItem {
   id: number;
@@ -274,29 +281,28 @@ function BookingStudioInner() {
 
   return (
     <div className="mx-auto max-w-[1200px] px-4 py-8 sm:px-8 sm:py-12">
-      {/* Header */}
-      <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-        <div>
-          <span className="font-mono-tech text-[11px] uppercase tracking-[0.18em] text-[#ea301f]">
-            [ RESERVASI ONLINE ]
-          </span>
-          <h1 className="mt-1 font-display text-3xl sm:text-5xl font-bold tracking-[-0.04em] text-[#ffffe3] uppercase">
-            Pilih Jadwal Pangkas
-          </h1>
-        </div>
-        {isLoggedIn === false && (
-          <Link
-            href="/login?redirect=/booking"
-            className="inline-flex min-h-[44px] items-center gap-2 border border-[#ffffe3]/25 bg-[#111111] px-4 py-2 font-mono-tech text-xs text-[#ffffe3] press-tactile hover:border-[#ea301f]"
-          >
-            Masuk Akun Pelanggan <ArrowRight className="h-3.5 w-3.5" />
-          </Link>
-        )}
-      </div>
+      {/* Parallax Page Header + Optical Exposure Ruler */}
+      <ScrollParallaxHeader
+        eyebrow="[ RESERVASI ONLINE ]"
+        title="Pilih Jadwal"
+        accentWord="pangkas"
+        exposureLabel="BOOKING // ENGINE"
+        subtitle="Kunci kursi cukur secara real-time, tulis detail model potongan, dan tambahkan produk hair care."
+        action={
+          isLoggedIn === false ? (
+            <Link
+              href="/login?redirect=/booking"
+              className="inline-flex min-h-[44px] items-center gap-2 border border-[#ffffe3]/25 bg-[#111111] px-4 py-2 font-mono-tech text-xs text-[#ffffe3] press-tactile hover:border-[#ea301f]"
+            >
+              Masuk Akun Pelanggan <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+          ) : undefined
+        }
+      />
 
       {/* Shop Closed Alert */}
       {shop && !shop.is_open && (
-        <div className="mb-6 flex items-start gap-3 border border-[#ea301f] bg-[#ea301f]/10 p-4">
+        <RevealBlock className="mb-6 flex items-start gap-3 border border-[#ea301f] bg-[#ea301f]/10 p-4">
           <AlertTriangle className="h-5 w-5 shrink-0 text-[#ea301f]" />
           <div>
             <p className="font-display text-base font-bold text-[#ffffe3]">
@@ -307,15 +313,17 @@ function BookingStudioInner() {
                 "Pemesanan online dijeda sementara oleh Owner."}
             </p>
           </div>
-        </div>
+        </RevealBlock>
       )}
 
       {/* Main Cal.com-Inspired Dark Elevated Card */}
-      <div className="overflow-hidden rounded-lg border border-[#262626] bg-[#171717]">
-        {step === "pick" && (
-          <div className="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-[#262626]">
-            {/* PANEL 1: Ringkasan & Pilih Layanan (280px feel) */}
-            <div className="p-5 sm:p-6 lg:col-span-4 space-y-5">
+      <RevealBlock delay={0.05}>
+        <div className="relative overflow-hidden rounded-lg border border-[#262626] bg-[#171717]">
+          <ViewfinderCrosshairs />
+          {step === "pick" && (
+            <div className="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-[#262626]">
+              {/* PANEL 1: Ringkasan & Pilih Layanan (280px feel) */}
+              <RevealBlock delay={0.04} className="p-5 sm:p-6 lg:col-span-4 space-y-5">
               <div className="flex items-center gap-3">
                 <div className="relative h-8 w-8 overflow-hidden rounded-full border border-[#ffffe3]/30">
                   <Image src="/images/logo.jpg" alt="Eigib" fill sizes="32px" className="object-cover" />
@@ -362,7 +370,7 @@ function BookingStudioInner() {
                       <Scissors className="h-4 w-4" /> Tarif Layanan
                     </span>
                     <span className="font-mono-tech font-bold text-[#ffffe3]">
-                      {formatRupiah(activeService.price)}
+                      <ScrollCounter value={activeService.price} prefix="Rp " />
                     </span>
                   </div>
                   <div className="flex items-start gap-2 pt-1 text-xs text-[#a3a3a3]">
@@ -378,10 +386,10 @@ function BookingStudioInner() {
                   )}
                 </div>
               )}
-            </div>
+            </RevealBlock>
 
             {/* PANEL 2: Kalender Tanggal H+0 .. H+7 */}
-            <div className="p-5 sm:p-6 lg:col-span-4">
+            <RevealBlock delay={0.1} className="p-5 sm:p-6 lg:col-span-4">
               <div className="mb-4 flex items-center justify-between">
                 <span className="font-mono-tech text-xs uppercase text-[#a3a3a3]">
                   2. Pilih Tanggal (H+7)
@@ -390,12 +398,16 @@ function BookingStudioInner() {
               </div>
 
               <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 lg:grid-cols-2">
-                {dateChoices.map((d) => {
+                {dateChoices.map((d, dIdx) => {
                   const isSelected = selectedDate === d.ymd;
                   return (
-                    <button
+                    <motion.button
                       key={d.ymd}
                       type="button"
+                      initial={{ opacity: 0, y: 10 }}
+                      whileInView={{ opacity: 1, y: 0 }}
+                      viewport={{ once: true, amount: 0.1 }}
+                      transition={{ duration: 0.25, delay: Math.min(dIdx * 0.03, 0.2) }}
                       onClick={() => setSelectedDate(d.ymd)}
                       className={`flex min-h-[60px] flex-col items-start justify-center rounded-lg border-2 px-3.5 py-2 text-left transition-colors press-tactile ${
                         isSelected
@@ -413,7 +425,7 @@ function BookingStudioInner() {
                       <span className="font-display text-base font-bold tabular-nums">
                         {d.dayNum} {d.monthShort}
                       </span>
-                    </button>
+                    </motion.button>
                   );
                 })}
               </div>
@@ -423,10 +435,10 @@ function BookingStudioInner() {
                   Jam Istirahat Sholat: {shop.break_slots.join(", ")} WIB
                 </p>
               )}
-            </div>
+            </RevealBlock>
 
             {/* PANEL 3: Daftar Slot Jam Real-Time */}
-            <div className="p-5 sm:p-6 lg:col-span-4 flex flex-col justify-between">
+            <RevealBlock delay={0.16} className="p-5 sm:p-6 lg:col-span-4 flex flex-col justify-between">
               <div>
                 <div className="mb-4 flex items-center justify-between">
                   <span className="font-mono-tech text-xs uppercase text-[#a3a3a3]">
@@ -448,13 +460,17 @@ function BookingStudioInner() {
                   </div>
                 ) : (
                   <div className="grid grid-cols-2 gap-2">
-                    {slots.map((slot) => {
+                    {slots.map((slot, sIdx) => {
                       const isChosen = selectedSlot?.time_slot === slot.time_slot;
                       return (
-                        <button
+                        <motion.button
                           key={slot.time_slot}
                           type="button"
                           disabled={!slot.available}
+                          initial={{ opacity: 0, scale: 0.96 }}
+                          whileInView={{ opacity: 1, scale: 1 }}
+                          viewport={{ once: true, amount: 0.1 }}
+                          transition={{ duration: 0.22, delay: Math.min(sIdx * 0.02, 0.2) }}
                           onClick={() => setSelectedSlot(slot)}
                           className={`min-h-[44px] rounded-[10px] border px-3 py-2 font-mono-tech text-sm font-medium transition-colors press-tactile ${
                             !slot.available
@@ -465,7 +481,7 @@ function BookingStudioInner() {
                           }`}
                         >
                           {slot.time_slot}
-                        </button>
+                        </motion.button>
                       );
                     })}
                   </div>
@@ -490,7 +506,7 @@ function BookingStudioInner() {
                   Lanjut Isi Detail &amp; Produk <ArrowRight className="h-4 w-4" />
                 </button>
               </div>
-            </div>
+            </RevealBlock>
           </div>
         )}
 
@@ -547,8 +563,11 @@ function BookingStudioInner() {
                 </div>
                 <div className="flex justify-between border-t border-[#262626] pt-3 text-base font-bold text-[#ffffe3]">
                   <span>Total Tagihan</span>
-                  <span className="text-[#ea301f]">{formatRupiah(grandTotal)}</span>
+                  <span className="text-[#ea301f]">
+                    <ScrollCounter value={grandTotal} prefix="Rp " />
+                  </span>
                 </div>
+                <ScrollHairline className="mt-2" color="bg-[#ffffe3]/10" />
               </div>
             </div>
 
@@ -574,14 +593,12 @@ function BookingStudioInner() {
                   </span>
                 </div>
                 <div className="space-y-2">
-                  {products.map((p) => {
+                  {products.map((p, pIdx) => {
                     const qty = productQty[p.id] || 0;
                     const out = p.stock <= 0;
                     return (
-                      <div
-                        key={p.id}
-                        className="flex items-center justify-between gap-3 rounded-md border border-[#262626] bg-[#0f0f0f] px-3.5 py-2.5"
-                      >
+                      <RevealBlock key={p.id} delay={Math.min(pIdx * 0.04, 0.2)}>
+                        <div className="flex items-center justify-between gap-3 rounded-md border border-[#262626] bg-[#0f0f0f] px-3.5 py-2.5 transition-colors hover:border-[#4d4d4d]">
                         <div className="min-w-0 flex-1">
                           <p className="text-sm font-semibold text-[#ffffe3] truncate">
                             {p.name}
@@ -616,6 +633,7 @@ function BookingStudioInner() {
                           </button>
                         </div>
                       </div>
+                    </RevealBlock>
                     );
                   })}
                 </div>
@@ -702,7 +720,7 @@ function BookingStudioInner() {
                 <div className="flex justify-between">
                   <span className="text-[#a3a3a3]">Total Pembayaran</span>
                   <span className="text-base font-bold text-[#ea301f]">
-                    {formatRupiah(createdReservation.total_amount)}
+                    <ScrollCounter value={createdReservation.total_amount} prefix="Rp " />
                   </span>
                 </div>
                 {shop?.bank_name && (
@@ -764,7 +782,8 @@ function BookingStudioInner() {
             </motion.form>
           </AnimatePresence>
         )}
-      </div>
+        </div>
+      </RevealBlock>
     </div>
   );
 }

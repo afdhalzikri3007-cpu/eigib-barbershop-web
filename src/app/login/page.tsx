@@ -6,7 +6,12 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { ArrowRight, Lock, User } from "lucide-react";
 import { Suspense, useState } from "react";
 import { toast } from "sonner";
-import { ViewfinderCrosshairs } from "@/components/MotionPrimitives";
+import {
+  ParallaxExposureRuler,
+  RevealBlock,
+  ScrollHairline,
+  ViewfinderCrosshairs,
+} from "@/components/MotionPrimitives";
 
 function LoginFormContent() {
   const router = useRouter();
@@ -54,7 +59,9 @@ function LoginFormContent() {
     >
       <ViewfinderCrosshairs />
 
-      <div className="border-b border-[#ffffe3]/15 pb-5">
+      <ParallaxExposureRuler label="AUTH // ACCESS" className="mb-5" />
+
+      <div className="pb-5">
         <span className="font-mono-tech text-[11px] uppercase tracking-[0.18em] text-[#ea301f]">
           Autentikasi Akun
         </span>
@@ -65,9 +72,10 @@ function LoginFormContent() {
           Masuk untuk memesan kursi cukur, melihat tiket, atau mengakses dashboard Owner.
         </p>
       </div>
+      <ScrollHairline color="bg-[#ffffe3]/15" />
 
       <form onSubmit={handleSubmit} className="mt-6 space-y-4">
-        <div>
+        <RevealBlock delay={0.04}>
           <label className="mb-1.5 block font-mono-tech text-xs uppercase text-[#a3a3a3]">
             Email atau Username
           </label>
@@ -84,9 +92,9 @@ function LoginFormContent() {
               className="min-h-[48px] w-full border border-[#ffffe3]/20 bg-[#09080a] pl-10 pr-4 text-base text-[#ffffe3] placeholder:text-[#737373] focus:border-[#ea301f] focus:outline-none"
             />
           </div>
-        </div>
+        </RevealBlock>
 
-        <div>
+        <RevealBlock delay={0.08}>
           <label className="mb-1.5 block font-mono-tech text-xs uppercase text-[#a3a3a3]">
             Kata Sandi
           </label>
@@ -101,19 +109,22 @@ function LoginFormContent() {
               className="min-h-[48px] w-full border border-[#ffffe3]/20 bg-[#09080a] pl-10 pr-4 text-base text-[#ffffe3] placeholder:text-[#737373] focus:border-[#ea301f] focus:outline-none"
             />
           </div>
-        </div>
+        </RevealBlock>
 
-        <button
-          type="submit"
-          disabled={loading}
-          className="mt-2 flex min-h-[48px] w-full items-center justify-center gap-2 bg-[#ffffe3] px-5 py-3 font-mono-tech text-xs font-semibold uppercase tracking-wider text-[#09080a] press-tactile hover:bg-[#ea301f] hover:text-[#ffffe3] disabled:opacity-50"
-        >
-          {loading ? "Memverifikasi..." : "Masuk Sekarang"}
-          <ArrowRight className="h-4 w-4" />
-        </button>
+        <RevealBlock delay={0.12}>
+          <button
+            type="submit"
+            disabled={loading}
+            className="mt-2 flex min-h-[48px] w-full items-center justify-center gap-2 bg-[#ffffe3] px-5 py-3 font-mono-tech text-xs font-semibold uppercase tracking-wider text-[#09080a] press-tactile hover:bg-[#ea301f] hover:text-[#ffffe3] disabled:opacity-50"
+          >
+            {loading ? "Memverifikasi..." : "Masuk Sekarang"}
+            <ArrowRight className="h-4 w-4" />
+          </button>
+        </RevealBlock>
       </form>
 
-      <div className="mt-6 border-t border-[#ffffe3]/15 pt-5 text-center font-mono-tech text-xs text-[#a3a3a3]">
+      <ScrollHairline className="mt-6" color="bg-[#ffffe3]/15" delay={0.14} />
+      <div className="pt-5 text-center font-mono-tech text-xs text-[#a3a3a3]">
         Belum punya akun pelanggan?{" "}
         <Link
           href={redirectTarget ? `/register?redirect=${encodeURIComponent(redirectTarget)}` : "/register"}
@@ -128,10 +139,24 @@ function LoginFormContent() {
 
 export default function LoginPage() {
   return (
-    <div className="mx-auto flex min-h-[calc(100dvh-10rem)] max-w-[1600px] items-center justify-center px-4 py-12">
+    <div className="mx-auto flex min-h-[calc(100dvh-10rem)] max-w-[1600px] flex-col items-center justify-center gap-10 px-4 py-12">
       <Suspense fallback={<div className="h-96 w-full max-w-md border border-[#ffffe3]/15 bg-[#111111]" />}>
         <LoginFormContent />
       </Suspense>
+
+      <div className="grid w-full max-w-2xl grid-cols-1 gap-3 border-t border-[#ffffe3]/15 pt-6 sm:grid-cols-3">
+        {[
+          { code: "01", title: "1 Kursi Terkunci", desc: "Sinkron dengan tamu walk-in" },
+          { code: "02", title: "Tiket Digital", desc: "Reschedule & upload bukti mudah" },
+          { code: "03", title: "Tanpa Antre", desc: "Datang sesuai slot pilihan Anda" },
+        ].map((item, idx) => (
+          <RevealBlock key={item.code} delay={idx * 0.06} className="border border-[#ffffe3]/15 bg-[#111111] p-4">
+            <span className="font-mono-tech text-[10px] text-[#ea301f]">{item.code}</span>
+            <p className="mt-1 font-display text-sm font-bold text-[#ffffe3]">{item.title}</p>
+            <p className="mt-0.5 text-xs text-[#a3a3a3]">{item.desc}</p>
+          </RevealBlock>
+        ))}
+      </div>
     </div>
   );
 }

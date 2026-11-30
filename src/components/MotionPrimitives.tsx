@@ -1,8 +1,16 @@
 "use client";
 
-import { motion, useScroll, useSpring, useTransform } from "motion/react";
+import {
+  animate,
+  motion,
+  useInView,
+  useReducedMotion,
+  useScroll,
+  useSpring,
+  useTransform,
+} from "motion/react";
 import Link from "next/link";
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 
 /**
  * Garis progres tipis di tepi atas viewport yang bergerak mulus mengikuti scroll.
@@ -172,6 +180,7 @@ export function ScrollScrubStatement({
               word={word}
               progress={scrollYProgress}
               range={[start, end]}
+              isAccent={index >= words.length - 3}
             />
           );
         })}
@@ -184,14 +193,27 @@ function ScrubWord({
   word,
   progress,
   range,
+  isAccent = false,
 }: {
   word: string;
   progress: ReturnType<typeof useScroll>["scrollYProgress"];
   range: [number, number];
+  isAccent?: boolean;
 }) {
-  const opacity = useTransform(progress, range, [0.2, 1]);
+  const opacity = useTransform(progress, range, [0.22, 1]);
+  const color = useTransform(
+    progress,
+    [range[0], (range[0] + range[1]) / 2, range[1]],
+    isAccent
+      ? ["#525252", "#ff6200", "#ffffe3"]
+      : ["#636363", "#b8b8a4", "#ffffe3"]
+  );
+  const y = useTransform(progress, range, [6, 0]);
   return (
-    <motion.span style={{ opacity }} className="text-[#ffffe3] inline-block">
+    <motion.span
+      style={{ opacity, color, y }}
+      className="inline-block will-change-transform"
+    >
       {word}
     </motion.span>
   );
@@ -212,14 +234,22 @@ export function ShowcaseScrollSplit({
   children: React.ReactNode;
 }) {
   const stageRef = useRef<HTMLDivElement>(null);
+  const shouldReduce = useReducedMotion();
   const { scrollYProgress } = useScroll({
     target: stageRef,
     offset: ["start end", "end start"],
   });
 
-  const leftX = useTransform(scrollYProgress, [0.15, 0.65], [0, -72]);
-  const rightX = useTransform(scrollYProgress, [0.15, 0.65], [0, 72]);
-  const centerScale = useTransform(scrollYProgress, [0.15, 0.55], [0.94, 1.02]);
+  const leftX = useTransform(scrollYProgress, [0.1, 0.72], [0, -84]);
+  const rightX = useTransform(scrollYProgress, [0.1, 0.72], [0, 84]);
+  const leftY = useTransform(scrollYProgress, [0.1, 0.72], [16, -12]);
+  const rightY = useTransform(scrollYProgress, [0.1, 0.72], [-12, 16]);
+  const centerScale = useTransform(
+    scrollYProgress,
+    [0.12, 0.52, 0.88],
+    [0.94, 1.02, 0.99]
+  );
+  const centerY = useTransform(scrollYProgress, [0.1, 0.8], [20, -14]);
 
   return (
     <div
@@ -229,19 +259,22 @@ export function ShowcaseScrollSplit({
       <div className="mx-auto flex max-w-[1600px] flex-col items-center justify-center gap-6 px-4 sm:px-8 lg:px-12">
         <div className="flex w-full items-center justify-center gap-4 sm:gap-10 overflow-hidden">
           <motion.span
-            style={{ x: leftX }}
-            className="hidden md:block font-display text-5xl lg:text-7xl font-bold tracking-[-0.05em] text-[#ffffe3]/20 uppercase select-none"
+            style={shouldReduce ? undefined : { x: leftX, y: leftY }}
+            className="hidden md:block font-display text-5xl lg:text-7xl font-bold tracking-[-0.05em] text-[#ffffe3]/25 uppercase select-none will-change-transform"
           >
             {leftWord}
           </motion.span>
 
-          <motion.div style={{ scale: centerScale }} className="w-full max-w-xl">
+          <motion.div
+            style={shouldReduce ? undefined : { scale: centerScale, y: centerY }}
+            className="w-full max-w-xl will-change-transform"
+          >
             {children}
           </motion.div>
 
           <motion.span
-            style={{ x: rightX }}
-            className="hidden md:block font-display text-5xl lg:text-7xl font-bold tracking-[-0.05em] text-[#ea301f]/40 uppercase select-none"
+            style={shouldReduce ? undefined : { x: rightX, y: rightY }}
+            className="hidden md:block font-display text-5xl lg:text-7xl font-bold tracking-[-0.05em] text-[#ea301f]/45 uppercase select-none will-change-transform"
           >
             {rightWord}
           </motion.span>
@@ -267,7 +300,7 @@ export function RevealBlock({
     <motion.div
       initial={{ opacity: 0, y: 18, scale: 0.97 }}
       whileInView={{ opacity: 1, y: 0, scale: 1 }}
-      viewport={{ once: true, amount: 0.18 }}
+      viewport={{ once: true, amount: 0.14 }}
       transition={{
         duration: 0.42,
         delay,
@@ -277,5 +310,322 @@ export function RevealBlock({
     >
       {children}
     </motion.div>
+  );
+}
+
+/**
+ * Bottom Progressive Blur ala Mugen Studio & RAWLINE:
+ * Efek kaca buram bertahap di tepi bawah viewport agar transisi elemen terasa menyatu.
+ */
+export function BottomProgressiveBlur() {
+  const shouldReduce = useReducedMotion();
+  if (shouldReduce) return null;
+
+  return (
+    <div
+      aria-hidden="true"
+      className="pointer-events-none fixed inset-x-0 bottom-0 z-30 h-14 sm:h-16 select-none"
+    >
+      <div
+        className="absolute inset-0 backdrop-blur-[1.5px]"
+        style={{
+          maskImage: "linear-gradient(to bottom, transparent 0%, black 60%)",
+          WebkitMaskImage: "linear-gradient(to bottom, transparent 0%, black 60%)",
+        }}
+      />
+      <div
+        className="absolute inset-0 backdrop-blur-[4px]"
+        style={{
+          maskImage: "linear-gradient(to bottom, transparent 45%, black 100%)",
+          WebkitMaskImage: "linear-gradient(to bottom, transparent 45%, black 100%)",
+        }}
+      />
+      <div className="absolute inset-0 bg-gradient-to-t from-[#09080a]/75 via-[#09080a]/20 to-transparent" />
+    </div>
+  );
+}
+
+/**
+ * Hairline divider draw ala Elian Kent & Astrox:
+ * Garis 1px tergambar progresif (scaleX 0 -> 1) saat masuk viewport.
+ */
+export function ScrollHairline({
+  className = "",
+  color = "bg-[#ffffe3]/20",
+  delay = 0,
+}: {
+  className?: string;
+  color?: string;
+  delay?: number;
+}) {
+  return (
+    <motion.div
+      aria-hidden="true"
+      initial={{ scaleX: 0, opacity: 0.3 }}
+      whileInView={{ scaleX: 1, opacity: 1 }}
+      viewport={{ once: true, amount: 0.2 }}
+      transition={{ duration: 0.55, delay, ease: [0.23, 1, 0.32, 1] }}
+      style={{ transformOrigin: "left" }}
+      className={`h-[1px] w-full ${color} ${className}`}
+    />
+  );
+}
+
+/**
+ * Optical Exposure Gauge ala DG Cinema:
+ * Skala eksposur viewfinder ("3 . . 2 . . 1 . . 0 . . 1 . . 2 . . 3") yang bergeser
+ * mengikuti scroll halaman.
+ */
+export function ParallaxExposureRuler({
+  label = "EIGIB // OPTICS",
+  className = "",
+}: {
+  label?: string;
+  className?: string;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  const shouldReduce = useReducedMotion();
+  const { scrollYProgress } = useScroll();
+  const rulerX = useTransform(scrollYProgress, [0, 1], [-18, 28]);
+  const needleX = useTransform(scrollYProgress, [0, 1], [-10, 10]);
+
+  return (
+    <div
+      ref={ref}
+      className={`flex items-center justify-between gap-4 overflow-hidden border-b border-[#ffffe3]/15 pb-3 font-mono-tech text-[11px] uppercase tracking-[0.18em] text-[#a3a3a3] ${className}`}
+    >
+      <span className="inline-flex items-center gap-2 text-[#ffffe3]">
+        <motion.span
+          style={shouldReduce ? undefined : { x: needleX }}
+          className="inline-block h-1.5 w-1.5 rounded-full bg-[#ea301f]"
+        />
+        <span>{label}</span>
+      </span>
+      <motion.span
+        style={shouldReduce ? undefined : { x: rulerX }}
+        className="hidden sm:inline-block whitespace-nowrap text-[#737373] will-change-transform"
+      >
+        3 &middot; &middot; 2 &middot; &middot; 1 &middot; &middot;{" "}
+        <span className="text-[#ea301f] font-semibold">0</span> &middot; &middot; 1
+        &middot; &middot; 2 &middot; &middot; 3
+      </motion.span>
+    </div>
+  );
+}
+
+/**
+ * Animated Number Counter ala Mugen Studio (NumberFlow):
+ * Menghitung angka dari 0 hingga target saat muncul di layar (sekali saja).
+ */
+export function ScrollCounter({
+  value,
+  prefix = "",
+  suffix = "",
+  format = "id",
+  className = "",
+}: {
+  value: number;
+  prefix?: string;
+  suffix?: string;
+  format?: "id" | "plain";
+  className?: string;
+}) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const inView = useInView(ref, { once: true, amount: 0.2 });
+  const shouldReduce = useReducedMotion();
+
+  const formatNum = (n: number) =>
+    format === "id" ? Math.round(n).toLocaleString("id-ID") : String(Math.round(n));
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    if (shouldReduce) {
+      el.textContent = `${prefix}${formatNum(value)}${suffix}`;
+      return;
+    }
+    if (!inView) return;
+
+    const controls = animate(0, value, {
+      duration: 0.72,
+      ease: [0.22, 1, 0.36, 1],
+      onUpdate: (latest) => {
+        if (ref.current) {
+          ref.current.textContent = `${prefix}${formatNum(latest)}${suffix}`;
+        }
+      },
+    });
+    return () => controls.stop();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [inView, value, prefix, suffix, format, shouldReduce]);
+
+  return (
+    <span ref={ref} className={`tabular-nums ${className}`}>
+      {`${prefix}${formatNum(value)}${suffix}`}
+    </span>
+  );
+}
+
+/**
+ * Waterfall Vertical Parallax ala RAWLINE Studio:
+ * Memberi pergeseran sumbu Y berbeda per kolom saat di-scroll (GPU transform).
+ */
+export function WaterfallColumn({
+  children,
+  columnIndex,
+  className = "",
+}: {
+  children: React.ReactNode;
+  columnIndex: number;
+  className?: string;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  const shouldReduce = useReducedMotion();
+  const { scrollYProgress } = useScroll({
+    target: ref,
+    offset: ["start end", "end start"],
+  });
+
+  const colMod = columnIndex % 3;
+  const range: [number, number] =
+    colMod === 0 ? [12, -12] : colMod === 1 ? [-16, 16] : [20, -20];
+  const y = useTransform(scrollYProgress, [0, 1], range);
+
+  return (
+    <motion.div
+      ref={ref}
+      style={shouldReduce ? undefined : { y }}
+      className={`h-full will-change-transform ${className}`}
+    >
+      {children}
+    </motion.div>
+  );
+}
+
+/**
+ * Fanned Card Parallax ala DG Cinema:
+ * Menyebarkan dan memiringkan kartu galeri studio secara halus seiring scroll.
+ */
+export function FannedCard({
+  children,
+  index,
+  className = "",
+}: {
+  children: React.ReactNode;
+  index: number;
+  className?: string;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  const shouldReduce = useReducedMotion();
+  const { scrollYProgress } = useScroll({
+    target: ref,
+    offset: ["start end", "end start"],
+  });
+
+  const xRange: [number, number] =
+    index === 0 ? [14, -14] : index === 2 ? [-14, 14] : [0, 0];
+  const yRange: [number, number] =
+    index === 1 ? [-12, 12] : [14, -10];
+  const rotRange: [number, number] =
+    index === 0 ? [0, -1.6] : index === 2 ? [0, 1.6] : [0, 0];
+
+  const x = useTransform(scrollYProgress, [0.15, 0.85], xRange);
+  const y = useTransform(scrollYProgress, [0.15, 0.85], yRange);
+  const rotate = useTransform(scrollYProgress, [0.15, 0.85], rotRange);
+
+  return (
+    <motion.div
+      ref={ref}
+      style={shouldReduce ? undefined : { x, y, rotate }}
+      className={`h-full will-change-transform ${className}`}
+    >
+      {children}
+    </motion.div>
+  );
+}
+
+/**
+ * Page Header Parallax + Optical Exposure Gauge untuk halaman sub-rute
+ * (/booking, /reservations, /admin, dll.) agar seluruh website punya ritme scroll sinematik.
+ */
+export function ScrollParallaxHeader({
+  eyebrow,
+  title,
+  accentWord,
+  subtitle,
+  exposureLabel = "STUDIO // FRAME",
+  action,
+  className = "",
+}: {
+  eyebrow: string;
+  title: string;
+  accentWord?: string;
+  subtitle?: string;
+  exposureLabel?: string;
+  action?: React.ReactNode;
+  className?: string;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  const shouldReduce = useReducedMotion();
+  const { scrollYProgress } = useScroll({
+    target: ref,
+    offset: ["start start", "end start"],
+  });
+
+  const y = useTransform(scrollYProgress, [0, 1], [0, 28]);
+  const opacity = useTransform(scrollYProgress, [0, 0.9], [1, 0.48]);
+
+  return (
+    <div ref={ref} className={`mb-8 ${className}`}>
+      <ParallaxExposureRuler label={exposureLabel} className="mb-5" />
+      <motion.div
+        style={shouldReduce ? undefined : { y, opacity }}
+        className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end will-change-transform"
+      >
+        <div>
+          <motion.span
+            initial={{ opacity: 0, x: -8 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.35, ease: [0.23, 1, 0.32, 1] }}
+            className="inline-block font-mono-tech text-[11px] uppercase tracking-[0.2em] text-[#ea301f]"
+          >
+            {eyebrow}
+          </motion.span>
+          <motion.h1
+            initial={{ opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.42, delay: 0.05, ease: [0.23, 1, 0.32, 1] }}
+            className="mt-2 font-display text-3xl sm:text-5xl font-bold tracking-[-0.04em] text-[#ffffe3] uppercase"
+          >
+            {title}{" "}
+            {accentWord && (
+              <span className="font-editorial-italic font-semibold lowercase text-[#ea301f]">
+                {accentWord}
+              </span>
+            )}
+          </motion.h1>
+          {subtitle && (
+            <motion.p
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.42, delay: 0.1, ease: [0.23, 1, 0.32, 1] }}
+              className="mt-2 max-w-2xl text-sm text-[#a3a3a3]"
+            >
+              {subtitle}
+            </motion.p>
+          )}
+        </div>
+        {action && (
+          <motion.div
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.4, delay: 0.12 }}
+          >
+            {action}
+          </motion.div>
+        )}
+      </motion.div>
+      <ScrollHairline className="mt-6" color="bg-[#ffffe3]/15" delay={0.1} />
+    </div>
   );
 }

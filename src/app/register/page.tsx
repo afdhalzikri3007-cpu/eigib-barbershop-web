@@ -6,7 +6,12 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { ArrowRight, Lock, Mail, Phone, User } from "lucide-react";
 import { Suspense, useState } from "react";
 import { toast } from "sonner";
-import { ViewfinderCrosshairs } from "@/components/MotionPrimitives";
+import {
+  ParallaxExposureRuler,
+  RevealBlock,
+  ScrollHairline,
+  ViewfinderCrosshairs,
+} from "@/components/MotionPrimitives";
 
 function RegisterFormContent() {
   const router = useRouter();
@@ -54,7 +59,9 @@ function RegisterFormContent() {
     >
       <ViewfinderCrosshairs />
 
-      <div className="border-b border-[#ffffe3]/15 pb-5">
+      <ParallaxExposureRuler label="MEMBER // REGISTER" className="mb-5" />
+
+      <div className="pb-5">
         <span className="font-mono-tech text-[11px] uppercase tracking-[0.18em] text-[#ea301f]">
           Akun Pelanggan Baru
         </span>
@@ -65,9 +72,10 @@ function RegisterFormContent() {
           Daftar sekali untuk reservasi cepat, simpan catatan model rambut, dan lacak tiket.
         </p>
       </div>
+      <ScrollHairline color="bg-[#ffffe3]/15" />
 
       <form onSubmit={handleSubmit} className="mt-6 space-y-4">
-        <div>
+        <RevealBlock delay={0.04}>
           <label className="mb-1.5 block font-mono-tech text-xs uppercase text-[#a3a3a3]">
             Nama Lengkap
           </label>
@@ -82,9 +90,9 @@ function RegisterFormContent() {
               className="min-h-[48px] w-full border border-[#ffffe3]/20 bg-[#09080a] pl-10 pr-4 text-base text-[#ffffe3] placeholder:text-[#737373] focus:border-[#ea301f] focus:outline-none"
             />
           </div>
-        </div>
+        </RevealBlock>
 
-        <div>
+        <RevealBlock delay={0.08}>
           <label className="mb-1.5 block font-mono-tech text-xs uppercase text-[#a3a3a3]">
             Nomor WhatsApp Aktif
           </label>
@@ -100,9 +108,9 @@ function RegisterFormContent() {
               className="min-h-[48px] w-full border border-[#ffffe3]/20 bg-[#09080a] pl-10 pr-4 text-base text-[#ffffe3] placeholder:text-[#737373] focus:border-[#ea301f] focus:outline-none"
             />
           </div>
-        </div>
+        </RevealBlock>
 
-        <div>
+        <RevealBlock delay={0.12}>
           <label className="mb-1.5 block font-mono-tech text-xs uppercase text-[#a3a3a3]">
             Alamat Email
           </label>
@@ -118,9 +126,9 @@ function RegisterFormContent() {
               className="min-h-[48px] w-full border border-[#ffffe3]/20 bg-[#09080a] pl-10 pr-4 text-base text-[#ffffe3] placeholder:text-[#737373] focus:border-[#ea301f] focus:outline-none"
             />
           </div>
-        </div>
+        </RevealBlock>
 
-        <div>
+        <RevealBlock delay={0.16}>
           <label className="mb-1.5 block font-mono-tech text-xs uppercase text-[#a3a3a3]">
             Kata Sandi (Min. 8 Karakter)
           </label>
@@ -136,19 +144,22 @@ function RegisterFormContent() {
               className="min-h-[48px] w-full border border-[#ffffe3]/20 bg-[#09080a] pl-10 pr-4 text-base text-[#ffffe3] placeholder:text-[#737373] focus:border-[#ea301f] focus:outline-none"
             />
           </div>
-        </div>
+        </RevealBlock>
 
-        <button
-          type="submit"
-          disabled={loading}
-          className="mt-2 flex min-h-[48px] w-full items-center justify-center gap-2 bg-[#ffffe3] px-5 py-3 font-mono-tech text-xs font-semibold uppercase tracking-wider text-[#09080a] press-tactile hover:bg-[#ea301f] hover:text-[#ffffe3] disabled:opacity-50"
-        >
-          {loading ? "Mendaftarkan..." : "Daftar & Mulai Booking"}
-          <ArrowRight className="h-4 w-4" />
-        </button>
+        <RevealBlock delay={0.2}>
+          <button
+            type="submit"
+            disabled={loading}
+            className="mt-2 flex min-h-[48px] w-full items-center justify-center gap-2 bg-[#ffffe3] px-5 py-3 font-mono-tech text-xs font-semibold uppercase tracking-wider text-[#09080a] press-tactile hover:bg-[#ea301f] hover:text-[#ffffe3] disabled:opacity-50"
+          >
+            {loading ? "Mendaftarkan..." : "Daftar & Mulai Booking"}
+            <ArrowRight className="h-4 w-4" />
+          </button>
+        </RevealBlock>
       </form>
 
-      <div className="mt-6 border-t border-[#ffffe3]/15 pt-5 text-center font-mono-tech text-xs text-[#a3a3a3]">
+      <ScrollHairline className="mt-6" color="bg-[#ffffe3]/15" delay={0.22} />
+      <div className="pt-5 text-center font-mono-tech text-xs text-[#a3a3a3]">
         Sudah punya akun?{" "}
         <Link
           href="/login"
@@ -163,10 +174,24 @@ function RegisterFormContent() {
 
 export default function RegisterPage() {
   return (
-    <div className="mx-auto flex min-h-[calc(100dvh-10rem)] max-w-[1600px] items-center justify-center px-4 py-12">
+    <div className="mx-auto flex min-h-[calc(100dvh-10rem)] max-w-[1600px] flex-col items-center justify-center gap-10 px-4 py-12">
       <Suspense fallback={<div className="h-96 w-full max-w-md border border-[#ffffe3]/15 bg-[#111111]" />}>
         <RegisterFormContent />
       </Suspense>
+
+      <div className="grid w-full max-w-2xl grid-cols-1 gap-3 border-t border-[#ffffe3]/15 pt-6 sm:grid-cols-3">
+        {[
+          { code: "01", title: "Gratis Daftar", desc: "Langsung aktif untuk booking H+7" },
+          { code: "02", title: "Real-Time Slot", desc: "Hindari jam penuh & jeda sholat" },
+          { code: "03", title: "Riwayat Tersimpan", desc: "Lacak status & bayar QRIS" },
+        ].map((item, idx) => (
+          <RevealBlock key={item.code} delay={idx * 0.06} className="border border-[#ffffe3]/15 bg-[#111111] p-4">
+            <span className="font-mono-tech text-[10px] text-[#ea301f]">{item.code}</span>
+            <p className="mt-1 font-display text-sm font-bold text-[#ffffe3]">{item.title}</p>
+            <p className="mt-0.5 text-xs text-[#a3a3a3]">{item.desc}</p>
+          </RevealBlock>
+        ))}
+      </div>
     </div>
   );
 }
