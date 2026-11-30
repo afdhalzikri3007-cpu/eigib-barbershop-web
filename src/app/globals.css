@@ -110,6 +110,18 @@ button,
   font-variant-numeric: tabular-nums;
 }
 
+.font-geist-mono {
+  font-family: var(--font-geist-mono), monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Tactile architectural drafting paper surface (heronaiapp.com) */
+.heron-paper-bg {
+  background-color: #f3f2ef;
+  background-image: radial-gradient(rgba(40, 40, 40, 0.045) 1px, transparent 0);
+  background-size: 14px 14px;
+}
+
 .font-editorial-italic {
   font-family: var(--font-source-serif), serif;
   font-style: italic;

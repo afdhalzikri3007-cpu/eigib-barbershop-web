@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Azeret_Mono, Host_Grotesk, Inter_Tight, Source_Serif_4 } from "next/font/google";
+import { Azeret_Mono, Geist_Mono, Host_Grotesk, Inter_Tight, Source_Serif_4 } from "next/font/google";
 import { BlueprintCadFooter } from "@/components/BlueprintCadFooter";
 import { CrowdFooter } from "@/components/CrowdFooter";
 import { ScrollProgressLine } from "@/components/MotionPrimitives";
@@ -24,6 +24,12 @@ const azeretMono = Azeret_Mono({
   variable: "--font-azeret-mono",
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
+});
+
+const geistMono = Geist_Mono({
+  variable: "--font-geist-mono",
+  subsets: ["latin"],
+  weight: ["400", "500", "600"],
 });
 
 const sourceSerif = Source_Serif_4({
@@ -65,7 +71,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="id"
-      className={`${hostGrotesk.variable} ${interTight.variable} ${azeretMono.variable} ${sourceSerif.variable} dark h-full`}
+      className={`${hostGrotesk.variable} ${interTight.variable} ${azeretMono.variable} ${geistMono.variable} ${sourceSerif.variable} dark h-full`}
     >
       <body className="min-h-dvh flex flex-col bg-[#09080a] text-[#ffffe3] cinema-grain">
         <Providers>

@@ -3,7 +3,7 @@
 import { motion, useMotionValue, useSpring } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 
-type CursorMode = "default" | "pointer" | "cta" | "service" | "product" | "hidden";
+type CursorMode = "default" | "pointer" | "cta" | "service" | "product" | "cad" | "cad-link" | "hidden";
 
 /**
  * Custom architectural pointer ala website studio profesional.
@@ -67,8 +67,11 @@ export function CustomCursor() {
 
       const customEl = target.closest<HTMLElement>("[data-cursor]");
       if (customEl) {
-        const nextMode = (customEl.dataset.cursor as CursorMode) || "pointer";
+        let nextMode = (customEl.dataset.cursor as CursorMode) || "pointer";
         const nextLabel = customEl.dataset.cursorLabel || "";
+        if (nextMode === "cad" && target.closest("a, button, [role='button']")) {
+          nextMode = "cad-link";
+        }
         if (modeRef.current !== nextMode || labelRef.current !== nextLabel) {
           modeRef.current = nextMode;
           labelRef.current = nextLabel;
@@ -122,14 +125,16 @@ export function CustomCursor() {
         className="pointer-events-none fixed top-0 left-0 z-[9999] -translate-x-1/2 -translate-y-1/2"
       >
         <div
-          className={`h-2 w-2 transition-transform duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] ${
+          className={`transition-transform duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] ${
             pressed ? "scale-75" : "scale-100"
           } ${
-            mode === "default"
-              ? "bg-[#ea301f]"
+            mode === "cad" || mode === "cad-link"
+              ? "h-2.5 w-2.5 bg-[#fa3600]"
+              : mode === "default"
+              ? "h-2 w-2 bg-[#ea301f]"
               : hasBadge
-              ? "scale-0 opacity-0"
-              : "bg-[#ffffe3] scale-125"
+              ? "h-2 w-2 scale-0 opacity-0"
+              : "h-2 w-2 bg-[#ffffe3] scale-125"
           }`}
         />
       </motion.div>
@@ -155,12 +160,14 @@ export function CustomCursor() {
           >
             <span>{label}</span>
           </motion.div>
-        ) : (
+        ) : mode === "cad" ? null : (
           <div
             className={`flex items-center justify-center border transition-transform duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] ${
               pressed ? "scale-75" : "scale-100"
             } ${
-              mode === "pointer"
+              mode === "cad-link"
+                ? "h-7 w-7 border-[#fa3600] bg-[#fa3600]/10"
+                : mode === "pointer"
                 ? "h-10 w-10 rounded-full border-[#ea301f] bg-[#ea301f]/12"
                 : "h-7 w-7 rounded-full border-[#ffffe3]/45 bg-transparent"
             }`}

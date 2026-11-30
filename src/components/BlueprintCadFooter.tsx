@@ -1,688 +1,730 @@
 "use client";
 
-import { motion, useMotionValue, useSpring, useTransform } from "motion/react";
+import { motion, useMotionValue, useScroll, useSpring, useTransform } from "motion/react";
 import Link from "next/link";
-import { ArrowRight, CheckCircle2, CornerDownRight, ExternalLink } from "lucide-react";
+import { usePathname } from "next/navigation";
 import React, { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
 /**
- * 3D Isometric Block Letter "E"
- * Direkayasa dengan proyeksi aksonometrik 30 derajat murni SVG (tanpa 3D engine berat),
- * 7 bidang facet berbayang (highlight, mid-tone, shadow), garis kontur teknis,
- * dan overlay sketsa pensil gambar teknik CAD dengan garis proyeksi dan penanda sudut 30°.
+ * Heroic 3D Isometric Block Letter "E"
+ * Direkayasa dengan proyeksi aksonometrik 30° presisi (tanpa engine 3D eksternal),
+ * memadukan garis kontur CAD monokrom tajam (default sketch state ala heronaiapp.com)
+ * dan lapisan warna vermilion #fa3600 (.full layer) yang muncul mulus saat di-hover.
  */
 export function IsometricLetterE() {
+  // Koordinat matematis proyeksi 30° isometrik untuk blok huruf E solid (occlusion-sorted):
+  const botShelf = "179.6,203.1 242.4,166.8 174.6,127.7 111.8,163.9";
+  const midShelf = "179.6,148 227.3,120.4 159.5,81.3 111.8,108.8";
+  const topRoof = "152,108.8 242.4,56.6 174.6,17.5 84.2,69.7";
+  const spineLeft = "84.2,208.9 152,248 152,108.8 84.2,69.7";
+  const frontE =
+    "152,248 242.4,195.8 242.4,166.8 179.6,203.1 179.6,177 227.3,149.4 227.3,120.4 179.6,148 179.6,121.9 242.4,85.6 242.4,56.6 152,108.8";
+
   return (
-    <div className="relative flex h-full min-h-[260px] w-full items-center justify-center overflow-hidden p-4">
-      {/* Background CAD Construction Grid & Drafting Guides */}
-      <svg
-        viewBox="0 0 320 320"
-        className="h-full w-full max-w-[280px] select-none"
-        fill="none"
-        xmlns="http://www.w3.org/2000/svg"
-        aria-label="Isometric 3D Eigib Letter E CAD Blueprint"
-      >
-        <defs>
-          {/* Gradients untuk bayangan bidang 3D */}
-          <linearGradient id="facetTop" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#ff6b57" />
-            <stop offset="100%" stopColor="#fa3600" />
-          </linearGradient>
-          <linearGradient id="facetFront" x1="0%" y1="0%" x2="0%" y2="100%">
-            <stop offset="0%" stopColor="#ea301f" />
-            <stop offset="100%" stopColor="#c41f11" />
-          </linearGradient>
-          <linearGradient id="facetSide" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#991b1b" />
-            <stop offset="100%" stopColor="#540a0a" />
-          </linearGradient>
-          <linearGradient id="facetUnder" x1="0%" y1="0%" x2="100%" y2="0%">
-            <stop offset="0%" stopColor="#450a0a" />
-            <stop offset="100%" stopColor="#2b0505" />
-          </linearGradient>
-        </defs>
-
-        {/* --- DRAFTING PENCIL & PROJECTION GUIDELINES --- */}
-        <g stroke="rgba(255, 255, 227, 0.22)" strokeWidth="0.8">
-          {/* Sumbu Proyeksi 30 Derajat Isometrik */}
-          <line x1="20" y1="235" x2="300" y2="72" strokeDasharray="3 3" />
-          <line x1="300" y1="235" x2="20" y2="72" strokeDasharray="3 3" />
-          <line x1="160" y1="20" x2="160" y2="300" strokeDasharray="3 3" />
-
-          {/* Garis batas dimensi & tick marks */}
-          <line x1="45" y1="85" x2="35" y2="85" />
-          <line x1="45" y1="245" x2="35" y2="245" />
-          <line x1="40" y1="85" x2="40" y2="245" strokeDasharray="2 2" />
-
-          <line x1="90" y1="270" x2="230" y2="190" strokeDasharray="2 2" />
-        </g>
-
-        {/* Tanda Crosshair '+' Teknik CAD */}
-        <g stroke="#ea301f" strokeWidth="1">
-          <line x1="37" y1="40" x2="43" y2="40" />
-          <line x1="40" y1="37" x2="40" y2="43" />
-
-          <line x1="277" y1="40" x2="283" y2="40" />
-          <line x1="280" y1="37" x2="280" y2="43" />
-
-          <line x1="277" y1="280" x2="283" y2="280" />
-          <line x1="280" y1="277" x2="280" y2="283" />
-
-          <line x1="37" y1="280" x2="43" y2="280" />
-          <line x1="40" y1="277" x2="40" y2="283" />
-        </g>
-
-        {/* Anotasi Dimensi Teks Monospaced */}
-        <text
-          x="44"
-          y="168"
-          fill="rgba(255, 255, 227, 0.45)"
-          fontSize="8"
-          fontFamily="monospace"
-          letterSpacing="0.1em"
+    <div className="group/logo relative flex h-full min-h-[260px] w-full items-center justify-center p-6 sm:p-10">
+      <div className="relative aspect-square w-full max-w-[260px]">
+        {/* Layer 1: Default Monochrome Architectural Prism Sketch (persis heronaiapp.com at-rest state) */}
+        <svg
+          viewBox="0 0 320 270"
+          className="h-full w-full transition-opacity duration-300 group-hover/logo:opacity-0"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+          aria-label="Isometric 3D Letter E Eigib"
         >
-          H: 160mm
-        </text>
-        <text
-          x="175"
-          y="282"
-          fill="rgba(255, 255, 227, 0.45)"
-          fontSize="8"
-          fontFamily="monospace"
-          letterSpacing="0.1em"
+          <g stroke="#282828" strokeWidth="3.4" strokeLinejoin="round" strokeLinecap="round">
+            <polygon points={botShelf} fill="#f3f2ef" />
+            <polygon points={midShelf} fill="#f3f2ef" />
+            <polygon points={topRoof} fill="#f3f2ef" />
+            <polygon points={spineLeft} fill="#f3f2ef" />
+            <polygon points={frontE} fill="#f3f2ef" />
+          </g>
+        </svg>
+
+        {/* Layer 2: Vermilion #fa3600 Faceted Reveal Layer on Hover (.footer-logo-inner.full) */}
+        <svg
+          viewBox="0 0 320 270"
+          className="pointer-events-none absolute inset-0 h-full w-full opacity-0 transition-opacity duration-300 group-hover/logo:opacity-100"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+          aria-hidden="true"
         >
-          AXIS 30° ISO
-        </text>
-
-        {/* --- 3D ISOMETRIC "E" FACETED GEOMETRY --- */}
-        {/*
-            Koordinat isometrik presisi balok 'E':
-            - Tiang vertikal: W: 36, D: 42, H: 140
-            - Palang Atas: L: 80, W: 36
-            - Palang Tengah: L: 62, W: 30
-            - Palang Bawah: L: 80, W: 36
-        */}
-        <g id="isometric-E-solid" className="transition-transform duration-500 ease-out hover:scale-105">
-          {/* 1. Muka Depan (Front Facets - Tone Sedang #ea301f) */}
-          {/* Tiang Vertikal Depan */}
-          <polygon
-            points="100,105 130,122 130,232 100,215"
-            fill="url(#facetFront)"
-            stroke="#ffffe3"
-            strokeWidth="0.8"
-            strokeOpacity="0.4"
-          />
-
-          {/* Palang Atas Depan */}
-          <polygon
-            points="130,122 195,159 195,185 130,148"
-            fill="url(#facetFront)"
-            stroke="#ffffe3"
-            strokeWidth="0.8"
-            strokeOpacity="0.4"
-          />
-
-          {/* Palang Tengah Depan */}
-          <polygon
-            points="130,165 180,194 180,216 130,187"
-            fill="url(#facetFront)"
-            stroke="#ffffe3"
-            strokeWidth="0.8"
-            strokeOpacity="0.4"
-          />
-
-          {/* Palang Bawah Depan */}
-          <polygon
-            points="130,206 195,243 195,269 130,232"
-            fill="url(#facetFront)"
-            stroke="#ffffe3"
-            strokeWidth="0.8"
-            strokeOpacity="0.4"
-          />
-
-          {/* 2. Muka Atas (Top Facets - Highlight Cerah #fa3600) */}
-          {/* Top Tiang Vertikal */}
-          <polygon
-            points="100,105 130,122 165,102 135,85"
-            fill="url(#facetTop)"
-            stroke="#ffffe3"
-            strokeWidth="0.8"
-            strokeOpacity="0.5"
-          />
-
-          {/* Top Palang Atas */}
-          <polygon
-            points="135,85 165,102 230,139 200,122"
-            fill="url(#facetTop)"
-            stroke="#ffffe3"
-            strokeWidth="0.8"
-            strokeOpacity="0.5"
-          />
-
-          {/* Top Palang Tengah */}
-          <polygon
-            points="130,165 160,147 210,176 180,194"
-            fill="url(#facetTop)"
-            stroke="#ffffe3"
-            strokeWidth="0.8"
-            strokeOpacity="0.5"
-          />
-
-          {/* Top Palang Bawah */}
-          <polygon
-            points="130,206 160,188 225,225 195,243"
-            fill="url(#facetTop)"
-            stroke="#ffffe3"
-            strokeWidth="0.8"
-            strokeOpacity="0.5"
-          />
-
-          {/* 3. Muka Samping Kanan (Right / End Faces - Shadow #991b1b) */}
-          {/* Ujung Palang Atas */}
-          <polygon
-            points="195,159 230,139 230,165 195,185"
-            fill="url(#facetSide)"
-            stroke="#ffffe3"
-            strokeWidth="0.8"
-            strokeOpacity="0.4"
-          />
-
-          {/* Ujung Palang Tengah */}
-          <polygon
-            points="180,194 210,176 210,198 180,216"
-            fill="url(#facetSide)"
-            stroke="#ffffe3"
-            strokeWidth="0.8"
-            strokeOpacity="0.4"
-          />
-
-          {/* Ujung Palang Bawah */}
-          <polygon
-            points="195,243 225,225 225,251 195,269"
-            fill="url(#facetSide)"
-            stroke="#ffffe3"
-            strokeWidth="0.8"
-            strokeOpacity="0.4"
-          />
-
-          {/* 4. Muka Bawah / Rongga Celah (Underside Cutouts - Deep Dark Shadow) */}
-          {/* Kolong Bawah Palang Atas */}
-          <polygon
-            points="130,148 195,185 165,202 130,165"
-            fill="url(#facetUnder)"
-          />
-
-          {/* Kolong Bawah Palang Tengah */}
-          <polygon
-            points="130,187 180,216 150,233 130,206"
-            fill="url(#facetUnder)"
-          />
-
-          {/* 5. Garis Luar Tegas & Rangka Isometrik */}
-          <polyline
-            points="135,85 100,105 100,215 130,232 195,269 225,251 225,225 195,243 180,216 210,198 210,176 180,194 195,185 230,165 230,139 135,85"
-            fill="none"
-            stroke="#ffffe3"
-            strokeWidth="1.4"
-          />
-        </g>
-      </svg>
+          <g stroke="#282828" strokeWidth="3.2" strokeLinejoin="round" strokeLinecap="round">
+            <polygon points={botShelf} fill="#ff6b3d" />
+            <polygon points={midShelf} fill="#ff6b3d" />
+            <polygon points={topRoof} fill="#ff5424" />
+            <polygon points={spineLeft} fill="#cf2900" />
+            <polygon points={frontE} fill="#fa3600" />
+          </g>
+        </svg>
+      </div>
     </div>
   );
 }
 
+/** Crosshair "+" Sudut CAD heronaiapp.com */
+function HeronCornerCrosshair({ className }: { className: string }) {
+  return (
+    <svg
+      viewBox="0 0 12 12"
+      className={`pointer-events-none absolute z-20 h-3 w-3 text-[#282828] ${className}`}
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      aria-hidden="true"
+    >
+      <path d="M5.995 0V12" stroke="currentColor" strokeWidth="1" />
+      <path d="M12 5.995H0" stroke="currentColor" strokeWidth="1" />
+    </svg>
+  );
+}
+
 /**
- * Monumental Blueprint CAD Letters "E I G I B"
- * Dilengkapi dengan filter SVG Displacement & Turbulence,
- * mengemulasikan efek rembesan tinta cair (organic liquid ink bleed) yang merekah
- * saat kursor digerakkan atau saat discroll ke area bawah.
+ * Tipografi Monumental "E I G I B" gaya CAD Blueprint Heron AI
+ * Dilengkapi dengan:
+ * - Garis tepi penggaris milimeter di ke-4 sisi + 4 crosshair (+) sudut
+ * - Konstruksi huruf geometris BT Grotesk bertepi rata & chamfered corner
+ * - Garis ekstensi overshoot gambar teknik di sudut-sudut stroke
+ * - Masker rembesan tinta organik (SVG feTurbulence + feDisplacementMap) yang bereaksi ke scroll & hover kursor
  */
 export function MonumentalEigibCad() {
   const containerRef = useRef<HTMLDivElement>(null);
-  const [isHovered, setIsHovered] = useState(false);
-  const [mousePos, setMousePos] = useState({ x: 50, y: 50 });
+  const [hovered, setHovered] = useState(false);
 
-  // Spring animation untuk perluasan radius lingkaran masker tinta
-  const targetRadius = isHovered ? 85 : 22;
-  const radiusMotion = useMotionValue(22);
-  const smoothRadius = useSpring(radiusMotion, {
-    stiffness: 70,
+  // Koordinat kursor pada persentase SVG (cx, cy)
+  const mouseX = useMotionValue(50);
+  const mouseY = useMotionValue(48);
+  const smoothMouseX = useSpring(mouseX, { stiffness: 120, damping: 22 });
+  const smoothMouseY = useSpring(mouseY, { stiffness: 120, damping: 22 });
+
+  const hoverRadiusTarget = useMotionValue(20);
+  const smoothHoverRadius = useSpring(hoverRadiusTarget, {
+    stiffness: 65,
     damping: 18,
-    mass: 0.6,
+    mass: 0.7,
   });
 
-  useEffect(() => {
-    radiusMotion.set(targetRadius);
-  }, [targetRadius, radiusMotion]);
+  // Scroll trigger persis heronaiapp.com (data-start="85" data-end="75")
+  const { scrollYProgress } = useScroll({
+    target: containerRef,
+    offset: ["start 92%", "end 72%"],
+  });
+  const scrollBloom = useTransform(scrollYProgress, [0, 0.55, 1], [14, 34, 72]);
 
-  const radiusPct = useTransform(smoothRadius, (val) => `${val}%`);
+  useEffect(() => {
+    hoverRadiusTarget.set(hovered ? 44 : 18);
+  }, [hovered, hoverRadiusTarget]);
+
+  const cxPct = useTransform(smoothMouseX, (v) => `${v}%`);
+  const cyPct = useTransform(smoothMouseY, (v) => `${v}%`);
+  const cursorRadiusPct = useTransform(smoothHoverRadius, (v) => `${v}%`);
+  const scrollRadiusPct = useTransform(scrollBloom, (v) => `${v}%`);
 
   function handleMouseMove(e: React.MouseEvent<HTMLDivElement>) {
     if (!containerRef.current) return;
     const rect = containerRef.current.getBoundingClientRect();
     const x = ((e.clientX - rect.left) / rect.width) * 100;
     const y = ((e.clientY - rect.top) / rect.height) * 100;
-    setMousePos({ x, y });
+    mouseX.set(Math.max(0, Math.min(100, x)));
+    mouseY.set(Math.max(0, Math.min(100, y)));
   }
+
+  // Definisi path huruf geometris "E I G I B" dalam viewBox="0 0 1600 360"
+  // Area vertikal huruf: y=58 hingga y=302 (tinggi 244), seimbang kiri-kanan (135..1465)
+  const glyphPaths = [
+    // Huruf E (135..385)
+    "M 135 58 L 385 58 L 385 104 L 188 104 L 188 156 L 352 156 L 352 202 L 188 202 L 188 256 L 385 256 L 385 302 L 135 302 Z",
+    // Huruf I pertama (472..528 - lebar seragam 56px)
+    "M 472 58 L 528 58 L 528 302 L 472 302 Z",
+    // Huruf G chamfered geometric architectural (618..912)
+    "M 664 58 L 866 58 L 912 104 L 912 132 L 856 132 L 856 112 L 844 104 L 682 104 L 672 114 L 672 246 L 682 256 L 844 256 L 858 242 L 858 202 L 774 202 L 774 162 L 912 162 L 912 256 L 866 302 L 664 302 L 618 256 L 618 104 Z",
+    // Huruf I kedua (1000..1056 - lebar seragam 56px)
+    "M 1000 58 L 1056 58 L 1056 302 L 1000 302 Z",
+    // Huruf B outer contour + inner counters dengan chamfer sudut teknis (1146..1465)
+    "M 1146 58 L 1396 58 L 1446 98 L 1446 154 L 1410 176 L 1465 204 L 1465 262 L 1412 302 L 1146 302 Z M 1200 102 L 1200 156 L 1378 156 L 1392 142 L 1392 116 L 1378 102 Z M 1200 198 L 1200 258 L 1396 258 L 1410 244 L 1410 212 L 1396 198 Z",
+  ];
+
+  // Garis overshoot teknik gambar kerja (memanjang melewati pertemuan sudut seperti Frame 484)
+  const draftingOvershoots = [
+    // Horizontal master alignment ticks
+    [118, 58, 400, 58],
+    [118, 302, 400, 302],
+    [118, 156, 368, 156],
+    [118, 202, 368, 202],
+    // Vertical overshoots untuk E
+    [135, 44, 135, 316],
+    [188, 92, 188, 268],
+    [385, 44, 385, 118],
+    [385, 242, 385, 316],
+    // Vertical & horizontal overshoots untuk I1
+    [458, 58, 542, 58],
+    [458, 302, 542, 302],
+    [472, 44, 472, 316],
+    [528, 44, 528, 316],
+    // Vertical & horizontal overshoots untuk G
+    [604, 104, 926, 104],
+    [604, 256, 926, 256],
+    [648, 58, 882, 58],
+    [648, 302, 882, 302],
+    [618, 88, 618, 272],
+    [672, 92, 672, 268],
+    [912, 88, 912, 272],
+    [762, 162, 924, 162],
+    [762, 202, 872, 202],
+    // Vertical & horizontal overshoots untuk I2
+    [986, 58, 1070, 58],
+    [986, 302, 1070, 302],
+    [1000, 44, 1000, 316],
+    [1056, 44, 1056, 316],
+    // Vertical & horizontal overshoots untuk B
+    [1130, 58, 1412, 58],
+    [1130, 302, 1428, 302],
+    [1146, 44, 1146, 316],
+    [1200, 90, 1200, 270],
+    [1446, 84, 1446, 166],
+    [1465, 190, 1465, 276],
+    [1186, 156, 1422, 156],
+    [1186, 198, 1422, 198],
+  ];
 
   return (
     <div
       ref={containerRef}
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
       onMouseMove={handleMouseMove}
-      className="group relative h-[180px] sm:h-[260px] md:h-[340px] w-full overflow-hidden border-y border-[#ffffe3]/15 bg-[#09080a]"
+      className="relative w-full overflow-hidden border-b border-[#c7c7c3] heron-paper-bg py-5 sm:py-6"
     >
-      {/* CAD Border Plus Crosshairs di 4 Sudut */}
-      <span className="absolute left-2 top-2 z-20 font-mono-tech text-[10px] text-[#ea301f] select-none">
-        +
-      </span>
-      <span className="absolute right-2 top-2 z-20 font-mono-tech text-[10px] text-[#ea301f] select-none">
-        +
-      </span>
-      <span className="absolute left-2 bottom-2 z-20 font-mono-tech text-[10px] text-[#ea301f] select-none">
-        +
-      </span>
-      <span className="absolute right-2 bottom-2 z-20 font-mono-tech text-[10px] text-[#ea301f] select-none">
-        +
-      </span>
+      {/* Millimeter Ruler Tick Marks di semua 4 tepi dalam (Top, Bottom, Left, Right) */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute top-1.5 inset-x-7 h-1.5"
+        style={{
+          backgroundImage:
+            "repeating-linear-gradient(90deg, rgba(40,40,40,0.28) 0 1px, transparent 1px 10px)",
+        }}
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute bottom-1.5 inset-x-7 h-1.5"
+        style={{
+          backgroundImage:
+            "repeating-linear-gradient(90deg, rgba(40,40,40,0.28) 0 1px, transparent 1px 10px)",
+        }}
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute left-1.5 inset-y-7 w-1.5"
+        style={{
+          backgroundImage:
+            "repeating-linear-gradient(0deg, rgba(40,40,40,0.28) 0 1px, transparent 1px 10px)",
+        }}
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute right-1.5 inset-y-7 w-1.5"
+        style={{
+          backgroundImage:
+            "repeating-linear-gradient(0deg, rgba(40,40,40,0.28) 0 1px, transparent 1px 10px)",
+        }}
+      />
 
-      {/* Anotasi Teknis CAD Gambar Kerja */}
-      <div className="absolute left-6 top-3 z-20 hidden sm:flex items-center gap-3 font-mono-tech text-[9px] uppercase tracking-[0.2em] text-[#a3a3a3]">
-        <span className="text-[#ea301f]">CAD DWG 01.A</span>
-        <span>·</span>
-        <span>EIGIB BARBERSHOP SPEC 2026</span>
-        <span>·</span>
-        <span>SCALE: 1:1</span>
+      {/* 4 Sudut Crosshairs '+' presisi Heron AI */}
+      <HeronCornerCrosshair className="left-3 top-3" />
+      <HeronCornerCrosshair className="right-3 top-3" />
+      <HeronCornerCrosshair className="left-3 bottom-3" />
+      <HeronCornerCrosshair className="right-3 bottom-3" />
+
+      {/* Desktop: Wireframe Blueprint + Interactive SVG Turbulence Liquid Ink Bleed */}
+      <div className="hidden lg:block px-8">
+        <svg
+          viewBox="0 0 1600 360"
+          preserveAspectRatio="xMidYMid meet"
+          className="block h-auto w-full select-none"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <defs>
+            {/* Exact Heron AI Turbulence Displacement Filter Parameters */}
+            <filter id="heronSharedDisplacement" x="-20%" y="-20%" width="140%" height="140%">
+              <feTurbulence
+                type="fractalNoise"
+                baseFrequency="0.045 0.055"
+                numOctaves="4"
+                seed="5"
+                result="noise"
+              />
+              <feDisplacementMap
+                in="SourceGraphic"
+                in2="noise"
+                scale="100"
+                xChannelSelector="R"
+                yChannelSelector="G"
+                result="displaced"
+              />
+              <feGaussianBlur in="displaced" stdDeviation="1.8" result="blurred" />
+              <feComponentTransfer in="blurred" result="contrast">
+                <feFuncA type="linear" slope="2.2" intercept="-0.6" />
+              </feComponentTransfer>
+            </filter>
+
+            <mask id="eigibHeronInkMask">
+              <rect width="100%" height="100%" fill="black" />
+              {/* Scroll-driven center bloom */}
+              <motion.circle
+                cx="50%"
+                cy="50%"
+                r={scrollRadiusPct}
+                fill="white"
+                style={{ filter: "url(#heronSharedDisplacement)" }}
+              />
+              {/* Interactive cursor liquid ink splatter */}
+              <motion.circle
+                cx={cxPct}
+                cy={cyPct}
+                r={cursorRadiusPct}
+                fill="white"
+                style={{ filter: "url(#heronSharedDisplacement)" }}
+              />
+            </mask>
+          </defs>
+
+          {/* LAYER 1: Architectural Drafting Blueprint Outline & Overshoots */}
+          <g>
+            {/* Thin extension overshoot lines */}
+            <g stroke="rgba(40, 40, 40, 0.35)" strokeWidth="1">
+              {draftingOvershoots.map(([x1, y1, x2, y2], idx) => (
+                <line key={idx} x1={x1} y1={y1} x2={x2} y2={y2} />
+              ))}
+            </g>
+
+            {/* Center registration crosshairs inside G & B */}
+            <g stroke="#282828" strokeWidth="1" strokeOpacity="0.65">
+              {/* Center of G */}
+              <line x1="760" y1="180" x2="770" y2="180" />
+              <line x1="765" y1="175" x2="765" y2="185" />
+              {/* Center of B upper & lower */}
+              <line x1="1291" y1="129" x2="1301" y2="129" />
+              <line x1="1296" y1="124" x2="1296" y2="134" />
+              <line x1="1300" y1="228" x2="1310" y2="228" />
+              <line x1="1305" y1="223" x2="1305" y2="233" />
+            </g>
+
+            {/* Main 1px Charcoal Glyph Wireframe Outline */}
+            <g
+              fill="none"
+              stroke="#282828"
+              strokeWidth="1.25"
+              strokeOpacity="0.82"
+              fillRule="evenodd"
+            >
+              {glyphPaths.map((d, idx) => (
+                <path key={idx} d={d} />
+              ))}
+            </g>
+          </g>
+
+          {/* LAYER 2: Organic Solid Charcoal #282828 Ink Bleed Fill */}
+          <g mask="url(#eigibHeronInkMask)" fill="#282828" fillRule="evenodd">
+            {glyphPaths.map((d, idx) => (
+              <path key={idx} d={d} />
+            ))}
+          </g>
+        </svg>
       </div>
 
-      <div className="absolute right-6 top-3 z-20 hidden sm:flex items-center gap-3 font-mono-tech text-[9px] uppercase tracking-[0.2em] text-[#a3a3a3]">
-        <span>TOLERANCE ±0.05MM</span>
-        <span>·</span>
-        <span className="text-[#ffffe3]">
-          {isHovered ? "INK INJECTION ACTIVE" : "HOVER / DRAG TO BLEED"}
-        </span>
+      {/* Tablet & Mobile Fallback (Lightweight High-Contrast Solid Glyphs ala .hidden-dsk heronaiapp.com) */}
+      <div className="block lg:hidden px-6 sm:px-8">
+        <svg
+          viewBox="0 0 1600 360"
+          preserveAspectRatio="xMidYMid meet"
+          className="block h-auto w-full select-none"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <g fill="#282828" fillRule="evenodd">
+            {glyphPaths.map((d, idx) => (
+              <path key={idx} d={d} />
+            ))}
+          </g>
+        </svg>
       </div>
-
-      {/* SVG Container: Layer 1 Wireframe + Layer 2 Ink Bleed Mask */}
-      <svg
-        viewBox="0 0 1400 360"
-        preserveAspectRatio="xMidYMid meet"
-        className="h-full w-full select-none"
-        xmlns="http://www.w3.org/2000/svg"
-      >
-        <defs>
-          {/* Organic Fluid Displacement Filter (Mirip 100% dengan heron AI sharedDisplacementFilter) */}
-          <filter id="eigibDisplacementFilter" x="-20%" y="-20%" width="140%" height="140%">
-            <feTurbulence
-              type="fractalNoise"
-              baseFrequency="0.04 0.05"
-              numOctaves="4"
-              seed="7"
-              result="noise"
-            />
-            <feDisplacementMap
-              in="SourceGraphic"
-              in2="noise"
-              scale="90"
-              xChannelSelector="R"
-              yChannelSelector="G"
-              result="displaced"
-            />
-            <feGaussianBlur in="displaced" stdDeviation="1.5" result="blurred" />
-            <feComponentTransfer in="blurred" result="contrast">
-              <feFuncA type="linear" slope="2.4" intercept="-0.7" />
-            </feComponentTransfer>
-          </filter>
-
-          {/* Mask Tinta Dinamis yang Merekah Mengikuti Posisi Kursor */}
-          <mask id="eigibInkMask">
-            <rect width="100%" height="100%" fill="black" />
-            <motion.circle
-              cx={`${mousePos.x}%`}
-              cy={`${mousePos.y}%`}
-              r={radiusPct}
-              fill="white"
-              style={{ filter: "url(#eigibDisplacementFilter)" }}
-            />
-          </mask>
-        </defs>
-
-        {/* --- LAYER 1: BASE WIREFRAME CAD OUTLINES DENGAN DIMENSI --- */}
-        <g stroke="rgba(255, 255, 227, 0.35)" strokeWidth="1.2" fill="none">
-          {/* Huruf 'E' Wireframe Outline */}
-          <path d="M 120 70 L 290 70 L 290 115 L 180 115 L 180 155 L 265 155 L 265 200 L 180 200 L 180 245 L 295 245 L 295 290 L 120 290 Z" />
-          {/* Garis Ukur E */}
-          <line x1="105" y1="70" x2="105" y2="290" strokeDasharray="3 3" stroke="#ea301f" strokeOpacity="0.5" />
-          <line x1="100" y1="70" x2="110" y2="70" stroke="#ea301f" />
-          <line x1="100" y1="290" x2="110" y2="290" stroke="#ea301f" />
-
-          {/* Huruf 'I' Wireframe Outline */}
-          <path d="M 370 70 L 440 70 L 440 290 L 370 290 Z" />
-          {/* Garis Ukur I */}
-          <line x1="370" y1="55" x2="440" y2="55" strokeDasharray="3 3" stroke="#ea301f" strokeOpacity="0.5" />
-
-          {/* Huruf 'G' Wireframe Outline */}
-          <path d="M 680 115 L 680 70 L 520 70 L 520 290 L 685 290 L 685 175 L 595 175 L 595 215 L 630 215 L 630 245 L 575 245 L 575 115 Z" />
-          {/* Crosshair di Pusat Busur G */}
-          <line x1="598" y1="180" x2="602" y2="180" stroke="#ea301f" />
-          <line x1="600" y1="178" x2="600" y2="182" stroke="#ea301f" />
-
-          {/* Huruf 'I' Kedua Wireframe Outline */}
-          <path d="M 765 70 L 835 70 L 835 290 L 765 290 Z" />
-
-          {/* Huruf 'B' Wireframe Outline */}
-          <path d="M 915 70 L 1055 70 C 1115 70 1115 155 1060 170 C 1120 185 1120 290 1055 290 L 915 290 Z M 980 115 L 1035 115 C 1055 115 1055 145 1035 145 L 980 145 Z M 980 185 L 1035 185 C 1055 185 1055 245 1035 245 L 980 245 Z" />
-          {/* Crosshair di Pusat Loop B */}
-          <line x1="1035" y1="130" x2="1035" y2="130" stroke="#ea301f" />
-          <line x1="1035" y1="215" x2="1035" y2="215" stroke="#ea301f" />
-        </g>
-
-        {/* Garis Konstruksi Horizontal Lembar Kerja CAD */}
-        <g stroke="rgba(255, 255, 227, 0.15)" strokeWidth="0.8">
-          <line x1="80" y1="70" x2="1320" y2="70" strokeDasharray="4 4" />
-          <line x1="80" y1="180" x2="1320" y2="180" strokeDasharray="2 4" />
-          <line x1="80" y1="290" x2="1320" y2="290" strokeDasharray="4 4" />
-        </g>
-
-        {/* --- LAYER 2: SOLID INK FILL DENGAN DISPLACEMENT MASK ORGANIK --- */}
-        <g mask="url(#eigibInkMask)" fill="#ffffe3">
-          {/* Solid Glyphs 'E' */}
-          <path d="M 120 70 L 290 70 L 290 115 L 180 115 L 180 155 L 265 155 L 265 200 L 180 200 L 180 245 L 295 245 L 295 290 L 120 290 Z" />
-          {/* Solid Glyphs 'I' */}
-          <path d="M 370 70 L 440 70 L 440 290 L 370 290 Z" />
-          {/* Solid Glyphs 'G' */}
-          <path d="M 680 115 L 680 70 L 520 70 L 520 290 L 685 290 L 685 175 L 595 175 L 595 215 L 630 215 L 630 245 L 575 245 L 575 115 Z" />
-          {/* Solid Glyphs 'I' */}
-          <path d="M 765 70 L 835 70 L 835 290 L 765 290 Z" />
-          {/* Solid Glyphs 'B' */}
-          <path d="M 915 70 L 1055 70 C 1115 70 1115 155 1060 170 C 1120 185 1120 290 1055 290 L 915 290 Z M 980 115 L 1035 115 C 1055 115 1055 145 1035 145 L 980 145 Z M 980 185 L 1035 185 C 1055 185 1055 245 1035 245 L 980 245 Z" />
-        </g>
-      </svg>
     </div>
   );
 }
 
 /**
- * Komponen Heron AI-Style Blueprint CAD Footer untuk Eigib Barbershop
- * Mengadopsi arsitektur modular grid 1px, 3D Isometric Letter E, Form Subscribe dinamis,
- * Navigasi menu terstruktur, dan teks Monumental CAD "EIGIB" dengan rembesan tinta.
+ * Heron AI Blueprint CAD Footer (100% Pixel-Architectural Match)
+ * Mengikuti struktur asli heronaiapp.com:
+ * - Upper Grid: Left [Headline / Subscribe] | Middle 3x2 [Menu / Info & Social] | Right Full-Height [3D Isometric E]
+ * - Lower Display: Giant Blueprint Wireframe "E I G I B" + Perimeter Ruler Ticks + Liquid Ink Mask
+ * - Bottom Row: Split Copyright + 3 Equal Boxed Policy Cells
  */
 export function BlueprintCadFooter() {
+  const pathname = usePathname();
   const [email, setEmail] = useState("");
   const [submitted, setSubmitted] = useState(false);
   const [loading, setLoading] = useState(false);
 
+  const hasInput = email.trim().length > 0;
   const isEmailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
 
   async function handleSubscribe(e: React.FormEvent) {
     e.preventDefault();
     if (!isEmailValid) return;
     setLoading(true);
-
-    // Simulasi penyimpanan newsletter / subscriber
-    await new Promise((r) => setTimeout(r, 600));
+    await new Promise((r) => setTimeout(r, 450));
     setLoading(false);
     setSubmitted(true);
-    toast.success("Terima kasih! Anda akan menerima update jadwal & promo Eigib.");
+    toast.success("Terima kasih! Anda akan menerima pembaruan dari Eigib Barbershop.");
   }
 
   return (
-    <section className="relative w-full border-t border-[#ffffe3]/15 bg-[#09080a] text-[#ffffe3]">
-      {/* 1. TOP HEADER & NEWSLETTER GRID */}
-      <div className="grid grid-cols-1 border-b border-[#ffffe3]/15 lg:grid-cols-12">
-        {/* Left Headline */}
-        <div className="border-b border-[#ffffe3]/15 p-6 sm:p-10 lg:col-span-7 lg:border-b-0 lg:border-r">
-          <span className="font-mono-tech text-[11px] uppercase tracking-[0.2em] text-[#ea301f]">
-            Arsitektur Grooming & Barbershop
-          </span>
-          <h2 className="mt-3 font-display text-2xl sm:text-3xl lg:text-4xl font-extrabold uppercase tracking-[-0.03em] leading-[1.15] text-[#ffffe3]">
-            Pengalaman Cukur Rambut Presisi &amp; Perawatan Eksklusif Pria di Padang.
-          </h2>
-        </div>
-
-        {/* Right Subscribe Form */}
-        <div className="flex flex-col justify-between p-6 sm:p-10 lg:col-span-5 bg-[#111111]/40">
-          <div>
-            <div className="font-mono-tech text-xs uppercase tracking-[0.16em] text-[#a3a3a3]">
-              Update Jadwal &amp; Slot Khusus
-            </div>
-            <p className="mt-2 text-sm text-[#a3a3a3] leading-relaxed">
-              Dapatkan notifikasi hari libur, ketersediaan slot hari raya, dan informasi restock pomade &amp; vitamin rambut.
-            </p>
+    <section
+      data-cursor="cad"
+      className="relative w-full border-t border-[#c7c7c3] heron-paper-bg text-[#282828]"
+    >
+      {/* UPPER SECTION: 3/4 LEFT MATRIX + 1/4 RIGHT FULL-HEIGHT ISOMETRIC 3D "E" */}
+      <div className="grid grid-cols-1 lg:grid-cols-[3fr_1fr] border-b border-[#c7c7c3]">
+        {/* LEFT 75% AREA: Row 1 (Headline + 3-Col Nav) & Row 2 (Subscribe + 3-Col Info) */}
+        <div className="grid grid-cols-1 lg:grid-cols-[1fr_2fr]">
+          {/* ROW 1, COL 1: BOLD DISPLAY HEADLINE */}
+          <div className="border-b border-[#c7c7c3] p-6 sm:p-7 flex items-start">
+            <h2 className="font-display text-2xl sm:text-[26px] font-bold uppercase tracking-[-0.03em] leading-[1.08] text-[#282828]">
+              BARBERSHOP PRESISI YANG HADIR UNTUK GAYA RAMBUT ANDA
+            </h2>
           </div>
 
-          <div className="mt-6">
+          {/* ROW 1, COLS 2-4: 3-COLUMN NAVIGATION (TENTANG / LAYANAN / INFORMASI) */}
+          <div className="grid grid-cols-1 sm:grid-cols-3 border-b border-[#c7c7c3]">
+            {/* Col 2: Tentang (COMPANY equivalent) */}
+            <div className="border-b sm:border-b-0 sm:border-l border-[#c7c7c3] p-6 sm:p-7 pb-9">
+              <div className="font-geist-mono text-[11px] font-medium uppercase tracking-[0.02em] text-[#72726f]">
+                Tentang
+              </div>
+              <ul className="mt-5 space-y-2.5 text-[14.5px] font-medium tracking-[-0.02em]">
+                <li>
+                  <Link
+                    href="/"
+                    className={`transition-colors duration-200 hover:text-[#fa3600] ${
+                      pathname === "/" ? "text-[#fa3600]" : "text-[#282828]"
+                    }`}
+                  >
+                    Home
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    href="/#layanan"
+                    className="text-[#282828] transition-colors duration-200 hover:text-[#fa3600]"
+                  >
+                    Tentang Eigib
+                  </Link>
+                </li>
+                <li>
+                  <a
+                    href="https://wa.me/6282175066596"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="text-[#282828] transition-colors duration-200 hover:text-[#fa3600]"
+                  >
+                    Hubungi Kami
+                  </a>
+                </li>
+              </ul>
+            </div>
+
+            {/* Col 3: Layanan (PRODUCT equivalent) */}
+            <div className="border-b sm:border-b-0 sm:border-l border-[#c7c7c3] p-6 sm:p-7 pb-9">
+              <div className="font-geist-mono text-[11px] font-medium uppercase tracking-[0.02em] text-[#72726f]">
+                Layanan
+              </div>
+              <ul className="mt-5 space-y-2.5 text-[14.5px] font-medium tracking-[-0.02em]">
+                <li>
+                  <Link
+                    href="/#layanan"
+                    className="text-[#282828] transition-colors duration-200 hover:text-[#fa3600]"
+                  >
+                    Daftar Layanan Cukur
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    href="/booking"
+                    className={`transition-colors duration-200 hover:text-[#fa3600] ${
+                      pathname.startsWith("/booking") ? "text-[#fa3600]" : "text-[#282828]"
+                    }`}
+                  >
+                    Booking Kursi Online
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    href="/#produk"
+                    className="text-[#282828] transition-colors duration-200 hover:text-[#fa3600]"
+                  >
+                    Katalog Hair Care
+                  </Link>
+                </li>
+              </ul>
+            </div>
+
+            {/* Col 4: Informasi (RESOURCES equivalent) */}
+            <div className="sm:border-l border-[#c7c7c3] p-6 sm:p-7 pb-9">
+              <div className="font-geist-mono text-[11px] font-medium uppercase tracking-[0.02em] text-[#72726f]">
+                Informasi
+              </div>
+              <ul className="mt-5 space-y-2.5 text-[14.5px] font-medium tracking-[-0.02em]">
+                <li>
+                  <Link
+                    href="/reservations"
+                    className={`transition-colors duration-200 hover:text-[#fa3600] ${
+                      pathname.startsWith("/reservations") ? "text-[#fa3600]" : "text-[#282828]"
+                    }`}
+                  >
+                    Cek Tiket Saya
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    href="/login"
+                    className={`transition-colors duration-200 hover:text-[#fa3600] ${
+                      pathname.startsWith("/login") ? "text-[#fa3600]" : "text-[#282828]"
+                    }`}
+                  >
+                    Masuk Akun
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    href="/admin"
+                    className="text-[#282828] transition-colors duration-200 hover:text-[#fa3600]"
+                  >
+                    Portal Owner
+                  </Link>
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          {/* ROW 2, COL 1: SUBSCRIBE WITH FLUSH FULL-BLEED BOTTOM INPUT */}
+          <div className="flex flex-col justify-between border-b lg:border-b-0 border-[#c7c7c3]">
+            <div className="p-6 sm:p-7 pb-8">
+              <div className="font-geist-mono text-[11px] font-medium uppercase tracking-[0.02em] text-[#72726f]">
+                Subscribe
+              </div>
+              <p className="mt-4 text-[14px] leading-[1.35] tracking-[-0.015em] text-[#414140]">
+                Ingin melihat jadwal terbaru kami?
+                <br />
+                Daftar untuk info slot libur &amp; restock Eigib.
+              </p>
+            </div>
+
             {submitted ? (
-              <div className="flex items-center gap-2 border border-[#ea301f]/40 bg-[#ea301f]/10 p-3 font-mono-tech text-xs text-[#ffffe3]">
-                <CheckCircle2 className="h-4 w-4 text-[#ea301f]" />
-                <span>Email Anda telah terdaftar. Kami akan mengabari slot terbaru!</span>
+              <div className="border-t border-[#c7c7c3] bg-[#e9e8e3] px-6 py-3.5 text-[13px] font-medium text-[#282828]">
+                <span className="font-geist-mono text-[11px] font-semibold uppercase text-[#fa3600]">
+                  Terdaftar —{" "}
+                </span>
+                Info terbaru akan dikirim ke email Anda.
               </div>
             ) : (
-              <form onSubmit={handleSubscribe} className="relative flex items-center">
+              <form
+                onSubmit={handleSubscribe}
+                className={`group flex h-[48px] w-full items-stretch border-t transition-colors duration-300 ${
+                  hasInput
+                    ? "border-t-[#fa3600]"
+                    : "border-t-[#c7c7c3] focus-within:border-t-[#282828]"
+                }`}
+              >
                 <input
                   type="email"
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="Masukkan email Anda..."
-                  className="min-h-[48px] w-full border border-[#ffffe3]/20 bg-[#09080a] px-4 pr-14 font-mono-tech text-xs text-[#ffffe3] placeholder:text-[#737373] focus:border-[#ea301f] focus:outline-none"
+                  placeholder="Enter your email"
+                  className="min-w-0 flex-1 bg-transparent px-6 text-[14px] font-medium tracking-[-0.02em] text-[#282828] placeholder:text-[#72726f] focus:outline-none"
                 />
                 <button
                   type="submit"
                   disabled={!isEmailValid || loading}
-                  aria-label="Kirim langganan email"
-                  className={`absolute right-1 top-1 bottom-1 flex h-10 w-11 items-center justify-center transition-colors duration-200 ${
+                  aria-label="Kirim email subscribe"
+                  className={`flex w-[48px] shrink-0 items-center justify-center border-l transition-colors duration-200 ${
                     isEmailValid
-                      ? "bg-[#ea301f] text-[#ffffe3] cursor-pointer hover:bg-[#ff4b38]"
-                      : "bg-[#222222] text-[#666666] cursor-not-allowed"
+                      ? "border-l-[#fa3600] bg-[#fa3600] text-white cursor-pointer hover:bg-[#e03000]"
+                      : hasInput
+                      ? "border-l-[#c7c7c3] bg-[#fa3600]/90 text-white cursor-pointer"
+                      : "border-l-[#c7c7c3] bg-transparent text-[#72726f] cursor-default"
                   }`}
                 >
-                  <ArrowRight className="h-4 w-4" />
+                  <svg
+                    className="h-4 w-4"
+                    viewBox="0 0 20 20"
+                    fill="none"
+                    xmlns="http://www.w3.org/2000/svg"
+                  >
+                    <path
+                      d="M18.002 10L12.4629 15.0234L11.2871 13.7266L14.4316 10.875H2V9.125H14.4316L11.2871 6.27344L12.4629 4.97656L18.002 10Z"
+                      fill="currentColor"
+                    />
+                  </svg>
                 </button>
               </form>
             )}
           </div>
-        </div>
-      </div>
 
-      {/* 2. BODY GRID: NAVIGATION (3 SUB-COLUMNS) + CONTACT (3 SUB-COLUMNS) + 3D ISOMETRIC LOGO (RIGHT COLUMN) */}
-      <div className="grid grid-cols-1 border-b border-[#ffffe3]/15 lg:grid-cols-12">
-        {/* Left Area (Spans 9 Columns) */}
-        <div className="flex flex-col lg:col-span-9 lg:border-r border-[#ffffe3]/15">
-          {/* Row A: Navigation Links (3 Columns) */}
-          <div className="grid grid-cols-1 border-b border-[#ffffe3]/15 sm:grid-cols-3">
-            {/* Col 1: Tentang Eigib */}
-            <div className="border-b border-[#ffffe3]/15 p-6 sm:border-b-0 sm:border-r">
-              <span className="font-mono-tech text-xs uppercase tracking-[0.16em] text-[#a3a3a3]">
-                Tentang Eigib
-              </span>
-              <ul className="mt-4 space-y-2.5 font-display text-sm font-medium text-[#ffffe3]">
-                <li>
-                  <Link href="/" className="transition-colors hover:text-[#ea301f]">
-                    Beranda Utama
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/#layanan" className="transition-colors hover:text-[#ea301f]">
-                    Khibran Hawari (Solo Barber)
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/#produk" className="transition-colors hover:text-[#ea301f]">
-                    Katalog Hair Care Resmi
-                  </Link>
-                </li>
-              </ul>
-            </div>
-
-            {/* Col 2: Layanan & Tarif */}
-            <div className="border-b border-[#ffffe3]/15 p-6 sm:border-b-0 sm:border-r">
-              <span className="font-mono-tech text-xs uppercase tracking-[0.16em] text-[#a3a3a3]">
-                Layanan Pilihan
-              </span>
-              <ul className="mt-4 space-y-2.5 font-display text-sm font-medium text-[#ffffe3]">
-                <li>
-                  <Link href="/#layanan" className="transition-colors hover:text-[#ea301f]">
-                    Cukur Rambut Dewasa
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/#layanan" className="transition-colors hover:text-[#ea301f]">
-                    Cukur Anak-anak (-12 Th)
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/#layanan" className="transition-colors hover:text-[#ea301f]">
-                    Hair Color &amp; Smoothing
-                  </Link>
-                </li>
-              </ul>
-            </div>
-
-            {/* Col 3: Akses Cepat */}
-            <div className="p-6">
-              <span className="font-mono-tech text-xs uppercase tracking-[0.16em] text-[#a3a3a3]">
-                Akses Reservasi
-              </span>
-              <ul className="mt-4 space-y-2.5 font-display text-sm font-medium text-[#ffffe3]">
-                <li>
-                  <Link href="/booking" className="flex items-center gap-1.5 text-[#ea301f] hover:underline">
-                    <span>Pesan Jadwal Kursi</span>
-                    <ArrowRight className="h-3.5 w-3.5" />
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/reservations" className="transition-colors hover:text-[#ea301f]">
-                    Cek Kode Tiket Reservasi
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/login" className="transition-colors hover:text-[#ea301f]">
-                    Masuk Akun Owner / Pelanggan
-                  </Link>
-                </li>
-              </ul>
-            </div>
-          </div>
-
-          {/* Row B: Contact Info & Address (3 Columns) */}
-          <div className="grid grid-cols-1 sm:grid-cols-3">
-            {/* Col 1: Alamat */}
-            <div className="border-b border-[#ffffe3]/15 p-6 sm:border-b-0 sm:border-r">
-              <span className="font-mono-tech text-xs uppercase tracking-[0.16em] text-[#a3a3a3]">
-                Alamat Studio
-              </span>
-              <div className="mt-4 text-xs leading-relaxed text-[#ffffe3]">
-                Jl. Simpang Pisang No. 12, Belimbing, Kec. Kuranji, Kota Padang, Sumatera Barat.
+          {/* ROW 2, COLS 2-4: ADDRESS | SPLIT EMAIL & WA | SOCIAL 2-COL GRID */}
+          <div className="grid grid-cols-1 sm:grid-cols-3 border-b lg:border-b-0 border-[#c7c7c3]">
+            {/* Sub-col 1: ALAMAT (Direction di paling bawah cell, persis heronaiapp.com) */}
+            <div className="flex flex-col justify-between border-b sm:border-b-0 sm:border-l border-[#c7c7c3] p-6 sm:p-7 min-h-[205px]">
+              <div>
+                <div className="font-geist-mono text-[11px] font-medium uppercase tracking-[0.02em] text-[#72726f]">
+                  Address
+                </div>
+                <a
+                  href="https://maps.google.com/?q=Eigib+Barbershop+Belimbing+Padang"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="mt-4 block text-[14px] font-medium leading-[1.35] tracking-[-0.02em] text-[#282828] transition-colors duration-300 hover:text-[#fa3600]"
+                >
+                  Jl. Simpang Pisang, Belimbing,
+                  <br />
+                  Padang 25157, Indonesia
+                </a>
               </div>
               <a
                 href="https://maps.google.com/?q=Eigib+Barbershop+Belimbing+Padang"
                 target="_blank"
                 rel="noreferrer"
-                className="mt-3 inline-flex items-center gap-1 font-mono-tech text-[11px] text-[#ea301f] hover:underline"
+                className="mt-6 self-start text-[14px] font-medium tracking-[-0.02em] text-[#282828] transition-colors duration-300 hover:text-[#fa3600]"
               >
-                <span>Buka di Google Maps</span>
-                <ExternalLink className="h-3 w-3" />
+                Direction
               </a>
             </div>
 
-            {/* Col 2: Kontak Langsung */}
-            <div className="border-b border-[#ffffe3]/15 p-6 sm:border-b-0 sm:border-r">
-              <span className="font-mono-tech text-xs uppercase tracking-[0.16em] text-[#a3a3a3]">
-                Kontak Langsung
-              </span>
-              <div className="mt-4 space-y-2">
-                <div>
-                  <span className="block font-mono-tech text-[10px] text-[#737373] uppercase">
-                    WhatsApp Konsultasi
-                  </span>
-                  <a
-                    href="https://wa.me/6282175066596"
-                    target="_blank"
-                    rel="noreferrer"
-                    className="font-mono-tech text-xs text-[#ffffe3] hover:text-[#ea301f]"
-                  >
-                    +62 821-7506-6596
-                  </a>
+            {/* Sub-col 2: SPLIT HORIZONTAL INTO NEW BUSINESS & GENERAL INQUIRIES */}
+            <div className="flex flex-col border-b sm:border-b-0 sm:border-l border-[#c7c7c3]">
+              <div className="flex-1 border-b border-[#c7c7c3] p-6 sm:p-7">
+                <div className="font-geist-mono text-[11px] font-medium uppercase tracking-[0.02em] text-[#72726f]">
+                  WhatsApp Booking
                 </div>
-                <div>
-                  <span className="block font-mono-tech text-[10px] text-[#737373] uppercase">
-                    Email Resmi
-                  </span>
-                  <a
-                    href="mailto:owner@eigibbarbershop.com"
-                    className="font-mono-tech text-xs text-[#ffffe3] hover:text-[#ea301f]"
-                  >
-                    owner@eigibbarbershop.com
-                  </a>
+                <a
+                  href="https://wa.me/6282175066596"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="mt-3 block text-[14px] font-medium tracking-[-0.02em] text-[#282828] transition-colors duration-300 hover:text-[#fa3600]"
+                >
+                  0821-7506-6596
+                </a>
+              </div>
+              <div className="flex-1 p-6 sm:p-7">
+                <div className="font-geist-mono text-[11px] font-medium uppercase tracking-[0.02em] text-[#72726f]">
+                  General Inquiries
                 </div>
+                <a
+                  href="mailto:owner@eigibbarbershop.com"
+                  className="mt-3 block break-all text-[14px] font-medium tracking-[-0.02em] text-[#282828] transition-colors duration-300 hover:text-[#fa3600]"
+                >
+                  owner@eigibbarbershop.com
+                </a>
               </div>
             </div>
 
-            {/* Col 3: Media Sosial */}
-            <div className="p-6">
-              <span className="font-mono-tech text-xs uppercase tracking-[0.16em] text-[#a3a3a3]">
-                Sosial Media
-              </span>
-              <div className="mt-4 grid grid-cols-2 gap-2 font-mono-tech text-xs">
+            {/* Sub-col 3: SOCIAL 2-COL GRID */}
+            <div className="flex flex-col justify-between sm:border-l border-[#c7c7c3] p-6 sm:p-7">
+              <div className="font-geist-mono text-[11px] font-medium uppercase tracking-[0.02em] text-[#72726f]">
+                Social
+              </div>
+              <div className="mt-8 grid grid-cols-2 gap-x-4 gap-y-2.5 text-[14px] font-medium tracking-[-0.02em]">
+                <Link
+                  href="/"
+                  className="text-[#282828] transition-colors duration-300 hover:text-[#fa3600]"
+                >
+                  Website
+                </Link>
+                <Link
+                  href="/booking"
+                  className="text-[#282828] transition-colors duration-300 hover:text-[#fa3600]"
+                >
+                  Booking
+                </Link>
+                <a
+                  href="https://maps.google.com/?q=Eigib+Barbershop+Belimbing+Padang"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="text-[#282828] transition-colors duration-300 hover:text-[#fa3600]"
+                >
+                  Google Maps
+                </a>
+                <Link
+                  href="/reservations"
+                  className="text-[#282828] transition-colors duration-300 hover:text-[#fa3600]"
+                >
+                  Cek Tiket
+                </Link>
                 <a
                   href="https://instagram.com"
                   target="_blank"
                   rel="noreferrer"
-                  className="text-[#ffffe3] hover:text-[#ea301f]"
+                  className="text-[#282828] transition-colors duration-300 hover:text-[#fa3600]"
                 >
-                  Instagram ↗
-                </a>
-                <a
-                  href="https://tiktok.com"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="text-[#ffffe3] hover:text-[#ea301f]"
-                >
-                  TikTok ↗
+                  Instagram
                 </a>
                 <a
                   href="https://wa.me/6282175066596"
                   target="_blank"
                   rel="noreferrer"
-                  className="text-[#ffffe3] hover:text-[#ea301f]"
+                  className="text-[#282828] transition-colors duration-300 hover:text-[#fa3600]"
                 >
-                  WhatsApp ↗
-                </a>
-                <a
-                  href="/booking"
-                  className="text-[#ea301f] hover:underline"
-                >
-                  Booking ↗
+                  WhatsApp
                 </a>
               </div>
             </div>
           </div>
         </div>
 
-        {/* Right Area: 3D Isometric "E" Logo (Spans 3 Columns) */}
-        <div className="relative flex items-center justify-center bg-[#111111]/30 p-6 lg:col-span-3">
+        {/* RIGHT 25% FULL-HEIGHT BOX: ISOMETRIC 3D LETTER "E" */}
+        <div className="border-t lg:border-t-0 lg:border-l border-[#c7c7c3] flex items-center justify-center">
           <IsometricLetterE />
         </div>
       </div>
 
-      {/* 3. MONUMENTAL CAD "E I G I B" DENGAN INK LIQUID BLEED */}
+      {/* LOWER SECTION: GIANT MONUMENTAL "E I G I B" CAD WORDMARK + LIQUID INK MASK */}
       <MonumentalEigibCad />
 
-      {/* 4. BLUEPRINT METADATA STRIP */}
-      <div className="mx-auto flex max-w-[1600px] flex-col items-center justify-between gap-3 px-6 py-4 font-mono-tech text-[11px] text-[#a3a3a3] sm:flex-row">
-        <div>
-          ©2026 EIGIB BARBERSHOP · ALL RIGHTS RESERVED. SOLO-OPERATED BY KHIBRAN HAWARI.
+      {/* BOTTOM COPYRIGHT & POLICY BOX GRID (Persis heronaiapp.com footer-copyright-wrap) */}
+      <div className="grid grid-cols-1 lg:grid-cols-[auto_1fr_auto] border-b border-[#c7c7c3]">
+        {/* Left: Copyright Notice with right vertical divider */}
+        <div className="border-b lg:border-b-0 lg:border-r border-[#c7c7c3] px-6 py-4 text-center lg:text-left">
+          <p className="font-geist-mono text-[11px] font-medium uppercase tracking-[-0.01em] text-[#282828]">
+            ©2026 EIGIB BARBERSHOP. ALL RIGHTS RESERVED. CONCEPT CRAFTED BY{" "}
+            <Link
+              href="/"
+              className="underline transition-colors duration-300 hover:text-[#fa3600]"
+            >
+              KHIBRAN HAWARI
+            </Link>
+          </p>
         </div>
-        <div className="flex items-center gap-4">
-          <Link href="/booking" className="hover:text-[#ea301f]">
-            Kebijakan DP &amp; Reservasi
+
+        {/* Center: Clean Architectural Spacer */}
+        <div className="hidden lg:block" />
+
+        {/* Right: 3 Equal Boxed Policy Cells */}
+        <div className="grid grid-cols-3 border-t-0">
+          <Link
+            href="/reservations"
+            className="flex items-center justify-center border-r lg:border-r-0 lg:border-l border-[#c7c7c3] px-4 sm:px-6 py-4 text-center text-[12px] sm:text-[13.5px] font-medium tracking-[-0.02em] text-[#282828] transition-colors duration-300 hover:text-[#fa3600]"
+          >
+            Privacy Policy
           </Link>
-          <span>·</span>
-          <Link href="/login" className="hover:text-[#ea301f]">
-            Akses Khusus Owner
+          <Link
+            href="/booking"
+            className="flex items-center justify-center border-r lg:border-r-0 lg:border-l border-[#c7c7c3] px-4 sm:px-6 py-4 text-center text-[12px] sm:text-[13.5px] font-medium tracking-[-0.02em] text-[#282828] transition-colors duration-300 hover:text-[#fa3600]"
+          >
+            Terms &amp; Conditions
+          </Link>
+          <Link
+            href="/login"
+            className="flex items-center justify-center lg:border-l border-[#c7c7c3] px-4 sm:px-6 py-4 text-center text-[12px] sm:text-[13.5px] font-medium tracking-[-0.02em] text-[#282828] transition-colors duration-300 hover:text-[#fa3600]"
+          >
+            Owner Portal
           </Link>
         </div>
       </div>
