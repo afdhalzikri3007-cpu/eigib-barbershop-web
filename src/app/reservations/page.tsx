@@ -1,0 +1,470 @@
+"use client";
+
+import { motion } from "motion/react";
+import Link from "next/link";
+import { Calendar, Clock, RefreshCw, Scissors, Ticket, Upload } from "lucide-react";
+import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
+import { toast } from "sonner";
+import { ViewfinderCrosshairs } from "@/components/MotionPrimitives";
+
+interface ReservationItem {
+  id: number;
+  booking_code: string;
+  booking_date: string;
+  time_slot: string;
+  locked_slots: string;
+  haircut_description: string | null;
+  status: "PENDING" | "CONFIRMED" | "COMPLETED" | "CANCELLED";
+  total_amount: number;
+  cancelled_reason: string | null;
+  service: {
+    id: number;
+    name: string;
+    duration_minutes: number;
+  };
+  products: Array<{
+    id: number;
+    quantity: number;
+    subtotal: number;
+    product: { name: string };
+  }>;
+  payment: {
+    payment_method: "TRANSFER" | "QRIS" | "CASH";
+    payment_status: "UNPAID" | "WAITING_APPROVAL" | "PAID" | "REJECTED";
+    proof_image_url: string | null;
+    rejection_reason: string | null;
+    expires_at: string | null;
+  } | null;
+}
+
+interface SlotOption {
+  time_slot: string;
+  available: boolean;
+}
+
+function getNextDates() {
+  const offsetMs = 7 * 60 * 60 * 1000;
+  const nowWib = new Date(Date.now() + offsetMs);
+  return Array.from({ length: 8 }, (_, i) =>
+    new Date(nowWib.getTime() + i * 24 * 60 * 60 * 1000).toISOString().slice(0, 10)
+  );
+}
+
+function formatRupiah(val: number) {
+  return `Rp ${val.toLocaleString("id-ID")}`;
+}
+
+function ReservationsContent() {
+  const [items, setItems] = useState<ReservationItem[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [unauthorized, setUnauthorized] = useState(false);
+
+  const [uploadingId, setUploadingId] = useState<number | null>(null);
+  const [reschedulingItem, setReschedulingItem] = useState<ReservationItem | null>(null);
+  const dateChoices = useMemo(() => getNextDates(), []);
+  const [newDate, setNewDate] = useState<string>(dateChoices[0]);
+  const [availableSlots, setAvailableSlots] = useState<SlotOption[]>([]);
+  const [newSlot, setNewSlot] = useState<string>("");
+  const [rescheduleSaving, setRescheduleSaving] = useState(false);
+
+  const fetchReservations = useCallback(async () => {
+    setLoading(true);
+    try {
+      const res = await fetch("/api/reservations", { cache: "no-store" });
+      if (res.status === 401) {
+        setUnauthorized(true);
+        return;
+      }
+      const json = await res.json();
+      if (json.success) {
+        setItems(json.data.reservations || []);
+      }
+    } catch {
+      toast.error("Gagal memuat riwayat reservasi.");
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      void fetchReservations();
+    }, 0);
+    return () => clearTimeout(timer);
+  }, [fetchReservations]);
+
+  useEffect(() => {
+    if (!reschedulingItem) return;
+    let active = true;
+    fetch(`/api/slots?date=${newDate}&serviceId=${reschedulingItem.service.id}`, {
+      cache: "no-store",
+    })
+      .then((r) => r.json())
+      .then((json) => {
+        if (active && json.success) {
+          setAvailableSlots(json.data.slots || []);
+        }
+      })
+      .catch(() => toast.error("Gagal memuat slot untuk reschedule."));
+    return () => {
+      active = false;
+    };
+  }, [newDate, reschedulingItem]);
+
+  async function handleUploadProof(reservationId: number, file: File) {
+    setUploadingId(reservationId);
+    try {
+      const formData = new FormData();
+      formData.append("file", file);
+      const res = await fetch(`/api/reservations/${reservationId}/proof`, {
+        method: "POST",
+        body: formData,
+      });
+      const json = await res.json();
+      if (!res.ok || !json.success) {
+        toast.error(json?.error?.message || "Upload bukti gagal.");
+        return;
+      }
+      toast.success("Bukti pembayaran berhasil diunggah!");
+      fetchReservations();
+    } catch {
+      toast.error("Gagal mengunggah bukti.");
+    } finally {
+      setUploadingId(null);
+    }
+  }
+
+  async function handleConfirmReschedule(e: React.FormEvent) {
+    e.preventDefault();
+    if (!reschedulingItem || !newSlot) return;
+    setRescheduleSaving(true);
+    try {
+      const res = await fetch(
+        `/api/reservations/${reschedulingItem.id}/reschedule`,
+        {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ booking_date: newDate, time_slot: newSlot }),
+        }
+      );
+      const json = await res.json();
+      if (!res.ok || !json.success) {
+        toast.error(json?.error?.message || "Gagal menjadwal ulang.");
+        return;
+      }
+      toast.success("Jadwal berhasil diperbarui!");
+      setReschedulingItem(null);
+      fetchReservations();
+    } catch {
+      toast.error("Koneksi terputus.");
+    } finally {
+      setRescheduleSaving(false);
+    }
+  }
+
+  if (unauthorized) {
+    return (
+      <div className="mx-auto flex min-h-[60dvh] max-w-lg flex-col items-center justify-center px-4 text-center">
+        <Ticket className="h-10 w-10 text-[#ea301f]" />
+        <h1 className="mt-4 font-display text-3xl font-bold text-[#ffffe3] uppercase">
+          Masuk untuk Melihat Tiket
+        </h1>
+        <p className="mt-2 text-sm text-[#a3a3a3]">
+          Riwayat reservasi, kode tiket digital, dan fitur reschedule tersedia setelah Anda login.
+        </p>
+        <Link
+          href="/login?redirect=/reservations"
+          className="mt-6 inline-flex min-h-[48px] items-center bg-[#ffffe3] px-6 py-3 font-mono-tech text-xs font-semibold uppercase text-[#09080a] press-tactile hover:bg-[#ea301f] hover:text-[#ffffe3]"
+        >
+          Masuk ke Akun
+        </Link>
+      </div>
+    );
+  }
+
+  return (
+    <div className="mx-auto max-w-4xl px-4 py-8 sm:px-8 sm:py-12">
+      <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+        <div>
+          <span className="font-mono-tech text-[11px] uppercase tracking-[0.18em] text-[#ea301f]">
+            [ TIKET DIGITAL &amp; RIWAYAT ]
+          </span>
+          <h1 className="mt-1 font-display text-3xl sm:text-5xl font-bold tracking-[-0.04em] text-[#ffffe3] uppercase">
+            Reservasi Saya
+          </h1>
+        </div>
+        <div className="flex gap-2">
+          <button
+            type="button"
+            onClick={fetchReservations}
+            className="inline-flex min-h-[44px] items-center gap-2 border border-[#ffffe3]/20 bg-[#111111] px-4 py-2 font-mono-tech text-xs text-[#ffffe3] press-tactile"
+          >
+            <RefreshCw className="h-3.5 w-3.5" /> Muat Ulang
+          </button>
+          <Link
+            href="/booking"
+            className="inline-flex min-h-[44px] items-center bg-[#ea301f] px-4 py-2 font-mono-tech text-xs font-semibold uppercase text-[#ffffe3] press-tactile"
+          >
+            + Booking Baru
+          </Link>
+        </div>
+      </div>
+
+      {loading ? (
+        <div className="space-y-4">
+          {[1, 2].map((i) => (
+            <div key={i} className="h-44 animate-pulse border border-[#ffffe3]/15 bg-[#111111]" />
+          ))}
+        </div>
+      ) : items.length === 0 ? (
+        <div className="border border-[#ffffe3]/15 bg-[#111111] p-10 text-center">
+          <Scissors className="mx-auto h-8 w-8 text-[#a3a3a3]" />
+          <p className="mt-3 font-display text-xl font-bold text-[#ffffe3]">
+            Belum Ada Reservasi
+          </p>
+          <p className="mt-1 text-sm text-[#a3a3a3]">
+            Pesan slot pangkas pertama Anda dan kode tiket digital akan muncul di sini.
+          </p>
+          <Link
+            href="/booking"
+            className="mt-5 inline-flex min-h-[44px] items-center bg-[#ffffe3] px-5 py-2.5 font-mono-tech text-xs font-semibold uppercase text-[#09080a] press-tactile"
+          >
+            Pesan Sekarang
+          </Link>
+        </div>
+      ) : (
+        <div className="space-y-5">
+          {items.map((item) => {
+            const locked: string[] = (() => {
+              try {
+                return JSON.parse(item.locked_slots);
+              } catch {
+                return [item.time_slot];
+              }
+            })();
+            const dateDisplay = item.booking_date.slice(0, 10);
+            const canUploadProof =
+              item.status === "PENDING" &&
+              item.payment?.payment_status === "UNPAID" &&
+              item.payment.payment_method !== "CASH";
+            const canReschedule =
+              item.status === "PENDING" || item.status === "CONFIRMED";
+
+            return (
+              <motion.article
+                key={item.id}
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="relative border border-[#ffffe3]/20 bg-[#111111] p-5 sm:p-6"
+              >
+                <ViewfinderCrosshairs />
+
+                <div className="flex flex-col justify-between gap-3 border-b border-[#ffffe3]/15 pb-4 sm:flex-row sm:items-center">
+                  <div>
+                    <span className="font-mono-tech text-xs font-bold tracking-wider text-[#ea301f]">
+                      {item.booking_code}
+                    </span>
+                    <h2 className="mt-0.5 font-display text-xl font-bold text-[#ffffe3]">
+                      {item.service.name}
+                    </h2>
+                  </div>
+
+                  <div className="flex flex-wrap gap-2 font-mono-tech text-[11px] uppercase">
+                    <span
+                      className={`px-2.5 py-1 font-semibold ${
+                        item.status === "CONFIRMED"
+                          ? "bg-emerald-500/20 text-emerald-300"
+                          : item.status === "COMPLETED"
+                          ? "bg-[#ffffe3]/15 text-[#ffffe3]"
+                          : item.status === "CANCELLED"
+                          ? "bg-[#ea301f]/20 text-[#ea301f]"
+                          : "bg-amber-500/20 text-amber-300"
+                      }`}
+                    >
+                      {item.status}
+                    </span>
+                    {item.payment && (
+                      <span className="border border-[#ffffe3]/20 px-2.5 py-1 text-[#d4d4d4]">
+                        {item.payment.payment_method} · {item.payment.payment_status}
+                      </span>
+                    )}
+                  </div>
+                </div>
+
+                <div className="mt-4 grid grid-cols-1 gap-3 text-sm sm:grid-cols-3">
+                  <div className="flex items-center gap-2 font-mono-tech text-xs text-[#d4d4d4]">
+                    <Calendar className="h-4 w-4 text-[#ea301f]" />
+                    <span>{dateDisplay}</span>
+                  </div>
+                  <div className="flex items-center gap-2 font-mono-tech text-xs text-[#d4d4d4]">
+                    <Clock className="h-4 w-4 text-[#ea301f]" />
+                    <span>{locked.join(" & ")} WIB</span>
+                  </div>
+                  <div className="font-mono-tech text-sm font-bold text-[#ffffe3] sm:text-right">
+                    {formatRupiah(item.total_amount)}
+                  </div>
+                </div>
+
+                {item.haircut_description && (
+                  <p className="mt-3 border-l-2 border-[#ea301f] bg-[#09080a] px-3 py-2 text-xs text-[#d4d4d4]">
+                    Catatan model: {item.haircut_description}
+                  </p>
+                )}
+
+                {item.products.length > 0 && (
+                  <div className="mt-3 font-mono-tech text-xs text-[#a3a3a3]">
+                    Produk Hair Care (ambil di tempat):{" "}
+                    {item.products
+                      .map((p) => `${p.product.name} ×${p.quantity}`)
+                      .join(", ")}
+                  </div>
+                )}
+
+                {item.cancelled_reason && (
+                  <p className="mt-3 text-xs text-[#ea301f]">
+                    Keterangan: {item.cancelled_reason}
+                  </p>
+                )}
+
+                {(canUploadProof || canReschedule) && (
+                  <div className="mt-5 flex flex-wrap gap-3 border-t border-[#ffffe3]/15 pt-4">
+                    {canUploadProof && (
+                      <label className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 bg-[#ffffe3] px-4 py-2 font-mono-tech text-xs font-semibold uppercase text-[#09080a] press-tactile hover:bg-[#ea301f] hover:text-[#ffffe3]">
+                        <Upload className="h-4 w-4" />
+                        {uploadingId === item.id
+                          ? "Mengunggah..."
+                          : "Upload Bukti Bayar"}
+                        <input
+                          type="file"
+                          accept="image/jpeg,image/png"
+                          className="sr-only"
+                          disabled={uploadingId === item.id}
+                          onChange={(e) => {
+                            const f = e.target.files?.[0];
+                            if (f) handleUploadProof(item.id, f);
+                          }}
+                        />
+                      </label>
+                    )}
+
+                    {canReschedule && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setReschedulingItem(item);
+                          setNewDate(dateDisplay);
+                          setNewSlot("");
+                        }}
+                        className="inline-flex min-h-[44px] items-center gap-2 border border-[#ffffe3]/25 bg-[#09080a] px-4 py-2 font-mono-tech text-xs uppercase text-[#ffffe3] press-tactile hover:border-[#ea301f]"
+                      >
+                        Ubah Jadwal (Reschedule)
+                      </button>
+                    )}
+                  </div>
+                )}
+              </motion.article>
+            );
+          })}
+        </div>
+      )}
+
+      {/* Reschedule Modal */}
+      {reschedulingItem && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#09080a]/80 p-4 backdrop-blur-sm">
+          <form
+            onSubmit={handleConfirmReschedule}
+            className="w-full max-w-md border border-[#ffffe3]/25 bg-[#171717] p-6 space-y-5"
+          >
+            <div className="border-b border-[#262626] pb-3">
+              <span className="font-mono-tech text-[11px] uppercase text-[#ea301f]">
+                Reschedule {reschedulingItem.booking_code}
+              </span>
+              <h3 className="mt-1 font-display text-xl font-bold text-[#ffffe3]">
+                Pilih Tanggal &amp; Jam Baru
+              </h3>
+              <p className="mt-1 text-xs text-[#a3a3a3]">
+                Minimal 1 jam sebelum jadwal lama dimulai.
+              </p>
+            </div>
+
+            <div>
+              <label className="mb-1.5 block font-mono-tech text-xs uppercase text-[#a3a3a3]">
+                Tanggal Baru
+              </label>
+              <select
+                value={newDate}
+                onChange={(e) => {
+                  setNewDate(e.target.value);
+                  setNewSlot("");
+                }}
+                className="min-h-[44px] w-full border border-[#4d4d4d] bg-[#0f0f0f] px-3 py-2 text-base text-[#ffffe3]"
+              >
+                {dateChoices.map((d) => (
+                  <option key={d} value={d}>
+                    {d}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <label className="mb-1.5 block font-mono-tech text-xs uppercase text-[#a3a3a3]">
+                Slot Tersedia
+              </label>
+              <div className="grid grid-cols-3 gap-2">
+                {availableSlots.map((s) => (
+                  <button
+                    key={s.time_slot}
+                    type="button"
+                    disabled={!s.available}
+                    onClick={() => setNewSlot(s.time_slot)}
+                    className={`min-h-[44px] border font-mono-tech text-xs press-tactile ${
+                      !s.available
+                        ? "border-[#262626] bg-[#0f0f0f] text-[#737373] opacity-40"
+                        : newSlot === s.time_slot
+                        ? "border-[#ea301f] bg-[#ea301f] text-[#ffffe3]"
+                        : "border-[#4d4d4d] bg-[#0f0f0f] text-[#ffffe3]"
+                    }`}
+                  >
+                    {s.time_slot}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="flex gap-2 pt-2">
+              <button
+                type="button"
+                onClick={() => setReschedulingItem(null)}
+                className="min-h-[44px] flex-1 border border-[#4d4d4d] font-mono-tech text-xs uppercase text-[#d4d4d4]"
+              >
+                Batal
+              </button>
+              <button
+                type="submit"
+                disabled={!newSlot || rescheduleSaving}
+                className="min-h-[44px] flex-1 bg-[#fafafa] font-mono-tech text-xs font-semibold uppercase text-[#000000] disabled:opacity-40"
+              >
+                {rescheduleSaving ? "Menyimpan..." : "Simpan Jadwal"}
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+    </div>
+  );
+}
+
+export default function ReservationsPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="mx-auto max-w-4xl px-4 py-12">
+          <div className="h-44 animate-pulse border border-[#ffffe3]/15 bg-[#111111]" />
+        </div>
+      }
+    >
+      <ReservationsContent />
+    </Suspense>
+  );
+}

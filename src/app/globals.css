@@ -1,26 +1,184 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* Core Dark Theme Surfaces (Synthesized: DG Cinema + Mugen + RAWLINE + Cal.com) */
+  --bg-void: #09080a;
+  --bg-surface: #111111;
+  --bg-elevated: #171717;
+  --bg-inset: #0f0f0f;
+  --bg-tile: #2a2a2a;
+  --bg-tile-available: #404040;
+
+  /* Typography & Ink */
+  --text-primary: #ffffe3;
+  --text-pure: #ffffff;
+  --text-muted: #a3a3a3;
+  --text-subtle: #737373;
+
+  /* Signature Barber Accents */
+  --accent-crimson: #ea301f;
+  --accent-crimson-hover: #d62818;
+  --accent-cream: #fff4df;
+
+  /* Structural Borders */
+  --border-subtle: rgba(255, 255, 227, 0.14);
+  --border-strong: rgba(255, 255, 227, 0.3);
+  --border-active: #828282;
+
+  /* Motion Curves (Emil Kowalski animate & design-eng tokens) */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-background: var(--bg-void);
+  --color-foreground: var(--text-primary);
+  --font-display: var(--font-host-grotesk), sans-serif;
+  --font-sans: var(--font-inter-tight), sans-serif;
+  --font-mono: var(--font-azeret-mono), monospace;
+  --font-serif: var(--font-source-serif), serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+/* Mobile-Native & Android Compatibility Foundations */
+html {
+  background-color: var(--bg-void);
+  color: var(--text-primary);
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: none;
+  scroll-behavior: smooth;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--bg-void);
+  color: var(--text-primary);
+  font-family: var(--font-inter-tight), sans-serif;
+  overflow-x: clip;
+  overscroll-behavior: none;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* Prevent mobile browser auto-zoom on input focus */
+input,
+textarea,
+select {
+  font-size: 16px;
+}
+
+/* Fast touch response & zero accidental text-selection on buttons */
+button,
+a,
+[role="button"],
+.tappable {
+  touch-action: manipulation;
+}
+
+button,
+[role="button"] {
+  user-select: none;
+}
+
+/* Signature RAWLINE text selection */
+::selection {
+  background-color: #ffffe3;
+  color: #ea301f;
+}
+
+/* Custom sleek dark scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: var(--bg-void);
+}
+::-webkit-scrollbar-thumb {
+  background: #363636;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--accent-crimson);
+}
+
+/* Utility classes matching architectural design system */
+.font-display {
+  font-family: var(--font-host-grotesk), sans-serif;
+}
+
+.font-mono-tech {
+  font-family: var(--font-azeret-mono), monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.font-editorial-italic {
+  font-family: var(--font-source-serif), serif;
+  font-style: italic;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Subtle film grain atmospheric overlay (DG Cinema motif) */
+.cinema-grain {
+  background-image: radial-gradient(rgba(255, 255, 227, 0.045) 1px, transparent 0);
+  background-size: 24px 24px;
+}
+
+/* Tactile press feedback for Android & Desktop */
+.press-tactile {
+  transition: transform 120ms var(--ease-out), background-color 180ms ease,
+    border-color 180ms ease, color 180ms ease;
+}
+.press-tactile:active {
+  transform: scale(0.97);
+}
+
+/* Infinite marquee animation (GPU transform only) */
+@keyframes marquee-scroll {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.animate-marquee {
+  display: flex;
+  width: max-content;
+  animation: marquee-scroll 26s linear infinite;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .animate-marquee:hover {
+    animation-play-state: paused;
+  }
+
+  /* Dual-layer rolling text effect (Mugen / Elian Kent) */
+  .rolling-link:hover .rolling-top {
+    transform: translateY(-100%);
+  }
+  .rolling-link:hover .rolling-bottom {
+    transform: translateY(0%);
+  }
+
+  /* RAWLINE crimson background wipe */
+  .cta-wipe:hover .cta-wipe-bg {
+    transform: translateY(0%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .animate-marquee {
+    animation: none;
+  }
+  .rolling-top,
+  .rolling-bottom,
+  .cta-wipe-bg {
+    transition: none !important;
+  }
 }
