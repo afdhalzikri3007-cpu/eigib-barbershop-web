@@ -5,12 +5,12 @@ import { getReservationByCodeForActor } from "@/services/reservation.service";
 
 export async function GET(
   _request: NextRequest,
-  context: { params: Promise<{ code: string }> }
+  context: { params: Promise<{ id: string }> }
 ) {
   try {
     const session = await requireAuth();
-    const { code } = await context.params;
-    const reservation = await getReservationByCodeForActor(code, {
+    const { id } = await context.params;
+    const reservation = await getReservationByCodeForActor(id, {
       userId: session.userId,
       role: session.role,
     });
