@@ -271,9 +271,9 @@ export function Navbar() {
   const portalLabel = user?.role === "OWNER" ? "PORTAL" : user ? "TIKET" : "MASUK";
 
   return (
-    <header role="banner" className="relative w-full bh-carbon-bg">
-      {/* 1. FIXED TOP INDUSTRIAL HUD BAR */}
-      <div className="fixed top-0 left-0 right-0 z-40 h-[64px] md:h-[104px] 2xl:h-[136px] bh-carbon-bg">
+    <header role="banner" className="relative z-40 w-full bh-carbon-bg">
+      {/* 1. TOP INDUSTRIAL HUD BAR (Normal flow: tidak menempel saat discroll) */}
+      <div className="relative z-40 h-[64px] md:h-[104px] 2xl:h-[136px] bh-carbon-bg">
         {/* LARGE & SMALL DESKTOP (>= 1280px) */}
         <div className="hidden xl:grid h-full w-full grid-cols-12 items-center gap-5 2xl:gap-10 px-5 2xl:px-10">
           {/* Col 1–2: 64x64 Orange Square Emblem */}
@@ -482,9 +482,6 @@ export function Navbar() {
           </button>
         </div>
       </div>
-
-      {/* SPACER UNTUK HEADER FIXED */}
-      <div aria-hidden="true" className="h-[64px] md:h-[104px] 2xl:h-[136px]" />
 
       {/* 2. CLIENT / STUDIO DUAL-DASHED MARQUEE STRIP */}
       <BrassTickerStrip />
