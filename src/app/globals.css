@@ -151,6 +151,19 @@ button,
 }
 
 @media (hover: hover) and (pointer: fine) {
+  html.has-custom-cursor,
+  html.has-custom-cursor a,
+  html.has-custom-cursor button,
+  html.has-custom-cursor [role="button"] {
+    cursor: none !important;
+  }
+
+  html.has-custom-cursor input,
+  html.has-custom-cursor textarea,
+  html.has-custom-cursor select {
+    cursor: text !important;
+  }
+
   .animate-marquee:hover {
     animation-play-state: paused;
   }
@@ -160,6 +173,16 @@ button,
     transform: translateY(-100%);
   }
   .rolling-link:hover .rolling-bottom {
+    transform: translateY(0%);
+  }
+
+  /* Per-character kinetic wave roll (Elian Kent) */
+  .group:hover .kinetic-split .kinetic-top,
+  .kinetic-split:hover .kinetic-top {
+    transform: translateY(-105%);
+  }
+  .group:hover .kinetic-split .kinetic-bottom,
+  .kinetic-split:hover .kinetic-bottom {
     transform: translateY(0%);
   }
 

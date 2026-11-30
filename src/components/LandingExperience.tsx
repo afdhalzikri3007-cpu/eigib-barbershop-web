@@ -5,7 +5,13 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight, Clock, MapPin, Phone, Plus, Scissors, Sparkles } from "lucide-react";
 import { useRef, useState } from "react";
-import { ScrollScrubStatement, ViewfinderCrosshairs } from "./MotionPrimitives";
+import {
+  KineticSplitText,
+  RevealBlock,
+  ScrollScrubStatement,
+  ShowcaseScrollSplit,
+  ViewfinderCrosshairs,
+} from "./MotionPrimitives";
 
 export interface PublicServiceItem {
   id: number;
@@ -199,6 +205,8 @@ export function LandingExperience({
               >
                 <Link
                   href="/booking"
+                  data-cursor="cta"
+                  data-cursor-label="BOOK ↗"
                   className="cta-wipe relative overflow-hidden inline-flex min-h-[48px] items-center gap-2.5 bg-[#ffffe3] px-6 py-3.5 font-mono-tech text-xs font-semibold uppercase tracking-wider text-[#09080a] press-tactile"
                 >
                   <span className="cta-wipe-bg absolute inset-0 translate-y-full bg-[#ea301f] transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)]" />
@@ -305,6 +313,8 @@ export function LandingExperience({
 
                 <Link
                   href="/booking"
+                  data-cursor="cta"
+                  data-cursor-label="CEK SLOT ↗"
                   className="mt-4 flex min-h-[44px] w-full items-center justify-center gap-2 bg-[#ffffe3] px-4 py-2.5 font-mono-tech text-xs font-semibold uppercase tracking-wider text-[#09080a] press-tactile hover:bg-[#ea301f] hover:text-[#ffffe3]"
                 >
                   Cek Slot Tersedia <ArrowUpRight className="h-4 w-4" />
@@ -396,7 +406,50 @@ export function LandingExperience({
         />
       </section>
 
-      {/* 4. DAFTAR LAYANAN & TARIF (Astrox + Mugen Sticky Header) */}
+      {/* 3B. SCROLL-DRIVEN SHOWCASE SPLIT (Elian Kent SHOW | CASE) */}
+      <ShowcaseScrollSplit leftWord="PRECISION" rightWord="GROOMING">
+        <div className="relative border border-[#ffffe3]/25 bg-[#111111] p-6 sm:p-8">
+          <ViewfinderCrosshairs />
+          <div className="flex items-center justify-between border-b border-[#ffffe3]/15 pb-3 font-mono-tech text-[11px] uppercase text-[#a3a3a3]">
+            <span className="flex items-center gap-2">
+              <span className="inline-block h-1.5 w-1.5 bg-[#ea301f]" />
+              [ STUDIO STANDAR ]
+            </span>
+            <span className="text-[#ffffe3]">45–120 MENIT</span>
+          </div>
+          <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-3">
+            <div className="border border-[#ffffe3]/15 bg-[#09080a] p-4">
+              <p className="font-mono-tech text-[11px] text-[#ea301f]">01</p>
+              <p className="mt-1 font-display text-base font-bold text-[#ffffe3]">
+                Konsultasi Model
+              </p>
+              <p className="mt-1 text-xs text-[#a3a3a3]">
+                Tulis catatan potongan langsung saat booking.
+              </p>
+            </div>
+            <div className="border border-[#ffffe3]/15 bg-[#09080a] p-4">
+              <p className="font-mono-tech text-[11px] text-[#ea301f]">02</p>
+              <p className="mt-1 font-display text-base font-bold text-[#ffffe3]">
+                1 Kursi Terkunci
+              </p>
+              <p className="mt-1 text-xs text-[#a3a3a3]">
+                Sinkron antara online &amp; tamu walk-in.
+              </p>
+            </div>
+            <div className="border border-[#ffffe3]/15 bg-[#09080a] p-4">
+              <p className="font-mono-tech text-[11px] text-[#ea301f]">03</p>
+              <p className="mt-1 font-display text-base font-bold text-[#ffffe3]">
+                Hair Care Siap Ambil
+              </p>
+              <p className="mt-1 text-xs text-[#a3a3a3]">
+                Pomade, clay &amp; serum diserahkan di toko.
+              </p>
+            </div>
+          </div>
+        </div>
+      </ShowcaseScrollSplit>
+
+      {/* 4. DAFTAR LAYANAN & TARIF (Astrox + Mugen Sticky Header + Kinetic Hover) */}
       <section
         id="layanan"
         className="border-t border-[#ffffe3]/15 bg-[#111111] py-16 sm:py-24"
@@ -418,6 +471,8 @@ export function LandingExperience({
               </p>
               <Link
                 href="/booking"
+                data-cursor="cta"
+                data-cursor-label="BOOKING ↗"
                 className="mt-6 inline-flex min-h-[44px] items-center gap-2 border border-[#ffffe3]/25 bg-[#09080a] px-5 py-2.5 font-mono-tech text-xs uppercase text-[#ffffe3] press-tactile hover:border-[#ea301f] hover:bg-[#ea301f]"
               >
                 Pilih Jadwal Sekarang <ArrowUpRight className="h-4 w-4" />
@@ -430,15 +485,27 @@ export function LandingExperience({
                 <Link
                   key={srv.id}
                   href={`/booking?serviceId=${srv.id}`}
-                  className="group relative flex flex-col justify-between gap-4 py-6 px-3 sm:flex-row sm:items-center sm:px-5 transition-colors duration-150 md:hover:bg-[#171717] press-tactile"
+                  data-cursor="service"
+                  data-cursor-label="PILIH ↗"
+                  className="group relative flex flex-col justify-between gap-4 overflow-hidden py-6 px-3 sm:flex-row sm:items-center sm:px-5 press-tactile"
                 >
-                  <div className="flex items-start gap-4">
-                    <span className="font-mono-tech text-xs font-semibold text-[#ea301f] pt-1">
+                  {/* GPU sweep highlight bar on desktop hover */}
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-y-0 left-0 w-1 origin-left scale-y-0 bg-[#ea301f] transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] md:group-hover:scale-y-100"
+                  />
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 bg-[#171717] opacity-0 transition-opacity duration-200 md:group-hover:opacity-100"
+                  />
+
+                  <div className="relative z-10 flex items-start gap-4">
+                    <span className="font-mono-tech text-xs font-semibold text-[#ea301f] pt-1 transition-transform duration-200 md:group-hover:translate-x-1">
                       {String(idx + 1).padStart(2, "0")}.
                     </span>
                     <div>
-                      <h3 className="font-display text-xl sm:text-2xl font-bold tracking-[-0.02em] text-[#ffffe3] md:group-hover:text-[#ea301f] transition-colors">
-                        {srv.name}
+                      <h3 className="font-display text-xl sm:text-2xl font-bold tracking-[-0.02em] text-[#ffffe3]">
+                        <KineticSplitText text={srv.name} />
                       </h3>
                       {srv.description && (
                         <p className="mt-1 max-w-xl text-sm text-[#a3a3a3]">
@@ -448,14 +515,18 @@ export function LandingExperience({
                     </div>
                   </div>
 
-                  <div className="flex items-center justify-between gap-4 sm:justify-end pl-8 sm:pl-0 shrink-0">
+                  <div className="relative z-10 flex items-center justify-between gap-4 sm:justify-end pl-8 sm:pl-0 shrink-0">
+                    {/* Astrox-inspired tilted quick badge on hover */}
+                    <span className="hidden lg:inline-block border border-[#ea301f] bg-[#ea301f]/15 px-2 py-0.5 font-mono-tech text-[10px] font-bold uppercase text-[#ea301f] opacity-0 scale-95 -rotate-3 transition-[opacity,transform] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:opacity-100 group-hover:scale-100 group-hover:rotate-[-4deg]">
+                      BOOK SLOT
+                    </span>
                     <span className="border border-[#ffffe3]/20 bg-[#09080a] px-2.5 py-1 font-mono-tech text-[11px] uppercase text-[#a3a3a3]">
                       {srv.duration_minutes} MENIT
                     </span>
                     <span className="font-mono-tech text-base sm:text-lg font-bold text-[#ffffe3]">
                       {formatRupiah(srv.price)}
                     </span>
-                    <ArrowUpRight className="h-4 w-4 text-[#a3a3a3] transition-transform duration-150 md:group-hover:translate-x-0.5 md:group-hover:-translate-y-0.5 md:group-hover:text-[#ea301f]" />
+                    <ArrowUpRight className="h-4 w-4 text-[#a3a3a3] transition-transform duration-150 md:group-hover:translate-x-1 md:group-hover:-translate-y-1 md:group-hover:text-[#ea301f]" />
                   </div>
                 </Link>
               ))}
@@ -596,62 +667,70 @@ export function LandingExperience({
           </div>
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {products.map((prod) => {
+            {products.map((prod, idx) => {
               const outOfStock = prod.stock <= 0;
               return (
-                <div
-                  key={prod.id}
-                  className="group relative flex flex-col justify-between border border-[#474747] bg-[#09080a] p-5 transition-colors duration-150 md:hover:bg-[#141414]"
-                >
-                  <div>
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="border border-[#ffffe3]/20 px-2.5 py-1 font-mono-tech text-[11px] uppercase text-[#a3a3a3]">
-                        {prod.category}
-                      </span>
-                      <span
-                        className={`px-2.5 py-1 font-mono-tech text-[11px] font-semibold uppercase ${
-                          outOfStock
-                            ? "bg-[#ea301f]/15 text-[#ea301f]"
-                            : "bg-[#ffffe3]/10 text-[#ffffe3]"
-                        }`}
-                      >
-                        {outOfStock ? "Habis" : `Stok: ${prod.stock}`}
-                      </span>
-                    </div>
+                <RevealBlock key={prod.id} delay={Math.min(idx * 0.05, 0.25)}>
+                  <div
+                    data-cursor="product"
+                    data-cursor-label={outOfStock ? "STOK HABIS" : `STOK ${prod.stock}`}
+                    className="group relative flex h-full flex-col justify-between overflow-hidden border border-[#474747] bg-[#09080a] p-5 transition-[transform,background-color,border-color] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] md:hover:-translate-y-1 md:hover:border-[#ffffe3]/60 md:hover:bg-[#141414]"
+                  >
+                    {/* RAWLINE bottom 5px crimson bar reveal on hover */}
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-x-0 bottom-0 h-[4px] origin-left scale-x-0 bg-[#ea301f] transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] md:group-hover:scale-x-100"
+                    />
+                    <div>
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="border border-[#ffffe3]/20 px-2.5 py-1 font-mono-tech text-[11px] uppercase text-[#a3a3a3]">
+                          {prod.category}
+                        </span>
+                        <span
+                          className={`px-2.5 py-1 font-mono-tech text-[11px] font-semibold uppercase ${
+                            outOfStock
+                              ? "bg-[#ea301f]/15 text-[#ea301f]"
+                              : "bg-[#ffffe3]/10 text-[#ffffe3]"
+                          }`}
+                        >
+                          {outOfStock ? "Habis" : `Stok: ${prod.stock}`}
+                        </span>
+                      </div>
 
-                    <div className="my-6 flex h-32 items-center justify-center border border-[#ffffe3]/10 bg-[#111111] overflow-hidden">
-                      {prod.image_url ? (
-                        <Image
-                          src={prod.image_url}
-                          alt={prod.name}
-                          width={180}
-                          height={120}
-                          className="h-full w-full object-contain p-2"
-                        />
-                      ) : (
-                        <Sparkles className="h-8 w-8 text-[#ffffe3]/25" />
+                      <div className="my-6 flex h-32 items-center justify-center border border-[#ffffe3]/10 bg-[#111111] overflow-hidden">
+                        {prod.image_url ? (
+                          <Image
+                            src={prod.image_url}
+                            alt={prod.name}
+                            width={180}
+                            height={120}
+                            className="h-full w-full object-contain p-2 transition-transform duration-250 ease-[cubic-bezier(0.23,1,0.32,1)] md:group-hover:scale-105"
+                          />
+                        ) : (
+                          <Sparkles className="h-8 w-8 text-[#ffffe3]/25 transition-transform duration-250 md:group-hover:scale-110 md:group-hover:text-[#ea301f]" />
+                        )}
+                      </div>
+
+                      <h3 className="font-display text-xl font-bold uppercase tracking-[-0.02em] text-[#ffffe3] md:group-hover:text-[#ea301f] transition-colors">
+                        {prod.name}
+                      </h3>
+                      {prod.description && (
+                        <p className="mt-1.5 text-sm text-[#a3a3a3] leading-relaxed">
+                          {prod.description}
+                        </p>
                       )}
                     </div>
 
-                    <h3 className="font-display text-xl font-bold uppercase tracking-[-0.02em] text-[#ffffe3] md:group-hover:text-[#ea301f] transition-colors">
-                      {prod.name}
-                    </h3>
-                    {prod.description && (
-                      <p className="mt-1.5 text-sm text-[#a3a3a3] leading-relaxed">
-                        {prod.description}
-                      </p>
-                    )}
+                    <div className="mt-6 flex items-center justify-between border-t border-[#ffffe3]/10 pt-4">
+                      <span className="font-mono-tech text-lg font-bold text-[#ffffe3]">
+                        {formatRupiah(prod.price)}
+                      </span>
+                      <span className="font-mono-tech text-[11px] uppercase text-[#a3a3a3]">
+                        Ambil di tempat
+                      </span>
+                    </div>
                   </div>
-
-                  <div className="mt-6 flex items-center justify-between border-t border-[#ffffe3]/10 pt-4">
-                    <span className="font-mono-tech text-lg font-bold text-[#ffffe3]">
-                      {formatRupiah(prod.price)}
-                    </span>
-                    <span className="font-mono-tech text-[11px] uppercase text-[#a3a3a3]">
-                      Ambil di tempat
-                    </span>
-                  </div>
-                </div>
+                </RevealBlock>
               );
             })}
           </div>

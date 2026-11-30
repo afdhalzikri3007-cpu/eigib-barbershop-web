@@ -59,6 +59,53 @@ export function RollingLink({
 }
 
 /**
+ * Per-character kinetic split-text roll ala Elian Kent:
+ * Setiap huruf meluncur vertikal bergelombang saat hover di desktop.
+ */
+export function KineticSplitText({
+  text,
+  className = "",
+}: {
+  text: string;
+  className?: string;
+}) {
+  const chars = Array.from(text);
+  return (
+    <span className={`kinetic-split inline-flex flex-wrap ${className}`}>
+      {chars.map((char, idx) => {
+        if (char === " ") {
+          return (
+            <span key={idx} className="inline-block w-[0.28em]">
+              &nbsp;
+            </span>
+          );
+        }
+        return (
+          <span
+            key={idx}
+            className="relative inline-block overflow-hidden leading-[1.05]"
+          >
+            <span
+              style={{ transitionDelay: `${Math.min(idx * 14, 180)}ms` }}
+              className="kinetic-top inline-block transition-transform duration-250 ease-[cubic-bezier(0.23,1,0.32,1)]"
+            >
+              {char}
+            </span>
+            <span
+              aria-hidden="true"
+              style={{ transitionDelay: `${Math.min(idx * 14, 180)}ms` }}
+              className="kinetic-bottom absolute inset-0 inline-block translate-y-full text-[#ea301f] transition-transform duration-250 ease-[cubic-bezier(0.23,1,0.32,1)]"
+            >
+              {char}
+            </span>
+          </span>
+        );
+      })}
+    </span>
+  );
+}
+
+/**
  * Tanda bidik '+' di keempat sudut kontainer ala Elian Kent & DG Cinema.
  */
 export function ViewfinderCrosshairs({
@@ -142,10 +189,93 @@ function ScrubWord({
   progress: ReturnType<typeof useScroll>["scrollYProgress"];
   range: [number, number];
 }) {
-  const opacity = useTransform(progress, range, [0.22, 1]);
+  const opacity = useTransform(progress, range, [0.2, 1]);
   return (
     <motion.span style={{ opacity }} className="text-[#ffffe3] inline-block">
       {word}
     </motion.span>
+  );
+}
+
+/**
+ * Scroll-driven Showcase Split ala Elian Kent (SHOW | CASE):
+ * Teks besar kiri & kanan bergerak saling menjauh mengikuti scroll,
+ * sementara kartu pusat membesar halus (hanya transform & opacity, 60fps).
+ */
+export function ShowcaseScrollSplit({
+  leftWord,
+  rightWord,
+  children,
+}: {
+  leftWord: string;
+  rightWord: string;
+  children: React.ReactNode;
+}) {
+  const stageRef = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: stageRef,
+    offset: ["start end", "end start"],
+  });
+
+  const leftX = useTransform(scrollYProgress, [0.15, 0.65], [0, -72]);
+  const rightX = useTransform(scrollYProgress, [0.15, 0.65], [0, 72]);
+  const centerScale = useTransform(scrollYProgress, [0.15, 0.55], [0.94, 1.02]);
+
+  return (
+    <div
+      ref={stageRef}
+      className="relative overflow-hidden border-t border-[#ffffe3]/15 bg-[#09080a] py-16 sm:py-24"
+    >
+      <div className="mx-auto flex max-w-[1600px] flex-col items-center justify-center gap-6 px-4 sm:px-8 lg:px-12">
+        <div className="flex w-full items-center justify-center gap-4 sm:gap-10 overflow-hidden">
+          <motion.span
+            style={{ x: leftX }}
+            className="hidden md:block font-display text-5xl lg:text-7xl font-bold tracking-[-0.05em] text-[#ffffe3]/20 uppercase select-none"
+          >
+            {leftWord}
+          </motion.span>
+
+          <motion.div style={{ scale: centerScale }} className="w-full max-w-xl">
+            {children}
+          </motion.div>
+
+          <motion.span
+            style={{ x: rightX }}
+            className="hidden md:block font-display text-5xl lg:text-7xl font-bold tracking-[-0.05em] text-[#ea301f]/40 uppercase select-none"
+          >
+            {rightWord}
+          </motion.span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Entrance reveal GPU-only (scale >= 0.95 + translateY, never scale(0)).
+ */
+export function RevealBlock({
+  children,
+  delay = 0,
+  className = "",
+}: {
+  children: React.ReactNode;
+  delay?: number;
+  className?: string;
+}) {
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 18, scale: 0.97 }}
+      whileInView={{ opacity: 1, y: 0, scale: 1 }}
+      viewport={{ once: true, amount: 0.18 }}
+      transition={{
+        duration: 0.42,
+        delay,
+        ease: [0.23, 1, 0.32, 1],
+      }}
+      className={className}
+    >
+      {children}
+    </motion.div>
   );
 }

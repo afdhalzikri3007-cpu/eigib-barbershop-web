@@ -2,10 +2,12 @@
 
 import { MotionConfig } from "motion/react";
 import { Toaster } from "sonner";
+import { CustomCursor } from "./CustomCursor";
 
 export function Providers({ children }: { children: React.ReactNode }) {
   return (
     <MotionConfig reducedMotion="user">
+      <CustomCursor />
       {children}
       <Toaster
         theme="dark"
