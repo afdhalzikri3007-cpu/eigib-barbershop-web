@@ -1,10 +1,11 @@
 "use client";
 
-import { AnimatePresence, motion, useScroll, useTransform } from "motion/react";
+import { motion, useScroll, useTransform } from "motion/react";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight, Clock, MapPin, Phone, Plus, Scissors, Sparkles } from "lucide-react";
 import { useRef, useState } from "react";
+import { LinieFaqSection } from "./LinieFaqSection";
 import {
   KineticSplitText,
   RevealBlock,
@@ -64,25 +65,6 @@ const BOOKING_STEPS = [
   },
 ];
 
-const FAQS = [
-  {
-    q: "Bagaimana jika saya memesan layanan 2 jam sebelum jam istirahat sholat?",
-    a: "Sistem tetap mengizinkan (misal Cat Rambut atau Smoothing mulai jam 11:00). Pengerjaan dijeda saat istirahat sholat Zuhur (12:00) dan langsung dilanjutkan pada slot aktif 13:00 tanpa bentrok dengan pelanggan lain.",
-  },
-  {
-    q: "Apakah slot terakhir jam 21:00 bisa untuk semua layanan?",
-    a: "Bisa. Slot 21:00 adalah sesi terakhir yang bebas untuk layanan apa pun—pelanggan tetap dilayani hingga selesai.",
-  },
-  {
-    q: "Apakah produk hair care bisa dibeli online untuk dikirim kurir?",
-    a: "Tidak. Katalog produk hair care hanya dapat dipesan sebagai tambahan bersama sesi booking layanan (atau langsung di toko) dan diserahkan di tempat setelah potong rambut selesai.",
-  },
-  {
-    q: "Berapa lama batas waktu upload bukti transfer & bagaimana aturan reschedule?",
-    a: "Untuk metode Transfer/QRIS, batas unggah bukti pembayaran adalah 60 menit sebelum slot otomatis dibuka kembali. Pelanggan dapat melakukan reschedule mandiri minimal 1 jam sebelum jadwal kedatangan.",
-  },
-];
-
 function formatRupiah(amount: number): string {
   return `Rp ${amount.toLocaleString("id-ID")}`;
 }
@@ -105,7 +87,6 @@ export function LandingExperience({
   const heroOpacity = useTransform(heroScroll, [0, 0.85], [1, 0.45]);
 
   const [activeStep, setActiveStep] = useState(0);
-  const [openFaq, setOpenFaq] = useState<number | null>(0);
 
   const filledBars =
     shop.totalSlotsTodayCount > 0
@@ -737,66 +718,8 @@ export function LandingExperience({
         </div>
       </section>
 
-      {/* 7. FAQ ACCORDION (Elian Kent + Astrox) */}
-      <section className="border-t border-[#ffffe3]/15 bg-[#09080a] py-16 sm:py-24">
-        <div className="mx-auto max-w-4xl px-4 sm:px-8">
-          <h2 className="text-center font-display text-4xl sm:text-5xl font-bold tracking-[-0.04em] text-[#ffffe3] uppercase">
-            Pertanyaan Umum
-          </h2>
-
-          <div className="mt-10 divide-y divide-[#ffffe3]/15 border border-[#ffffe3]/15 bg-[#111111]">
-            {FAQS.map((item, idx) => {
-              const isOpen = openFaq === idx;
-              return (
-                <div key={item.q}>
-                  <button
-                    type="button"
-                    onClick={() => setOpenFaq(isOpen ? null : idx)}
-                    className="flex min-h-[56px] w-full items-center justify-between gap-4 px-5 py-4 text-left touch-manipulation"
-                  >
-                    <span
-                      className={`font-display text-base sm:text-lg font-medium transition-colors ${
-                        isOpen ? "text-[#ea301f]" : "text-[#ffffe3]"
-                      }`}
-                    >
-                      {item.q}
-                    </span>
-                    <span
-                      className={`flex h-8 w-8 shrink-0 items-center justify-center border transition-colors ${
-                        isOpen
-                          ? "border-[#ea301f] bg-[#ea301f] text-[#ffffe3]"
-                          : "border-[#ffffe3]/20 bg-[#09080a] text-[#ffffe3]"
-                      }`}
-                    >
-                      <Plus
-                        className={`h-4 w-4 transition-transform duration-200 ${
-                          isOpen ? "rotate-45" : ""
-                        }`}
-                      />
-                    </span>
-                  </button>
-
-                  <AnimatePresence initial={false}>
-                    {isOpen && (
-                      <motion.div
-                        initial={{ height: 0, opacity: 0 }}
-                        animate={{ height: "auto", opacity: 1 }}
-                        exit={{ height: 0, opacity: 0 }}
-                        transition={{ duration: 0.22, ease: [0.23, 1, 0.32, 1] }}
-                        className="overflow-hidden"
-                      >
-                        <p className="px-5 pb-5 text-sm text-[#a3a3a3] leading-relaxed">
-                          {item.a}
-                        </p>
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      </section>
+      {/* 7. FAQ ACCORDION (Linie 4-Column Dashed Swiss Grid + Scroll/Hover Kinetics) */}
+      <LinieFaqSection />
     </div>
   );
 }
