@@ -273,16 +273,26 @@ export function AdminSidebar({
             return (
               <div key={item.id}>
                 {idx > 0 && <FcOrganicDashedDivider />}
-                <button
+                <motion.button
                   type="button"
+                  whileTap={{ scale: 0.96 }}
                   onClick={() => {
                     onSelectTab(item.id);
                     if (isDrawer) setMobileDrawerOpen(false);
                   }}
-                  className={`fc-nav-item group/item relative flex w-full items-center justify-between gap-3 py-2.5 text-left transition-opacity duration-100 ${
+                  data-cursor="cta"
+                  data-cursor-label={item.label}
+                  className={`fc-nav-item group/item relative flex w-full items-center justify-between gap-3 py-2.5 text-left transition-opacity duration-100 press-tactile ${
                     active ? "opacity-100" : "opacity-90"
                   }`}
                 >
+                  {active && (
+                    <motion.span
+                      layoutId={isDrawer ? "fc88-active-drawer" : "fc88-active-desktop"}
+                      transition={{ type: "spring", stiffness: 360, damping: 28 }}
+                      className="pointer-events-none absolute -left-3 top-1/2 h-6 w-1 -translate-y-1/2 bg-[#ceeec6]"
+                    />
+                  )}
                   <div className="relative inline-flex items-baseline gap-2">
                     {/* Rotated "NEW" Cutout Badge overlapping P on PRODUK */}
                     {item.isNew && (
@@ -325,7 +335,7 @@ export function AdminSidebar({
                   ) : (
                     <FcCircleArrowIcon active={active} />
                   )}
-                </button>
+                </motion.button>
               </div>
             );
           })}

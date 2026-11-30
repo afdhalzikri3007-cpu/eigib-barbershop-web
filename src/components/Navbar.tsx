@@ -312,8 +312,10 @@ export function Navbar() {
                   type="button"
                   aria-expanded={dropdownOpen}
                   aria-haspopup="menu"
+                  data-cursor="cta"
+                  data-cursor-label="MENU ▾"
                   onClick={() => setDropdownOpen((v) => !v)}
-                  className={`relative z-[51] -ml-3.5 -my-2 flex h-[40px] items-center gap-2 px-3.5 uppercase transition-colors duration-150 ${
+                  className={`relative z-[51] -ml-3.5 -my-2 flex h-[40px] items-center gap-2 px-3.5 uppercase transition-colors duration-150 press-tactile ${
                     dropdownOpen
                       ? "bg-[#ff6200] text-[#141416]"
                       : "bg-transparent text-[#ff6200]"
@@ -374,7 +376,9 @@ export function Navbar() {
               {/* PRODUK dengan [ PRODUK ] Bracket Hover */}
               <Link
                 href="/#produk"
-                className="bh-link-brackets relative inline-flex items-center whitespace-nowrap"
+                data-cursor="cta"
+                data-cursor-label="PRODUK"
+                className="bh-link-brackets relative inline-flex items-center whitespace-nowrap press-tactile"
               >
                 <span
                   aria-hidden="true"
@@ -395,7 +399,9 @@ export function Navbar() {
               <div className="flex items-center gap-3">
                 <Link
                   href={portalTarget}
-                  className="bh-link-brackets relative inline-flex items-center whitespace-nowrap"
+                  data-cursor="cta"
+                  data-cursor-label={portalLabel}
+                  className="bh-link-brackets relative inline-flex items-center whitespace-nowrap press-tactile"
                 >
                   <span
                     aria-hidden="true"
