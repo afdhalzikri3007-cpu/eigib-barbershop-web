@@ -267,26 +267,29 @@ export function LinieFaqSection() {
                 pomade &amp; treatment bersama Khibran Hawari.&rdquo;
               </p>
               <div className="flex flex-wrap gap-3">
-                <a
-                  href="https://wa.me/6282175066596"
-                  target="_blank"
-                  rel="noreferrer"
-                  data-cursor="cta"
-                  data-cursor-label="CHAT ↗"
-                  className="inline-flex min-h-[52px] items-center justify-center gap-2 border border-[#ffffe3]/30 bg-[#141416] px-6 font-construct-mono text-xs uppercase tracking-wider text-[#ffffe3] transition-colors duration-200 hover:border-[#ff6200] hover:bg-[#ff6200] hover:text-white press-tactile"
-                >
-                  <MessageSquare className="h-4 w-4" />
-                  <span>CHAT WHATSAPP</span>
-                </a>
-                <Link
-                  href="/booking"
-                  data-cursor="cta"
-                  data-cursor-label="BOOK ↗"
-                  className="inline-flex min-h-[52px] items-center justify-center gap-2 bg-[#ffffe3] px-6 font-construct-mono text-xs font-semibold uppercase tracking-wider text-[#09080a] transition-colors duration-200 hover:bg-[#ff6200] hover:text-white press-tactile"
-                >
-                  <span>LANGSUNG BOOKING</span>
-                  <ArrowUpRight className="h-4 w-4" />
-                </Link>
+                  <a
+                    href="https://wa.me/6282175066596"
+                    target="_blank"
+                    rel="noreferrer"
+                    data-cursor="cta"
+                    data-cursor-label="CHAT ↗"
+                    className="bh-diag-hover inline-flex min-h-[52px] items-center justify-center gap-2 border border-[#ffffe3]/30 bg-[#141416] px-6 font-construct-mono text-xs uppercase tracking-wider text-[#ffffe3] press-tactile"
+                  >
+                    <MessageSquare className="h-4 w-4" />
+                    <span>CHAT WHATSAPP</span>
+                  </a>
+                  <Link
+                    href="/booking"
+                    data-cursor="cta"
+                    data-cursor-label="BOOK ↗"
+                    className="cta-wipe relative overflow-hidden inline-flex min-h-[52px] items-center justify-center gap-2 bg-[#ffffe3] px-6 font-construct-mono text-xs font-semibold uppercase tracking-wider text-[#09080a] press-tactile"
+                  >
+                    <span className="cta-wipe-bg absolute inset-0 translate-y-full bg-[#ff6200] transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)]" />
+                    <span className="relative z-10 flex items-center gap-2 transition-colors duration-200 hover:text-white">
+                      <span>LANGSUNG BOOKING</span>
+                      <ArrowUpRight className="h-4 w-4" />
+                    </span>
+                  </Link>
               </div>
             </div>
           </motion.div>

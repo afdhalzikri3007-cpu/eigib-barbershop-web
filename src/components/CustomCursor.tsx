@@ -1,9 +1,16 @@
 "use client";
 
-import { motion, useMotionValue, useSpring } from "motion/react";
+import { AnimatePresence, motion, useMotionValue, useSpring } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 
 type CursorMode = "default" | "pointer" | "cta" | "service" | "product" | "cad" | "cad-link" | "hidden";
+
+interface ClickPulse {
+  id: number;
+  x: number;
+  y: number;
+  isCad: boolean;
+}
 
 /**
  * Custom architectural pointer ala website studio profesional.
@@ -15,9 +22,11 @@ export function CustomCursor() {
   const [mode, setMode] = useState<CursorMode>("default");
   const [label, setLabel] = useState<string>("");
   const [pressed, setPressed] = useState(false);
+  const [pulses, setPulses] = useState<ClickPulse[]>([]);
 
   const modeRef = useRef<CursorMode>("default");
   const labelRef = useRef<string>("");
+  const pulseIdRef = useRef(0);
 
   const rawX = useMotionValue(-100);
   const rawY = useMotionValue(-100);
@@ -96,7 +105,16 @@ export function CustomCursor() {
       setMode("hidden");
     };
 
-    const handleDown = () => setPressed(true);
+    const handleDown = (e: PointerEvent) => {
+      setPressed(true);
+      const id = ++pulseIdRef.current;
+      const isCad =
+        modeRef.current === "cad" || modeRef.current === "cad-link";
+      setPulses((prev) => [...prev.slice(-3), { id, x: e.clientX, y: e.clientY, isCad }]);
+      window.setTimeout(() => {
+        setPulses((prev) => prev.filter((p) => p.id !== id));
+      }, 450);
+    };
     const handleUp = () => setPressed(false);
 
     window.addEventListener("pointermove", handleMove, { passive: true });
@@ -180,6 +198,30 @@ export function CustomCursor() {
           </div>
         )}
       </motion.div>
+
+      {/* Architectural click shockwave / crosshair burst */}
+      <AnimatePresence>
+        {pulses.map((p) => (
+          <motion.div
+            key={p.id}
+            aria-hidden="true"
+            initial={{ opacity: 0.9, scale: 0.3 }}
+            animate={{ opacity: 0, scale: 2.2 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.42, ease: [0.23, 1, 0.32, 1] }}
+            style={{ left: p.x, top: p.y }}
+            className="pointer-events-none fixed z-[9997] -translate-x-1/2 -translate-y-1/2"
+          >
+            <div
+              className={`h-8 w-8 border ${
+                p.isCad
+                  ? "border-[#fa3600]"
+                  : "rounded-full border-[#ea301f]"
+              }`}
+            />
+          </motion.div>
+        ))}
+      </AnimatePresence>
     </>
   );
 }

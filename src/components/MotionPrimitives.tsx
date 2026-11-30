@@ -125,25 +125,25 @@ export function ViewfinderCrosshairs({
     <>
       <span
         aria-hidden="true"
-        className={`pointer-events-none select-none absolute -top-2.5 -left-1.5 font-mono-tech text-xs leading-none ${colorClass}`}
+        className={`vf-corner pointer-events-none select-none absolute -top-2.5 -left-1.5 font-mono-tech text-xs leading-none transition-[color,transform] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] ${colorClass}`}
       >
         +
       </span>
       <span
         aria-hidden="true"
-        className={`pointer-events-none select-none absolute -top-2.5 -right-1.5 font-mono-tech text-xs leading-none ${colorClass}`}
+        className={`vf-corner pointer-events-none select-none absolute -top-2.5 -right-1.5 font-mono-tech text-xs leading-none transition-[color,transform] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] ${colorClass}`}
       >
         +
       </span>
       <span
         aria-hidden="true"
-        className={`pointer-events-none select-none absolute -bottom-2.5 -left-1.5 font-mono-tech text-xs leading-none ${colorClass}`}
+        className={`vf-corner pointer-events-none select-none absolute -bottom-2.5 -left-1.5 font-mono-tech text-xs leading-none transition-[color,transform] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] ${colorClass}`}
       >
         +
       </span>
       <span
         aria-hidden="true"
-        className={`pointer-events-none select-none absolute -bottom-2.5 -right-1.5 font-mono-tech text-xs leading-none ${colorClass}`}
+        className={`vf-corner pointer-events-none select-none absolute -bottom-2.5 -right-1.5 font-mono-tech text-xs leading-none transition-[color,transform] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] ${colorClass}`}
       >
         +
       </span>

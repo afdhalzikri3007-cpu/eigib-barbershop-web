@@ -55,7 +55,7 @@ function RegisterFormContent() {
       initial={{ opacity: 0, y: 14 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.3, ease: [0.23, 1, 0.32, 1] }}
-      className="relative w-full max-w-md border border-[#ffffe3]/20 bg-[#111111] p-6 sm:p-8"
+      className="viewfinder-hover dg-glow-hover relative w-full max-w-md border border-[#ffffe3]/20 bg-[#111111] p-6 sm:p-8 transition-colors duration-200 hover:border-[#ffffe3]/40"
     >
       <ViewfinderCrosshairs />
 
@@ -147,14 +147,20 @@ function RegisterFormContent() {
         </RevealBlock>
 
         <RevealBlock delay={0.2}>
-          <button
+          <motion.button
             type="submit"
             disabled={loading}
-            className="mt-2 flex min-h-[48px] w-full items-center justify-center gap-2 bg-[#ffffe3] px-5 py-3 font-mono-tech text-xs font-semibold uppercase tracking-wider text-[#09080a] press-tactile hover:bg-[#ea301f] hover:text-[#ffffe3] disabled:opacity-50"
+            whileTap={{ scale: 0.98 }}
+            data-cursor="cta"
+            data-cursor-label="DAFTAR →"
+            className="cta-wipe relative overflow-hidden mt-2 flex min-h-[48px] w-full items-center justify-center gap-2 bg-[#ffffe3] px-5 py-3 font-mono-tech text-xs font-semibold uppercase tracking-wider text-[#09080a] press-tactile disabled:opacity-50"
           >
-            {loading ? "Mendaftarkan..." : "Daftar & Mulai Booking"}
-            <ArrowRight className="h-4 w-4" />
-          </button>
+            <span className="cta-wipe-bg absolute inset-0 translate-y-full bg-[#ea301f] transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)]" />
+            <span className="relative z-10 flex items-center gap-2 transition-colors duration-200 hover:text-[#ffffe3]">
+              {loading ? "Mendaftarkan..." : "Daftar & Mulai Booking"}
+              <ArrowRight className="h-4 w-4" />
+            </span>
+          </motion.button>
         </RevealBlock>
       </form>
 
@@ -163,9 +169,13 @@ function RegisterFormContent() {
         Sudah punya akun?{" "}
         <Link
           href="/login"
-          className="border-b border-[#ea301f] text-[#ffffe3] hover:text-[#ea301f]"
+          data-cursor="cta"
+          data-cursor-label="LOGIN →"
+          className="bh-link-brackets inline-flex items-center gap-0.5 border-b border-[#ea301f] text-[#ffffe3] hover:text-[#ea301f]"
         >
-          Masuk di sini
+          <span className="bh-bracket opacity-0 text-[#ea301f] transition-opacity duration-150">[</span>
+          <span>Masuk di sini</span>
+          <span className="bh-bracket opacity-0 text-[#ea301f] transition-opacity duration-150">]</span>
         </Link>
       </div>
     </motion.div>
@@ -185,9 +195,10 @@ export default function RegisterPage() {
           { code: "02", title: "Real-Time Slot", desc: "Hindari jam penuh & jeda sholat" },
           { code: "03", title: "Riwayat Tersimpan", desc: "Lacak status & bayar QRIS" },
         ].map((item, idx) => (
-          <RevealBlock key={item.code} delay={idx * 0.06} className="border border-[#ffffe3]/15 bg-[#111111] p-4">
+          <RevealBlock key={item.code} delay={idx * 0.06} className="mugen-card group relative overflow-hidden border border-[#ffffe3]/15 bg-[#111111] p-4">
+            <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[2px] origin-left scale-x-0 bg-[#ea301f] transition-transform duration-200 md:group-hover:scale-x-100" />
             <span className="font-mono-tech text-[10px] text-[#ea301f]">{item.code}</span>
-            <p className="mt-1 font-display text-sm font-bold text-[#ffffe3]">{item.title}</p>
+            <p className="mt-1 font-display text-sm font-bold text-[#ffffe3] transition-colors md:group-hover:text-[#ea301f]">{item.title}</p>
             <p className="mt-0.5 text-xs text-[#a3a3a3]">{item.desc}</p>
           </RevealBlock>
         ))}

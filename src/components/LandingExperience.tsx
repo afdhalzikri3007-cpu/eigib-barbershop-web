@@ -1,6 +1,6 @@
 "use client";
 
-import { motion, useReducedMotion, useScroll, useTransform } from "motion/react";
+import { AnimatePresence, motion, useReducedMotion, useScroll, useTransform } from "motion/react";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight, Clock, MapPin, Phone, Plus, Scissors, Sparkles } from "lucide-react";
@@ -204,9 +204,11 @@ export function LandingExperience({
 
                 <Link
                   href="#layanan"
-                  className="inline-flex min-h-[48px] items-center gap-2 border border-[#ffffe3]/25 bg-[#111111] px-5 py-3.5 font-mono-tech text-xs uppercase tracking-wider text-[#ffffe3] press-tactile hover:border-[#ffffe3]"
+                  data-cursor="cta"
+                  data-cursor-label="TARIF ↓"
+                  className="bh-diag-hover inline-flex min-h-[48px] items-center gap-2 border border-[#ffffe3]/25 bg-[#111111] px-5 py-3.5 font-mono-tech text-xs uppercase tracking-wider text-[#ffffe3] press-tactile"
                 >
-                  Lihat Tarif & Layanan
+                  Lihat Tarif &amp; Layanan
                 </Link>
               </motion.div>
             </motion.div>
@@ -223,7 +225,7 @@ export function LandingExperience({
               }}
               className="lg:col-span-4 will-change-transform"
             >
-              <div className="relative border border-[#ffffe3]/25 bg-[#09080a] p-5">
+              <div className="viewfinder-hover mugen-card dg-glow-hover group relative border border-[#ffffe3]/25 bg-[#09080a] p-5">
                 <ViewfinderCrosshairs />
 
                 <div className="flex items-center gap-4 border-b border-[#ffffe3]/15 pb-4">
@@ -308,9 +310,12 @@ export function LandingExperience({
                   href="/booking"
                   data-cursor="cta"
                   data-cursor-label="CEK SLOT ↗"
-                  className="mt-4 flex min-h-[44px] w-full items-center justify-center gap-2 bg-[#ffffe3] px-4 py-2.5 font-mono-tech text-xs font-semibold uppercase tracking-wider text-[#09080a] press-tactile hover:bg-[#ea301f] hover:text-[#ffffe3]"
+                  className="cta-wipe relative overflow-hidden mt-4 flex min-h-[44px] w-full items-center justify-center gap-2 bg-[#ffffe3] px-4 py-2.5 font-mono-tech text-xs font-semibold uppercase tracking-wider text-[#09080a] press-tactile"
                 >
-                  Cek Slot Tersedia <ArrowUpRight className="h-4 w-4" />
+                  <span className="cta-wipe-bg absolute inset-0 translate-y-full bg-[#ea301f] transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)]" />
+                  <span className="relative z-10 flex items-center gap-2 transition-colors duration-200 group-hover:text-[#ffffe3] hover:text-[#ffffe3]">
+                    Cek Slot Tersedia <ArrowUpRight className="h-4 w-4" />
+                  </span>
                 </Link>
               </div>
             </motion.div>
@@ -330,47 +335,55 @@ export function LandingExperience({
         </div>
       </section>
 
-      {/* 2. METADATA BAR 4-KOLOM (Elian Kent Staggered Grid + Hairline Sweep) */}
+      {/* 2. METADATA BAR 4-KOLOM (Elian Kent Staggered Grid + Hairline Sweep + Hover Accent) */}
       <section className="border-b border-[#ffffe3]/15 bg-[#09080a]">
         <div className="mx-auto grid max-w-[1600px] grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-[#ffffe3]/15">
-          <RevealBlock delay={0} className="p-5 sm:p-6">
+          <RevealBlock delay={0} className="group relative overflow-hidden p-5 sm:p-6 transition-colors duration-200 md:hover:bg-[#111111]">
+            <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[2px] origin-left scale-x-0 bg-[#ea301f] transition-transform duration-250 ease-[cubic-bezier(0.23,1,0.32,1)] md:group-hover:scale-x-100" />
             <div className="flex items-center gap-2 font-mono-tech text-[11px] uppercase tracking-wider text-[#a3a3a3]">
-              <MapPin className="h-3.5 w-3.5 text-[#ea301f]" /> Lokasi Toko
+              <MapPin className="h-3.5 w-3.5 text-[#ea301f] transition-transform duration-200 md:group-hover:scale-125" /> Lokasi Toko
             </div>
             <p className="mt-2 font-display text-base font-semibold text-[#ffffe3]">
               Jl. Mangga 1 No. 206, Belimbing, Padang
             </p>
           </RevealBlock>
 
-          <RevealBlock delay={0.06} className="p-5 sm:p-6">
+          <RevealBlock delay={0.06} className="group relative overflow-hidden p-5 sm:p-6 transition-colors duration-200 md:hover:bg-[#111111]">
+            <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[2px] origin-left scale-x-0 bg-[#ea301f] transition-transform duration-250 ease-[cubic-bezier(0.23,1,0.32,1)] md:group-hover:scale-x-100" />
             <div className="flex items-center gap-2 font-mono-tech text-[11px] uppercase tracking-wider text-[#a3a3a3]">
-              <Clock className="h-3.5 w-3.5 text-[#ea301f]" /> Jam Operasional
+              <Clock className="h-3.5 w-3.5 text-[#ea301f] transition-transform duration-200 md:group-hover:rotate-45" /> Jam Operasional
             </div>
             <p className="mt-2 font-display text-base font-semibold text-[#ffffe3]">
               {shop.open_time} – {shop.close_time} WIB (Jeda Sholat 12/15/18)
             </p>
           </RevealBlock>
 
-          <RevealBlock delay={0.12} className="p-5 sm:p-6">
+          <RevealBlock delay={0.12} className="group relative overflow-hidden p-5 sm:p-6 transition-colors duration-200 md:hover:bg-[#111111]">
+            <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[2px] origin-left scale-x-0 bg-[#ea301f] transition-transform duration-250 ease-[cubic-bezier(0.23,1,0.32,1)] md:group-hover:scale-x-100" />
             <div className="flex items-center gap-2 font-mono-tech text-[11px] uppercase tracking-wider text-[#a3a3a3]">
-              <Scissors className="h-3.5 w-3.5 text-[#ea301f]" /> Aturan Kursi
+              <Scissors className="h-3.5 w-3.5 text-[#ea301f] transition-transform duration-200 md:group-hover:-rotate-12 md:group-hover:scale-110" /> Aturan Kursi
             </div>
             <p className="mt-2 font-display text-base font-semibold text-[#ffffe3]">
               1 Kursi · Anti Double-Booking
             </p>
           </RevealBlock>
 
-          <RevealBlock delay={0.18} className="p-5 sm:p-6">
+          <RevealBlock delay={0.18} className="group relative overflow-hidden p-5 sm:p-6 transition-colors duration-200 md:hover:bg-[#111111]">
+            <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[2px] origin-left scale-x-0 bg-[#ea301f] transition-transform duration-250 ease-[cubic-bezier(0.23,1,0.32,1)] md:group-hover:scale-x-100" />
             <div className="flex items-center gap-2 font-mono-tech text-[11px] uppercase tracking-wider text-[#a3a3a3]">
-              <Phone className="h-3.5 w-3.5 text-[#ea301f]" /> WhatsApp Resmi
+              <Phone className="h-3.5 w-3.5 text-[#ea301f] transition-transform duration-200 md:group-hover:rotate-12" /> WhatsApp Resmi
             </div>
             <a
               href="https://wa.me/6282175066596"
               target="_blank"
               rel="noreferrer"
-              className="mt-2 inline-block font-mono-tech text-base font-semibold text-[#ffffe3] hover:text-[#ea301f]"
+              data-cursor="cta"
+              data-cursor-label="WA ↗"
+              className="bh-link-brackets relative mt-2 inline-flex items-center gap-1 font-mono-tech text-base font-semibold text-[#ffffe3] transition-colors hover:text-[#ea301f] press-tactile"
             >
-              0821-7506-6596 ↗
+              <span className="bh-bracket opacity-0 text-[#ea301f] transition-opacity duration-150">[</span>
+              <span>0821-7506-6596 ↗</span>
+              <span className="bh-bracket opacity-0 text-[#ea301f] transition-opacity duration-150">]</span>
             </a>
           </RevealBlock>
         </div>
@@ -402,7 +415,7 @@ export function LandingExperience({
 
       {/* 3B. SCROLL-DRIVEN SHOWCASE SPLIT (Elian Kent SHOW | CASE) */}
       <ShowcaseScrollSplit leftWord="PRECISION" rightWord="GROOMING">
-        <div className="relative border border-[#ffffe3]/25 bg-[#111111] p-6 sm:p-8">
+        <div className="viewfinder-hover group relative border border-[#ffffe3]/25 bg-[#111111] p-6 sm:p-8">
           <ViewfinderCrosshairs />
           <div className="flex items-center justify-between border-b border-[#ffffe3]/15 pb-3 font-mono-tech text-[11px] uppercase text-[#a3a3a3]">
             <span className="flex items-center gap-2">
@@ -413,36 +426,51 @@ export function LandingExperience({
           </div>
           <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-3">
             <FannedCard index={0}>
-              <div className="h-full border border-[#ffffe3]/15 bg-[#09080a] p-4 transition-colors duration-200 hover:border-[#ea301f]/60">
-                <p className="font-mono-tech text-[11px] text-[#ea301f]">01</p>
-                <p className="mt-1 font-display text-base font-bold text-[#ffffe3]">
-                  Konsultasi Model
-                </p>
-                <p className="mt-1 text-xs text-[#a3a3a3]">
-                  Tulis catatan potongan langsung saat booking.
-                </p>
+              <div className="mugen-card group/card relative flex h-full flex-col justify-between border border-[#ffffe3]/15 bg-[#09080a] p-4 hover:border-[#ea301f]/60">
+                <div>
+                  <div className="flex items-center justify-between">
+                    <p className="font-mono-tech text-[11px] text-[#ea301f]">01</p>
+                    <span className="mugen-corner-box flex h-5 w-5 items-center justify-center border border-[#ffffe3]/20 font-mono-tech text-[10px] text-[#a3a3a3] transition-all duration-200">+</span>
+                  </div>
+                  <p className="mt-2 font-display text-base font-bold text-[#ffffe3] transition-colors group-hover/card:text-[#ea301f]">
+                    Konsultasi Model
+                  </p>
+                  <p className="mt-1 text-xs text-[#a3a3a3]">
+                    Tulis catatan potongan langsung saat booking.
+                  </p>
+                </div>
               </div>
             </FannedCard>
             <FannedCard index={1}>
-              <div className="h-full border border-[#ffffe3]/15 bg-[#09080a] p-4 transition-colors duration-200 hover:border-[#ea301f]/60">
-                <p className="font-mono-tech text-[11px] text-[#ea301f]">02</p>
-                <p className="mt-1 font-display text-base font-bold text-[#ffffe3]">
-                  1 Kursi Terkunci
-                </p>
-                <p className="mt-1 text-xs text-[#a3a3a3]">
-                  Sinkron antara online &amp; tamu walk-in.
-                </p>
+              <div className="mugen-card group/card relative flex h-full flex-col justify-between border border-[#ffffe3]/15 bg-[#09080a] p-4 hover:border-[#ea301f]/60">
+                <div>
+                  <div className="flex items-center justify-between">
+                    <p className="font-mono-tech text-[11px] text-[#ea301f]">02</p>
+                    <span className="mugen-corner-box flex h-5 w-5 items-center justify-center border border-[#ffffe3]/20 font-mono-tech text-[10px] text-[#a3a3a3] transition-all duration-200">+</span>
+                  </div>
+                  <p className="mt-2 font-display text-base font-bold text-[#ffffe3] transition-colors group-hover/card:text-[#ea301f]">
+                    1 Kursi Terkunci
+                  </p>
+                  <p className="mt-1 text-xs text-[#a3a3a3]">
+                    Sinkron antara online &amp; tamu walk-in.
+                  </p>
+                </div>
               </div>
             </FannedCard>
             <FannedCard index={2}>
-              <div className="h-full border border-[#ffffe3]/15 bg-[#09080a] p-4 transition-colors duration-200 hover:border-[#ea301f]/60">
-                <p className="font-mono-tech text-[11px] text-[#ea301f]">03</p>
-                <p className="mt-1 font-display text-base font-bold text-[#ffffe3]">
-                  Hair Care Siap Ambil
-                </p>
-                <p className="mt-1 text-xs text-[#a3a3a3]">
-                  Pomade, clay &amp; serum diserahkan di toko.
-                </p>
+              <div className="mugen-card group/card relative flex h-full flex-col justify-between border border-[#ffffe3]/15 bg-[#09080a] p-4 hover:border-[#ea301f]/60">
+                <div>
+                  <div className="flex items-center justify-between">
+                    <p className="font-mono-tech text-[11px] text-[#ea301f]">03</p>
+                    <span className="mugen-corner-box flex h-5 w-5 items-center justify-center border border-[#ffffe3]/20 font-mono-tech text-[10px] text-[#a3a3a3] transition-all duration-200">+</span>
+                  </div>
+                  <p className="mt-2 font-display text-base font-bold text-[#ffffe3] transition-colors group-hover/card:text-[#ea301f]">
+                    Hair Care Siap Ambil
+                  </p>
+                  <p className="mt-1 text-xs text-[#a3a3a3]">
+                    Pomade, clay &amp; serum diserahkan di toko.
+                  </p>
+                </div>
               </div>
             </FannedCard>
           </div>
@@ -585,41 +613,67 @@ export function LandingExperience({
                   type="button"
                   onClick={() => setActiveStep(idx)}
                   layout
-                  transition={{ duration: 0.3, ease: [0.23, 1, 0.32, 1] }}
-                  className={`relative flex flex-col justify-between overflow-hidden border p-6 text-left touch-manipulation ${
+                  whileHover={{ y: isActive ? 0 : -4 }}
+                  whileTap={{ scale: 0.985 }}
+                  data-cursor="cta"
+                  data-cursor-label={isActive ? "AKTIF" : `LANGKAH ${step.num}`}
+                  transition={{ duration: 0.32, ease: [0.23, 1, 0.32, 1] }}
+                  className={`group relative flex flex-col justify-between overflow-hidden border p-6 text-left touch-manipulation transition-colors duration-200 ${
                     isActive
                       ? "flex-[3] border-[#828282] bg-[#111111]"
-                      : "flex-[1] border-[#363636] bg-[#09080a] hover:border-[#828282]/60"
+                      : "flex-[1] border-[#363636] bg-[#09080a] hover:border-[#ea301f]/70 hover:bg-[#111111]/60"
                   }`}
                 >
-                  <span
-                    className={`font-display text-4xl font-bold tracking-[-0.04em] transition-transform duration-300 ${
-                      isActive
-                        ? "text-[#ea301f] rotate-0"
-                        : "text-[#a3a3a3] -rotate-90 origin-bottom-left translate-y-8"
-                    }`}
-                  >
-                    {step.num}
-                  </span>
+                  {isActive && (
+                    <motion.span
+                      layoutId="booking-step-laser"
+                      transition={{ type: "spring", stiffness: 320, damping: 28 }}
+                      className="pointer-events-none absolute inset-x-0 top-0 h-[3px] bg-[#ea301f]"
+                    />
+                  )}
+                  <div className="flex w-full items-start justify-between">
+                    <span
+                      className={`font-display text-4xl font-bold tracking-[-0.04em] transition-transform duration-300 ${
+                        isActive
+                          ? "text-[#ea301f] rotate-0"
+                          : "text-[#a3a3a3] -rotate-90 origin-bottom-left translate-y-8 group-hover:text-[#ffffe3]"
+                      }`}
+                    >
+                      {step.num}
+                    </span>
+                    <span
+                      className={`flex h-7 w-7 items-center justify-center border font-mono-tech text-xs transition-all duration-200 ${
+                        isActive
+                          ? "border-[#ea301f] bg-[#ea301f] text-[#ffffe3]"
+                          : "border-[#ffffe3]/20 text-[#a3a3a3] group-hover:border-[#ffffe3] group-hover:bg-[#ffffe3] group-hover:text-[#09080a]"
+                      }`}
+                    >
+                      {isActive ? "↗" : "+"}
+                    </span>
+                  </div>
 
                   <div className="mt-auto">
                     <h3
-                      className={`font-display text-xl font-bold ${
-                        isActive ? "text-[#ffffe3]" : "text-[#a3a3a3]"
+                      className={`font-display text-xl font-bold transition-colors duration-200 ${
+                        isActive ? "text-[#ffffe3]" : "text-[#a3a3a3] group-hover:text-[#ffffe3]"
                       }`}
                     >
                       {step.title}
                     </h3>
-                    {isActive && (
-                      <motion.p
-                        initial={{ opacity: 0, y: 8 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.25 }}
-                        className="mt-2 max-w-md text-sm text-[#a3a3a3] leading-relaxed"
-                      >
-                        {step.desc}
-                      </motion.p>
-                    )}
+                    <AnimatePresence mode="wait">
+                      {isActive && (
+                        <motion.p
+                          key={step.num}
+                          initial={{ opacity: 0, y: 10 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          exit={{ opacity: 0, y: -6 }}
+                          transition={{ duration: 0.24, ease: [0.23, 1, 0.32, 1] }}
+                          className="mt-2 max-w-md text-sm text-[#a3a3a3] leading-relaxed"
+                        >
+                          {step.desc}
+                        </motion.p>
+                      )}
+                    </AnimatePresence>
                   </div>
                 </motion.button>
               );
@@ -636,7 +690,7 @@ export function LandingExperience({
                   key={step.num}
                   type="button"
                   onClick={() => setActiveStep(idx)}
-                  className={`w-full border p-4 text-left press-tactile ${
+                  className={`w-full overflow-hidden border p-4 text-left press-tactile transition-colors duration-200 ${
                     isActive
                       ? "border-[#ea301f] bg-[#111111]"
                       : "border-[#ffffe3]/15 bg-[#09080a]"
@@ -647,7 +701,7 @@ export function LandingExperience({
                       LANGKAH {step.num}
                     </span>
                     <Plus
-                      className={`h-4 w-4 text-[#a3a3a3] transition-transform duration-200 ${
+                      className={`h-4 w-4 text-[#a3a3a3] transition-transform duration-250 ${
                         isActive ? "rotate-45 text-[#ea301f]" : ""
                       }`}
                     />
@@ -655,11 +709,21 @@ export function LandingExperience({
                   <h3 className="mt-1 font-display text-lg font-bold text-[#ffffe3]">
                     {step.title}
                   </h3>
-                  {isActive && (
-                    <p className="mt-2 text-sm text-[#a3a3a3] leading-relaxed">
-                      {step.desc}
-                    </p>
-                  )}
+                  <AnimatePresence initial={false}>
+                    {isActive && (
+                      <motion.div
+                        initial={{ height: 0, opacity: 0 }}
+                        animate={{ height: "auto", opacity: 1 }}
+                        exit={{ height: 0, opacity: 0 }}
+                        transition={{ duration: 0.25, ease: [0.23, 1, 0.32, 1] }}
+                        className="overflow-hidden"
+                      >
+                        <p className="mt-2 text-sm text-[#a3a3a3] leading-relaxed">
+                          {step.desc}
+                        </p>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
                 </button>
               );
             })}
@@ -706,8 +770,9 @@ export function LandingExperience({
                     <div
                       data-cursor="product"
                       data-cursor-label={outOfStock ? "STOK HABIS" : `STOK ${prod.stock}`}
-                      className="group relative flex h-full flex-col justify-between overflow-hidden border border-[#474747] bg-[#09080a] p-5 transition-[transform,background-color,border-color] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] md:hover:-translate-y-1 md:hover:border-[#ffffe3]/60 md:hover:bg-[#141414]"
+                      className="mugen-card viewfinder-hover dg-glow-hover group relative flex h-full flex-col justify-between overflow-hidden border border-[#474747] bg-[#09080a] p-5 press-tactile md:hover:bg-[#141414]"
                     >
+                      <ViewfinderCrosshairs />
                       {/* RAWLINE bottom 5px crimson bar reveal on hover */}
                       <span
                         aria-hidden="true"

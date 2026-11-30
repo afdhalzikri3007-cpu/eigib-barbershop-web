@@ -1,5 +1,6 @@
 "use client";
 
+import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
 import { Calendar, Clock, RefreshCw, Scissors, Ticket, Upload } from "lucide-react";
 import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
@@ -252,7 +253,11 @@ function ReservationsContent() {
 
             return (
               <RevealBlock key={item.id} delay={Math.min(idx * 0.05, 0.25)}>
-                <article className="group relative overflow-hidden border border-[#ffffe3]/20 bg-[#111111] p-5 sm:p-6 transition-colors duration-200 hover:border-[#ffffe3]/40">
+                <article
+                  data-cursor="service"
+                  data-cursor-label="TIKET"
+                  className="mugen-card viewfinder-hover dg-glow-hover group relative overflow-hidden border border-[#ffffe3]/20 bg-[#111111] p-5 sm:p-6"
+                >
                   <span
                     aria-hidden="true"
                     className="pointer-events-none absolute inset-y-0 left-0 w-1 origin-top scale-y-0 bg-[#ea301f] transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:scale-y-100"
@@ -330,11 +335,18 @@ function ReservationsContent() {
                 {(canUploadProof || canReschedule) && (
                   <div className="mt-5 flex flex-wrap gap-3 border-t border-[#ffffe3]/15 pt-4">
                     {canUploadProof && (
-                      <label className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 bg-[#ffffe3] px-4 py-2 font-mono-tech text-xs font-semibold uppercase text-[#09080a] press-tactile hover:bg-[#ea301f] hover:text-[#ffffe3]">
-                        <Upload className="h-4 w-4" />
-                        {uploadingId === item.id
-                          ? "Mengunggah..."
-                          : "Upload Bukti Bayar"}
+                      <label
+                        data-cursor="cta"
+                        data-cursor-label="UPLOAD ↗"
+                        className="cta-wipe relative overflow-hidden inline-flex min-h-[44px] cursor-pointer items-center gap-2 bg-[#ffffe3] px-4 py-2 font-mono-tech text-xs font-semibold uppercase text-[#09080a] press-tactile"
+                      >
+                        <span className="cta-wipe-bg absolute inset-0 translate-y-full bg-[#ea301f] transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)]" />
+                        <span className="relative z-10 flex items-center gap-2 transition-colors duration-200 hover:text-[#ffffe3]">
+                          <Upload className="h-4 w-4" />
+                          {uploadingId === item.id
+                            ? "Mengunggah..."
+                            : "Upload Bukti Bayar"}
+                        </span>
                         <input
                           type="file"
                           accept="image/jpeg,image/png"
@@ -349,17 +361,20 @@ function ReservationsContent() {
                     )}
 
                     {canReschedule && (
-                      <button
+                      <motion.button
                         type="button"
+                        whileTap={{ scale: 0.96 }}
                         onClick={() => {
                           setReschedulingItem(item);
                           setNewDate(dateDisplay);
                           setNewSlot("");
                         }}
-                        className="inline-flex min-h-[44px] items-center gap-2 border border-[#ffffe3]/25 bg-[#09080a] px-4 py-2 font-mono-tech text-xs uppercase text-[#ffffe3] press-tactile hover:border-[#ea301f]"
+                        data-cursor="cta"
+                        data-cursor-label="UBAH JAM"
+                        className="bh-diag-hover inline-flex min-h-[44px] items-center gap-2 border border-[#ffffe3]/25 bg-[#09080a] px-4 py-2 font-mono-tech text-xs uppercase text-[#ffffe3] press-tactile"
                       >
                         Ubah Jadwal (Reschedule)
-                      </button>
+                      </motion.button>
                     )}
                   </div>
                 )}
@@ -370,89 +385,119 @@ function ReservationsContent() {
         </div>
       )}
 
-      {/* Reschedule Modal */}
-      {reschedulingItem && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#09080a]/80 p-4 backdrop-blur-sm">
-          <form
-            onSubmit={handleConfirmReschedule}
-            className="w-full max-w-md border border-[#ffffe3]/25 bg-[#171717] p-6 space-y-5"
+      {/* Reschedule Modal (Smooth AnimatePresence Spring Enter/Exit) */}
+      <AnimatePresence>
+        {reschedulingItem && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2 }}
+            className="fixed inset-0 z-50 flex items-center justify-center bg-[#09080a]/80 p-4 backdrop-blur-sm"
           >
-            <div className="border-b border-[#262626] pb-3">
-              <span className="font-mono-tech text-[11px] uppercase text-[#ea301f]">
-                Reschedule {reschedulingItem.booking_code}
-              </span>
-              <h3 className="mt-1 font-display text-xl font-bold text-[#ffffe3]">
-                Pilih Tanggal &amp; Jam Baru
-              </h3>
-              <p className="mt-1 text-xs text-[#a3a3a3]">
-                Minimal 1 jam sebelum jadwal lama dimulai.
-              </p>
-            </div>
-
-            <div>
-              <label className="mb-1.5 block font-mono-tech text-xs uppercase text-[#a3a3a3]">
-                Tanggal Baru
-              </label>
-              <select
-                value={newDate}
-                onChange={(e) => {
-                  setNewDate(e.target.value);
-                  setNewSlot("");
-                }}
-                className="min-h-[44px] w-full border border-[#4d4d4d] bg-[#0f0f0f] px-3 py-2 text-base text-[#ffffe3]"
-              >
-                {dateChoices.map((d) => (
-                  <option key={d} value={d}>
-                    {d}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div>
-              <label className="mb-1.5 block font-mono-tech text-xs uppercase text-[#a3a3a3]">
-                Slot Tersedia
-              </label>
-              <div className="grid grid-cols-3 gap-2">
-                {availableSlots.map((s) => (
-                  <button
-                    key={s.time_slot}
-                    type="button"
-                    disabled={!s.available}
-                    onClick={() => setNewSlot(s.time_slot)}
-                    className={`min-h-[44px] border font-mono-tech text-xs press-tactile ${
-                      !s.available
-                        ? "border-[#262626] bg-[#0f0f0f] text-[#737373] opacity-40"
-                        : newSlot === s.time_slot
-                        ? "border-[#ea301f] bg-[#ea301f] text-[#ffffe3]"
-                        : "border-[#4d4d4d] bg-[#0f0f0f] text-[#ffffe3]"
-                    }`}
-                  >
-                    {s.time_slot}
-                  </button>
-                ))}
+            <motion.form
+              initial={{ opacity: 0, scale: 0.94, y: 18 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.94, y: 12 }}
+              transition={{ type: "spring", stiffness: 320, damping: 28 }}
+              onSubmit={handleConfirmReschedule}
+              className="viewfinder-hover relative w-full max-w-md border border-[#ffffe3]/25 bg-[#171717] p-6 space-y-5"
+            >
+              <ViewfinderCrosshairs />
+              <div className="border-b border-[#262626] pb-3">
+                <span className="font-mono-tech text-[11px] uppercase text-[#ea301f]">
+                  Reschedule {reschedulingItem.booking_code}
+                </span>
+                <h3 className="mt-1 font-display text-xl font-bold text-[#ffffe3]">
+                  Pilih Tanggal &amp; Jam Baru
+                </h3>
+                <p className="mt-1 text-xs text-[#a3a3a3]">
+                  Minimal 1 jam sebelum jadwal lama dimulai.
+                </p>
               </div>
-            </div>
 
-            <div className="flex gap-2 pt-2">
-              <button
-                type="button"
-                onClick={() => setReschedulingItem(null)}
-                className="min-h-[44px] flex-1 border border-[#4d4d4d] font-mono-tech text-xs uppercase text-[#d4d4d4]"
-              >
-                Batal
-              </button>
-              <button
-                type="submit"
-                disabled={!newSlot || rescheduleSaving}
-                className="min-h-[44px] flex-1 bg-[#fafafa] font-mono-tech text-xs font-semibold uppercase text-[#000000] disabled:opacity-40"
-              >
-                {rescheduleSaving ? "Menyimpan..." : "Simpan Jadwal"}
-              </button>
-            </div>
-          </form>
-        </div>
-      )}
+              <div>
+                <label className="mb-1.5 block font-mono-tech text-xs uppercase text-[#a3a3a3]">
+                  Tanggal Baru
+                </label>
+                <select
+                  value={newDate}
+                  onChange={(e) => {
+                    setNewDate(e.target.value);
+                    setNewSlot("");
+                  }}
+                  className="min-h-[44px] w-full border border-[#4d4d4d] bg-[#0f0f0f] px-3 py-2 text-base text-[#ffffe3] focus:border-[#ea301f] focus:outline-none"
+                >
+                  {dateChoices.map((d) => (
+                    <option key={d} value={d}>
+                      {d}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label className="mb-1.5 block font-mono-tech text-xs uppercase text-[#a3a3a3]">
+                  Slot Tersedia
+                </label>
+                <div className="grid grid-cols-3 gap-2">
+                  {availableSlots.map((s) => {
+                    const isNewChosen = newSlot === s.time_slot;
+                    return (
+                      <motion.button
+                        key={s.time_slot}
+                        type="button"
+                        disabled={!s.available}
+                        whileHover={s.available ? { y: -2, scale: 1.03 } : undefined}
+                        whileTap={s.available ? { scale: 0.94 } : undefined}
+                        onClick={() => setNewSlot(s.time_slot)}
+                        className={`relative min-h-[44px] overflow-hidden border font-mono-tech text-xs press-tactile ${
+                          !s.available
+                            ? "border-[#262626] bg-[#0f0f0f] text-[#737373] opacity-40"
+                            : isNewChosen
+                            ? "border-[#ea301f] text-[#ffffe3]"
+                            : "border-[#4d4d4d] bg-[#0f0f0f] text-[#ffffe3] hover:border-[#ffffe3]"
+                        }`}
+                      >
+                        {isNewChosen && (
+                          <motion.span
+                            layoutId="reschedule-slot-active"
+                            transition={{ type: "spring", stiffness: 360, damping: 28 }}
+                            className="absolute inset-0 bg-[#ea301f]"
+                          />
+                        )}
+                        <span className="relative z-10">{s.time_slot}</span>
+                      </motion.button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div className="flex gap-2 pt-2">
+                <motion.button
+                  type="button"
+                  whileTap={{ scale: 0.96 }}
+                  onClick={() => setReschedulingItem(null)}
+                  className="bh-diag-hover min-h-[44px] flex-1 border border-[#4d4d4d] font-mono-tech text-xs uppercase text-[#d4d4d4] press-tactile"
+                >
+                  Batal
+                </motion.button>
+                <motion.button
+                  type="submit"
+                  disabled={!newSlot || rescheduleSaving}
+                  whileTap={{ scale: 0.96 }}
+                  className="cta-wipe relative overflow-hidden min-h-[44px] flex-1 bg-[#fafafa] font-mono-tech text-xs font-semibold uppercase text-[#000000] disabled:opacity-40 press-tactile"
+                >
+                  <span className="cta-wipe-bg absolute inset-0 translate-y-full bg-[#ea301f] transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)]" />
+                  <span className="relative z-10 transition-colors duration-200 hover:text-[#ffffe3]">
+                    {rescheduleSaving ? "Menyimpan..." : "Simpan Jadwal"}
+                  </span>
+                </motion.button>
+              </div>
+            </motion.form>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

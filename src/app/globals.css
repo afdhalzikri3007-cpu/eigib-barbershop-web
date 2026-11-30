@@ -205,11 +205,20 @@ button,
 
 /* Tactile press feedback for Android & Desktop */
 .press-tactile {
-  transition: transform 120ms var(--ease-out), background-color 180ms ease,
-    border-color 180ms ease, color 180ms ease;
+  transition: transform 140ms var(--ease-out), background-color 180ms ease,
+    border-color 180ms ease, color 180ms ease, box-shadow 180ms ease;
 }
 .press-tactile:active {
-  transform: scale(0.97);
+  transform: scale(0.965);
+  box-shadow: 0 0 0 1px rgba(234, 48, 31, 0.45);
+}
+
+.click-detent {
+  transition: transform 140ms var(--ease-out), border-color 180ms ease,
+    background-color 180ms ease, box-shadow 200ms ease;
+}
+.click-detent:active {
+  transform: scale(0.96);
 }
 
 /* Infinite marquee animation (GPU transform only) */
@@ -310,6 +319,55 @@ button,
   .fc-btn-pill:hover .fc-wiggle-target-2 {
     animation: fc-wiggle-2 0.3s steps(2, end) infinite;
   }
+
+  /* Viewfinder Crosshairs activation (Elian Kent + DG Cinema) */
+  .viewfinder-hover:hover .vf-corner,
+  .group:hover .vf-corner,
+  .viewfinder-hover:focus-within .vf-corner {
+    color: #ea301f;
+    transform: rotate(90deg) scale(1.3);
+  }
+
+  /* Mugen Studio elevated hover card + corner badge reveal */
+  .mugen-card {
+    transition: transform 220ms var(--ease-out), border-color 220ms ease,
+      background-color 220ms ease, box-shadow 240ms ease;
+  }
+  .mugen-card:hover {
+    transform: translateY(-3px);
+    border-color: rgba(255, 255, 227, 0.55);
+    box-shadow: 0 12px 30px -16px rgba(234, 48, 31, 0.35);
+  }
+  .mugen-card:hover .mugen-corner-box {
+    background-color: #ea301f;
+    border-color: #ea301f;
+    color: #ffffe3;
+    transform: translate(2px, -2px);
+  }
+
+  /* Brass Hands subtle diagonal grid hover on dark buttons & filter tabs */
+  .bh-diag-hover {
+    transition: background-color 180ms ease, border-color 180ms ease,
+      color 180ms ease, transform 180ms var(--ease-out);
+  }
+  .bh-diag-hover:hover {
+    border-color: #ff6200;
+    color: #ffffe3;
+    background-color: rgba(255, 98, 0, 0.12);
+    background-image: repeating-linear-gradient(
+      135deg,
+      rgba(9, 8, 10, 0.7) 0px,
+      rgba(9, 8, 10, 0.7) 2px,
+      transparent 2px,
+      transparent 5px
+    );
+  }
+
+  /* DG Cinema optical red ambient glow on hover */
+  .dg-glow-hover:hover {
+    box-shadow: 0 0 24px rgba(234, 48, 31, 0.22);
+    border-color: rgba(234, 48, 31, 0.65);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -322,7 +380,9 @@ button,
   }
   .rolling-top,
   .rolling-bottom,
-  .cta-wipe-bg {
+  .cta-wipe-bg,
+  .vf-corner,
+  .mugen-card {
     transition: none !important;
   }
 }

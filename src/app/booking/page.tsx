@@ -318,10 +318,18 @@ function BookingStudioInner() {
 
       {/* Main Cal.com-Inspired Dark Elevated Card */}
       <RevealBlock delay={0.05}>
-        <div className="relative overflow-hidden rounded-lg border border-[#262626] bg-[#171717]">
+        <div className="viewfinder-hover relative overflow-hidden rounded-lg border border-[#262626] bg-[#171717]">
           <ViewfinderCrosshairs />
+          <AnimatePresence mode="wait">
           {step === "pick" && (
-            <div className="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-[#262626]">
+            <motion.div
+              key="step-pick"
+              initial={{ opacity: 0, x: -14 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: 14 }}
+              transition={{ duration: 0.28, ease: [0.23, 1, 0.32, 1] }}
+              className="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-[#262626]"
+            >
               {/* PANEL 1: Ringkasan & Pilih Layanan (280px feel) */}
               <RevealBlock delay={0.04} className="p-5 sm:p-6 lg:col-span-4 space-y-5">
               <div className="flex items-center gap-3">
@@ -407,22 +415,33 @@ function BookingStudioInner() {
                       initial={{ opacity: 0, y: 10 }}
                       whileInView={{ opacity: 1, y: 0 }}
                       viewport={{ once: true, amount: 0.1 }}
+                      whileHover={{ y: -3, scale: 1.02 }}
+                      whileTap={{ scale: 0.94 }}
                       transition={{ duration: 0.25, delay: Math.min(dIdx * 0.03, 0.2) }}
                       onClick={() => setSelectedDate(d.ymd)}
-                      className={`flex min-h-[60px] flex-col items-start justify-center rounded-lg border-2 px-3.5 py-2 text-left transition-colors press-tactile ${
+                      data-cursor="cta"
+                      data-cursor-label={`${d.dayNum} ${d.monthShort}`}
+                      className={`relative flex min-h-[60px] flex-col items-start justify-center overflow-hidden rounded-lg border-2 px-3.5 py-2 text-left transition-colors press-tactile ${
                         isSelected
-                          ? "border-[#fafafa] bg-[#fafafa] text-[#000000]"
+                          ? "border-[#fafafa] text-[#000000]"
                           : "border-transparent bg-[#404040] text-[#fafafa] md:hover:border-[#fafafa]"
                       }`}
                     >
+                      {isSelected && (
+                        <motion.span
+                          layoutId="booking-date-active"
+                          transition={{ type: "spring", stiffness: 360, damping: 28 }}
+                          className="absolute inset-0 bg-[#fafafa]"
+                        />
+                      )}
                       <span
-                        className={`font-mono-tech text-[11px] uppercase ${
+                        className={`relative z-10 font-mono-tech text-[11px] uppercase ${
                           isSelected ? "text-[#000000]/70" : "text-[#d4d4d4]"
                         }`}
                       >
                         {d.dayShort}
                       </span>
-                      <span className="font-display text-base font-bold tabular-nums">
+                      <span className="relative z-10 font-display text-base font-bold tabular-nums">
                         {d.dayNum} {d.monthShort}
                       </span>
                     </motion.button>
@@ -470,17 +489,28 @@ function BookingStudioInner() {
                           initial={{ opacity: 0, scale: 0.96 }}
                           whileInView={{ opacity: 1, scale: 1 }}
                           viewport={{ once: true, amount: 0.1 }}
+                          whileHover={slot.available ? { y: -2, scale: 1.03 } : undefined}
+                          whileTap={slot.available ? { scale: 0.94 } : undefined}
                           transition={{ duration: 0.22, delay: Math.min(sIdx * 0.02, 0.2) }}
                           onClick={() => setSelectedSlot(slot)}
-                          className={`min-h-[44px] rounded-[10px] border px-3 py-2 font-mono-tech text-sm font-medium transition-colors press-tactile ${
+                          data-cursor={slot.available ? "cta" : undefined}
+                          data-cursor-label={slot.available ? slot.time_slot : undefined}
+                          className={`relative min-h-[44px] overflow-hidden rounded-[10px] border px-3 py-2 font-mono-tech text-sm font-medium transition-colors press-tactile ${
                             !slot.available
                               ? "cursor-not-allowed border-[#262626] bg-[#0f0f0f] text-[#737373] opacity-40 line-through"
                               : isChosen
-                              ? "border-[#ea301f] bg-[#ea301f] text-[#ffffe3]"
+                              ? "border-[#ea301f] text-[#ffffe3]"
                               : "border-[#4d4d4d] bg-[#0f0f0f] text-[#d4d4d4] md:hover:border-[#fafafa] md:hover:bg-[#171717] md:hover:text-[#fafafa]"
                           }`}
                         >
-                          {slot.time_slot}
+                          {isChosen && (
+                            <motion.span
+                              layoutId="booking-slot-active"
+                              transition={{ type: "spring", stiffness: 360, damping: 28 }}
+                              className="absolute inset-0 bg-[#ea301f]"
+                            />
+                          )}
+                          <span className="relative z-10">{slot.time_slot}</span>
                         </motion.button>
                       );
                     })}
@@ -490,32 +520,45 @@ function BookingStudioInner() {
 
               <div className="mt-6 border-t border-[#262626] pt-4">
                 {selectedSlot && (
-                  <p className="mb-3 font-mono-tech text-xs text-[#d4d4d4]">
+                  <motion.p
+                    initial={{ opacity: 0, y: 6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    key={selectedSlot.time_slot}
+                    className="mb-3 font-mono-tech text-xs text-[#d4d4d4]"
+                  >
                     Slot dikunci:{" "}
                     <span className="text-[#ffffe3] font-semibold">
                       {(selectedSlot.locked_slots || [selectedSlot.time_slot]).join(" & ")} WIB
                     </span>
-                  </p>
+                  </motion.p>
                 )}
-                <button
+                <motion.button
                   type="button"
                   disabled={!selectedSlot || !shop?.is_open}
+                  whileTap={{ scale: 0.97 }}
                   onClick={() => setStep("confirm")}
-                  className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-md bg-[#fafafa] px-4 py-3 font-mono-tech text-xs font-semibold uppercase tracking-wider text-[#000000] press-tactile hover:bg-[#ea301f] hover:text-[#ffffe3] disabled:opacity-35 disabled:cursor-not-allowed"
+                  data-cursor="cta"
+                  data-cursor-label="LANJUT →"
+                  className="cta-wipe relative overflow-hidden flex min-h-[48px] w-full items-center justify-center gap-2 rounded-md bg-[#fafafa] px-4 py-3 font-mono-tech text-xs font-semibold uppercase tracking-wider text-[#000000] press-tactile disabled:opacity-35 disabled:cursor-not-allowed"
                 >
-                  Lanjut Isi Detail &amp; Produk <ArrowRight className="h-4 w-4" />
-                </button>
+                  <span className="cta-wipe-bg absolute inset-0 translate-y-full bg-[#ea301f] transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)]" />
+                  <span className="relative z-10 flex items-center gap-2 transition-colors duration-200 hover:text-[#ffffe3]">
+                    Lanjut Isi Detail &amp; Produk <ArrowRight className="h-4 w-4" />
+                  </span>
+                </motion.button>
               </div>
             </RevealBlock>
-          </div>
+          </motion.div>
         )}
 
         {/* STEP 2: 2-Column Confirmation (Cal.com collapse pattern) */}
         {step === "confirm" && activeService && selectedSlot && (
           <motion.form
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.25 }}
+            key="step-confirm"
+            initial={{ opacity: 0, x: 18 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: -18 }}
+            transition={{ duration: 0.28, ease: [0.23, 1, 0.32, 1] }}
             onSubmit={handleConfirmBooking}
             className="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-[#262626]"
           >
@@ -598,7 +641,7 @@ function BookingStudioInner() {
                     const out = p.stock <= 0;
                     return (
                       <RevealBlock key={p.id} delay={Math.min(pIdx * 0.04, 0.2)}>
-                        <div className="flex items-center justify-between gap-3 rounded-md border border-[#262626] bg-[#0f0f0f] px-3.5 py-2.5 transition-colors hover:border-[#4d4d4d]">
+                        <div className="mugen-card flex items-center justify-between gap-3 rounded-md border border-[#262626] bg-[#0f0f0f] px-3.5 py-2.5 md:hover:border-[#ea301f]/60">
                         <div className="min-w-0 flex-1">
                           <p className="text-sm font-semibold text-[#ffffe3] truncate">
                             {p.name}
@@ -610,27 +653,38 @@ function BookingStudioInner() {
                         </div>
 
                         <div className="flex items-center gap-2">
-                          <button
+                          <motion.button
                             type="button"
                             disabled={qty <= 0}
+                            whileTap={{ scale: 0.85 }}
                             onClick={() => adjustQty(p.id, -1, p.stock)}
                             aria-label={`Kurangi ${p.name}`}
-                            className="flex h-10 w-10 items-center justify-center rounded-md border border-[#4d4d4d] bg-[#171717] text-[#ffffe3] disabled:opacity-30 press-tactile"
+                            className="flex h-10 w-10 items-center justify-center rounded-md border border-[#4d4d4d] bg-[#171717] text-[#ffffe3] transition-colors hover:border-[#ea301f] hover:text-[#ea301f] disabled:opacity-30 press-tactile"
                           >
                             <Minus className="h-3.5 w-3.5" />
-                          </button>
-                          <span className="w-6 text-center font-mono-tech text-sm font-bold text-[#ffffe3]">
-                            {qty}
-                          </span>
-                          <button
+                          </motion.button>
+                          <AnimatePresence mode="popLayout" initial={false}>
+                            <motion.span
+                              key={qty}
+                              initial={{ opacity: 0, y: -6, scale: 0.85 }}
+                              animate={{ opacity: 1, y: 0, scale: 1 }}
+                              exit={{ opacity: 0, y: 6, scale: 0.85 }}
+                              transition={{ duration: 0.16 }}
+                              className="w-6 text-center font-mono-tech text-sm font-bold text-[#ffffe3] tabular-nums"
+                            >
+                              {qty}
+                            </motion.span>
+                          </AnimatePresence>
+                          <motion.button
                             type="button"
                             disabled={out || qty >= p.stock}
+                            whileTap={{ scale: 0.85 }}
                             onClick={() => adjustQty(p.id, 1, p.stock)}
                             aria-label={`Tambah ${p.name}`}
-                            className="flex h-10 w-10 items-center justify-center rounded-md border border-[#4d4d4d] bg-[#171717] text-[#ffffe3] disabled:opacity-30 press-tactile"
+                            className="flex h-10 w-10 items-center justify-center rounded-md border border-[#4d4d4d] bg-[#171717] text-[#ffffe3] transition-colors hover:border-[#ea301f] hover:text-[#ea301f] disabled:opacity-30 press-tactile"
                           >
                             <Plus className="h-3.5 w-3.5" />
-                          </button>
+                          </motion.button>
                         </div>
                       </div>
                     </RevealBlock>
@@ -653,53 +707,72 @@ function BookingStudioInner() {
                   ).map((m) => {
                     const active = paymentMethod === m.id;
                     return (
-                      <button
+                      <motion.button
                         key={m.id}
                         type="button"
+                        whileHover={{ y: -2 }}
+                        whileTap={{ scale: 0.96 }}
                         onClick={() => setPaymentMethod(m.id)}
-                        className={`min-h-[56px] rounded-md border p-3 text-left transition-colors press-tactile ${
+                        data-cursor="cta"
+                        data-cursor-label={m.id}
+                        className={`relative min-h-[56px] overflow-hidden rounded-md border p-3 text-left transition-colors press-tactile ${
                           active
                             ? "border-[#ea301f] bg-[#ea301f]/15 text-[#ffffe3]"
-                            : "border-[#4d4d4d] bg-[#0f0f0f] text-[#d4d4d4]"
+                            : "border-[#4d4d4d] bg-[#0f0f0f] text-[#d4d4d4] hover:border-[#ffffe3]/50"
                         }`}
                       >
+                        {active && (
+                          <motion.span
+                            layoutId="booking-payment-indicator"
+                            transition={{ type: "spring", stiffness: 360, damping: 28 }}
+                            className="absolute inset-x-0 top-0 h-[2.5px] bg-[#ea301f]"
+                          />
+                        )}
                         <p className="font-mono-tech text-xs font-bold uppercase">
                           {m.label}
                         </p>
                         <p className="mt-0.5 text-[11px] text-[#a3a3a3]">
                           {m.hint}
                         </p>
-                      </button>
+                      </motion.button>
                     );
                   })}
                 </div>
               </div>
 
-              <button
+              <motion.button
                 type="submit"
                 disabled={submitting}
-                className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-md bg-[#fafafa] px-5 py-3 font-mono-tech text-xs font-semibold uppercase tracking-wider text-[#000000] press-tactile hover:bg-[#ea301f] hover:text-[#ffffe3] disabled:opacity-50"
+                whileTap={{ scale: 0.98 }}
+                data-cursor="cta"
+                data-cursor-label="BOOK NOW ↗"
+                className="cta-wipe relative overflow-hidden flex min-h-[48px] w-full items-center justify-center gap-2 rounded-md bg-[#fafafa] px-5 py-3 font-mono-tech text-xs font-semibold uppercase tracking-wider text-[#000000] press-tactile disabled:opacity-50"
               >
-                {submitting
-                  ? "Memproses Reservasi..."
-                  : paymentMethod === "CASH"
-                  ? "Konfirmasi Booking Sekarang"
-                  : "Kunci Slot & Lanjut Pembayaran"}
-                <ArrowRight className="h-4 w-4" />
-              </button>
+                <span className="cta-wipe-bg absolute inset-0 translate-y-full bg-[#ea301f] transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)]" />
+                <span className="relative z-10 flex items-center gap-2 transition-colors duration-200 hover:text-[#ffffe3]">
+                  {submitting
+                    ? "Memproses Reservasi..."
+                    : paymentMethod === "CASH"
+                    ? "Konfirmasi Booking Sekarang"
+                    : "Kunci Slot & Lanjut Pembayaran"}
+                  <ArrowRight className="h-4 w-4" />
+                </span>
+              </motion.button>
             </div>
           </motion.form>
         )}
 
         {/* STEP 3: Payment Instruction & Upload Proof (for TRANSFER / QRIS) */}
         {step === "payment" && createdReservation && (
-          <AnimatePresence>
-            <motion.form
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              onSubmit={handleUploadProof}
-              className="p-6 sm:p-8 max-w-2xl mx-auto space-y-6"
-            >
+          <motion.form
+            key="step-payment"
+            initial={{ opacity: 0, x: 18 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: -18 }}
+            transition={{ duration: 0.28, ease: [0.23, 1, 0.32, 1] }}
+            onSubmit={handleUploadProof}
+            className="p-6 sm:p-8 max-w-2xl mx-auto space-y-6"
+          >
               <div className="flex items-start gap-3 border-b border-[#262626] pb-5">
                 <CheckCircle2 className="h-6 w-6 shrink-0 text-emerald-400" />
                 <div>
@@ -764,24 +837,32 @@ function BookingStudioInner() {
               </div>
 
               <div className="flex flex-col gap-3 sm:flex-row">
-                <button
+                <motion.button
                   type="submit"
                   disabled={uploadingProof}
-                  className="flex min-h-[48px] flex-1 items-center justify-center gap-2 rounded-md bg-[#fafafa] px-5 py-3 font-mono-tech text-xs font-semibold uppercase text-[#000000] press-tactile hover:bg-[#ea301f] hover:text-[#ffffe3] disabled:opacity-50"
+                  whileTap={{ scale: 0.98 }}
+                  data-cursor="cta"
+                  data-cursor-label="UPLOAD ↗"
+                  className="cta-wipe relative overflow-hidden flex min-h-[48px] flex-1 items-center justify-center gap-2 rounded-md bg-[#fafafa] px-5 py-3 font-mono-tech text-xs font-semibold uppercase text-[#000000] press-tactile disabled:opacity-50"
                 >
-                  <Upload className="h-4 w-4" />
-                  {uploadingProof ? "Mengunggah..." : "Kirim Bukti Pembayaran"}
-                </button>
+                  <span className="cta-wipe-bg absolute inset-0 translate-y-full bg-[#ea301f] transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)]" />
+                  <span className="relative z-10 flex items-center gap-2 transition-colors duration-200 hover:text-[#ffffe3]">
+                    <Upload className="h-4 w-4" />
+                    {uploadingProof ? "Mengunggah..." : "Kirim Bukti Pembayaran"}
+                  </span>
+                </motion.button>
                 <Link
                   href="/reservations"
-                  className="flex min-h-[48px] items-center justify-center rounded-md border border-[#4d4d4d] px-5 py-3 font-mono-tech text-xs uppercase text-[#d4d4d4] hover:border-[#fafafa]"
+                  data-cursor="cta"
+                  data-cursor-label="TIKET →"
+                  className="bh-diag-hover flex min-h-[48px] items-center justify-center rounded-md border border-[#4d4d4d] px-5 py-3 font-mono-tech text-xs uppercase text-[#d4d4d4] press-tactile"
                 >
                   Upload Nanti di Tiket Saya
                 </Link>
               </div>
             </motion.form>
-          </AnimatePresence>
         )}
+          </AnimatePresence>
         </div>
       </RevealBlock>
     </div>

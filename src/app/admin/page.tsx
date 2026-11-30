@@ -1,5 +1,6 @@
 "use client";
 
+import { AnimatePresence, motion } from "motion/react";
 import {
   Check,
   Lock,
@@ -459,24 +460,44 @@ function AdminDashboardContent() {
           </RevealBlock>
           <ScrollHairline className="mb-6" color="bg-[#ffffe3]/15" />
 
+          <AnimatePresence mode="wait">
           {/* TAB 1: ANTREAN & KASIR */}
       {tab === "reservations" && (
-        <div className="space-y-4">
+        <motion.div
+          key="tab-reservations"
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -8 }}
+          transition={{ duration: 0.22, ease: [0.23, 1, 0.32, 1] }}
+          className="space-y-4"
+        >
           <div className="flex flex-wrap gap-2">
-            {["", "PENDING", "CONFIRMED", "COMPLETED", "CANCELLED"].map((st) => (
-              <button
-                key={st || "ALL"}
-                type="button"
-                onClick={() => setStatusFilter(st)}
-                className={`min-h-[40px] border px-3 py-1.5 font-mono-tech text-xs uppercase ${
-                  statusFilter === st
-                    ? "border-[#ffffe3] bg-[#ffffe3] text-[#09080a] font-semibold"
-                    : "border-[#ffffe3]/20 bg-[#111111] text-[#a3a3a3]"
-                }`}
-              >
-                {st || "Semua"}
-              </button>
-            ))}
+            {["", "PENDING", "CONFIRMED", "COMPLETED", "CANCELLED"].map((st) => {
+              const activeFilter = statusFilter === st;
+              return (
+                <motion.button
+                  key={st || "ALL"}
+                  type="button"
+                  whileHover={{ y: -1 }}
+                  whileTap={{ scale: 0.94 }}
+                  onClick={() => setStatusFilter(st)}
+                  className={`relative min-h-[40px] overflow-hidden border px-3 py-1.5 font-mono-tech text-xs uppercase press-tactile ${
+                    activeFilter
+                      ? "border-[#ffffe3] text-[#09080a] font-semibold"
+                      : "bh-diag-hover border-[#ffffe3]/20 bg-[#111111] text-[#a3a3a3]"
+                  }`}
+                >
+                  {activeFilter && (
+                    <motion.span
+                      layoutId="admin-status-pill"
+                      transition={{ type: "spring", stiffness: 360, damping: 28 }}
+                      className="absolute inset-0 bg-[#ffffe3]"
+                    />
+                  )}
+                  <span className="relative z-10">{st || "Semua"}</span>
+                </motion.button>
+              );
+            })}
           </div>
 
           <div className="space-y-3">
@@ -494,7 +515,11 @@ function AdminDashboardContent() {
 
               return (
                 <RevealBlock key={r.id} delay={Math.min(rIdx * 0.04, 0.2)}>
-                  <div className="border border-[#ffffe3]/20 bg-[#111111] p-4 sm:p-5 transition-colors hover:border-[#ffffe3]/40">
+                  <div className="mugen-card dg-glow-hover group relative overflow-hidden border border-[#ffffe3]/20 bg-[#111111] p-4 sm:p-5">
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-y-0 left-0 w-1 origin-top scale-y-0 bg-[#00cf78] transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:scale-y-100"
+                    />
                   <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
                     <div>
                       <div className="flex flex-wrap items-center gap-2 font-mono-tech text-xs">
@@ -600,12 +625,19 @@ function AdminDashboardContent() {
               );
             })}
           </div>
-        </div>
+        </motion.div>
       )}
 
       {/* TAB 2: CRUD LAYANAN */}
       {tab === "services" && (
-        <div className="space-y-6">
+        <motion.div
+          key="tab-services"
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -8 }}
+          transition={{ duration: 0.22, ease: [0.23, 1, 0.32, 1] }}
+          className="space-y-6"
+        >
           <form
             onSubmit={handleCreateService}
             className="grid grid-cols-1 gap-3 border border-[#ffffe3]/20 bg-[#111111] p-5 sm:grid-cols-4"
@@ -646,7 +678,8 @@ function AdminDashboardContent() {
           <div className="divide-y divide-[#ffffe3]/15 border border-[#ffffe3]/20 bg-[#111111]">
             {services.map((srv, sIdx) => (
               <RevealBlock key={srv.id} delay={Math.min(sIdx * 0.04, 0.2)}>
-                <div className="flex flex-col justify-between gap-3 p-4 sm:flex-row sm:items-center">
+                <div className="group relative flex flex-col justify-between gap-3 overflow-hidden p-4 transition-colors duration-200 hover:bg-[#171717] sm:flex-row sm:items-center">
+                  <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-0 w-1 origin-top scale-y-0 bg-[#00cf78] transition-transform duration-200 group-hover:scale-y-100" />
                   <div>
                     <p className="font-display text-lg font-bold text-[#ffffe3]">
                       {srv.name}{" "}
@@ -664,14 +697,14 @@ function AdminDashboardContent() {
                     <button
                       type="button"
                       onClick={() => handleUpdateServicePrice(srv)}
-                      className="min-h-[40px] border border-[#4d4d4d] px-3 font-mono-tech text-xs text-[#ffffe3]"
+                      className="bh-diag-hover min-h-[40px] border border-[#4d4d4d] px-3 font-mono-tech text-xs text-[#ffffe3] press-tactile"
                     >
                       Ubah Harga
                     </button>
                     <button
                       type="button"
                       onClick={() => handleToggleServiceActive(srv)}
-                      className="min-h-[40px] border border-[#4d4d4d] px-3 font-mono-tech text-xs text-[#a3a3a3]"
+                      className="bh-diag-hover min-h-[40px] border border-[#4d4d4d] px-3 font-mono-tech text-xs text-[#a3a3a3] press-tactile"
                     >
                       {srv.is_active ? "Nonaktifkan" : "Aktifkan"}
                     </button>
@@ -680,12 +713,19 @@ function AdminDashboardContent() {
               </RevealBlock>
             ))}
           </div>
-        </div>
+        </motion.div>
       )}
 
       {/* TAB 3: CRUD PRODUK HAIR CARE */}
       {tab === "products" && (
-        <div className="space-y-6">
+        <motion.div
+          key="tab-products"
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -8 }}
+          transition={{ duration: 0.22, ease: [0.23, 1, 0.32, 1] }}
+          className="space-y-6"
+        >
           <form
             onSubmit={handleCreateProduct}
             className="grid grid-cols-1 gap-3 border border-[#ffffe3]/20 bg-[#111111] p-5 sm:grid-cols-5"
@@ -735,7 +775,8 @@ function AdminDashboardContent() {
           <div className="divide-y divide-[#ffffe3]/15 border border-[#ffffe3]/20 bg-[#111111]">
             {products.map((prd, pIdx) => (
               <RevealBlock key={prd.id} delay={Math.min(pIdx * 0.04, 0.2)}>
-                <div className="flex flex-col justify-between gap-3 p-4 sm:flex-row sm:items-center">
+                <div className="group relative flex flex-col justify-between gap-3 overflow-hidden p-4 transition-colors duration-200 hover:bg-[#171717] sm:flex-row sm:items-center">
+                  <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-0 w-1 origin-top scale-y-0 bg-[#00cf78] transition-transform duration-200 group-hover:scale-y-100" />
                   <div>
                     <span className="font-mono-tech text-[11px] uppercase text-[#ea301f]">
                       {prd.category}
@@ -753,21 +794,21 @@ function AdminDashboardContent() {
                     <button
                       type="button"
                       onClick={() => handleAdjustProductStock(prd, -1)}
-                      className="h-10 w-10 border border-[#4d4d4d] font-mono-tech text-sm text-[#ffffe3]"
+                      className="bh-diag-hover h-10 w-10 border border-[#4d4d4d] font-mono-tech text-sm text-[#ffffe3] press-tactile"
                     >
                       -1
                     </button>
                     <button
                       type="button"
                       onClick={() => handleAdjustProductStock(prd, 1)}
-                      className="h-10 w-10 border border-[#4d4d4d] font-mono-tech text-sm text-[#ffffe3]"
+                      className="bh-diag-hover h-10 w-10 border border-[#4d4d4d] font-mono-tech text-sm text-[#ffffe3] press-tactile"
                     >
                       +1
                     </button>
                     <button
                       type="button"
                       onClick={() => handleUpdateProductPrice(prd)}
-                      className="min-h-[40px] border border-[#4d4d4d] px-3 font-mono-tech text-xs text-[#ffffe3]"
+                      className="bh-diag-hover min-h-[40px] border border-[#4d4d4d] px-3 font-mono-tech text-xs text-[#ffffe3] press-tactile"
                     >
                       Ubah Harga
                     </button>
@@ -776,12 +817,19 @@ function AdminDashboardContent() {
               </RevealBlock>
             ))}
           </div>
-        </div>
+        </motion.div>
       )}
 
       {/* TAB 4: PENGATURAN TOKO & BLOKIR SLOT */}
       {tab === "settings" && setting && (
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <motion.div
+          key="tab-settings"
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -8 }}
+          transition={{ duration: 0.22, ease: [0.23, 1, 0.32, 1] }}
+          className="grid grid-cols-1 gap-6 lg:grid-cols-2"
+        >
           <RevealBlock delay={0} className="border border-[#ffffe3]/20 bg-[#111111] p-5 space-y-4">
             <h2 className="font-display text-xl font-bold text-[#ffffe3] uppercase">
               Pesan Banner Tutup / Darurat
@@ -870,14 +918,21 @@ function AdminDashboardContent() {
               </div>
             )}
           </RevealBlock>
-        </div>
+        </motion.div>
       )}
 
       {/* TAB 5: LAPORAN OMZET */}
       {tab === "reports" && report && (
-        <div className="space-y-6">
+        <motion.div
+          key="tab-reports"
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -8 }}
+          transition={{ duration: 0.22, ease: [0.23, 1, 0.32, 1] }}
+          className="space-y-6"
+        >
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <RevealBlock delay={0} className="border border-[#ffffe3]/20 bg-[#111111] p-5">
+            <RevealBlock delay={0} className="mugen-card dg-glow-hover border border-[#ffffe3]/20 bg-[#111111] p-5">
               <span className="font-mono-tech text-[11px] uppercase text-[#a3a3a3]">
                 Total Omzet Bersih
               </span>
@@ -885,7 +940,7 @@ function AdminDashboardContent() {
                 <ScrollCounter value={report.total_revenue} prefix="Rp " />
               </p>
             </RevealBlock>
-            <RevealBlock delay={0.05} className="border border-[#ffffe3]/20 bg-[#111111] p-5">
+            <RevealBlock delay={0.05} className="mugen-card dg-glow-hover border border-[#ffffe3]/20 bg-[#111111] p-5">
               <span className="font-mono-tech text-[11px] uppercase text-[#a3a3a3]">
                 Omzet Layanan Pangkas
               </span>
@@ -893,7 +948,7 @@ function AdminDashboardContent() {
                 <ScrollCounter value={report.service_revenue} prefix="Rp " />
               </p>
             </RevealBlock>
-            <RevealBlock delay={0.1} className="border border-[#ffffe3]/20 bg-[#111111] p-5">
+            <RevealBlock delay={0.1} className="mugen-card dg-glow-hover border border-[#ffffe3]/20 bg-[#111111] p-5">
               <span className="font-mono-tech text-[11px] uppercase text-[#a3a3a3]">
                 Omzet Produk Hair Care
               </span>
@@ -901,7 +956,7 @@ function AdminDashboardContent() {
                 <ScrollCounter value={report.product_revenue} prefix="Rp " />
               </p>
             </RevealBlock>
-            <RevealBlock delay={0.15} className="border border-[#ffffe3]/20 bg-[#111111] p-5">
+            <RevealBlock delay={0.15} className="mugen-card dg-glow-hover border border-[#ffffe3]/20 bg-[#111111] p-5">
               <span className="font-mono-tech text-[11px] uppercase text-[#a3a3a3]">
                 Order Selesai / Produk Terjual
               </span>
@@ -950,33 +1005,60 @@ function AdminDashboardContent() {
               </div>
             )}
           </RevealBlock>
-        </div>
+        </motion.div>
       )}
+          </AnimatePresence>
 
       {/* Modal Preview Bukti Transfer */}
+      <AnimatePresence>
       {proofModalUrl && (
-        <div
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.2 }}
           onClick={() => setProofModalUrl(null)}
           className="fixed inset-0 z-50 flex items-center justify-center bg-[#09080a]/85 p-4 backdrop-blur-sm"
         >
-          <div className="max-w-lg border border-[#ffffe3]/25 bg-[#111111] p-4">
+          <motion.div
+            initial={{ opacity: 0, scale: 0.93, y: 14 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.94, y: 10 }}
+            transition={{ type: "spring", stiffness: 320, damping: 28 }}
+            onClick={(e) => e.stopPropagation()}
+            className="viewfinder-hover relative max-w-lg border border-[#ffffe3]/25 bg-[#111111] p-4"
+          >
+            <ViewfinderCrosshairs />
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={proofModalUrl}
               alt="Bukti Transfer Pelanggan"
               className="max-h-[75dvh] w-auto object-contain"
             />
-          </div>
-        </div>
+          </motion.div>
+        </motion.div>
       )}
+      </AnimatePresence>
 
       {/* Modal Entri Tamu Walk-In */}
+      <AnimatePresence>
       {walkInOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#09080a]/85 p-4 backdrop-blur-sm">
-          <form
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.2 }}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#09080a]/85 p-4 backdrop-blur-sm"
+        >
+          <motion.form
+            initial={{ opacity: 0, scale: 0.93, y: 18 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.94, y: 12 }}
+            transition={{ type: "spring", stiffness: 320, damping: 28 }}
             onSubmit={handleWalkInSubmit}
-            className="w-full max-w-md border border-[#ffffe3]/25 bg-[#171717] p-6 space-y-4"
+            className="viewfinder-hover relative w-full max-w-md border border-[#ffffe3]/25 bg-[#171717] p-6 space-y-4"
           >
+            <ViewfinderCrosshairs />
             <div className="flex items-center justify-between border-b border-[#262626] pb-3">
               <h3 className="font-display text-xl font-bold text-[#ffffe3] uppercase">
                 Entri Tamu Walk-In
@@ -1041,15 +1123,20 @@ function AdminDashboardContent() {
               </select>
             </div>
 
-            <button
+            <motion.button
               type="submit"
-              className="min-h-[48px] w-full bg-[#ea301f] font-mono-tech text-xs font-semibold uppercase text-[#ffffe3]"
+              whileTap={{ scale: 0.97 }}
+              className="cta-wipe relative overflow-hidden min-h-[48px] w-full bg-[#ea301f] font-mono-tech text-xs font-semibold uppercase text-[#ffffe3] press-tactile"
             >
-              Kunci Kursi Walk-In
-            </button>
-          </form>
-        </div>
+              <span className="cta-wipe-bg absolute inset-0 translate-y-full bg-[#ffffe3] transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)]" />
+              <span className="relative z-10 transition-colors duration-200 hover:text-[#09080a]">
+                Kunci Kursi Walk-In
+              </span>
+            </motion.button>
+          </motion.form>
+        </motion.div>
       )}
+      </AnimatePresence>
         </div>
       </div>
     </div>
