@@ -134,7 +134,7 @@ export function LandingExperience({
       {/* 1. HERO SECTION (Mugen + RAWLINE + DG Cinema) */}
       <section
         ref={heroRef}
-        className="relative flex min-h-[calc(100svh-4rem)] flex-col justify-between overflow-hidden border-b border-[#ffffe3]/15"
+        className="relative flex min-h-[calc(100dvh-104px)] md:min-h-[calc(100dvh-156px)] 2xl:min-h-[calc(100dvh-188px)] flex-col justify-between overflow-hidden border-b border-[#ffffe3]/15"
       >
         {/* Subtle Red Ambient Lens Glow (DG Cinema) */}
         <div

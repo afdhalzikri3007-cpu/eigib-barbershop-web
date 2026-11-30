@@ -1,11 +1,19 @@
 import type { Metadata, Viewport } from "next";
-import { Azeret_Mono, Geist_Mono, Host_Grotesk, Inter_Tight, Source_Serif_4 } from "next/font/google";
-import { BlueprintCadFooter } from "@/components/BlueprintCadFooter";
-import { CrowdFooter } from "@/components/CrowdFooter";
+import {
+  Azeret_Mono,
+  Bebas_Neue,
+  Geist_Mono,
+  Host_Grotesk,
+  Inter_Tight,
+  Shantell_Sans,
+  Share_Tech_Mono,
+  Source_Serif_4,
+} from "next/font/google";
 import { ScrollProgressLine } from "@/components/MotionPrimitives";
 import { Navbar } from "@/components/Navbar";
 import { Preloader } from "@/components/Preloader";
 import { Providers } from "@/components/Providers";
+import { PublicFooters } from "@/components/PublicFooters";
 import "./globals.css";
 
 const hostGrotesk = Host_Grotesk({
@@ -37,6 +45,24 @@ const sourceSerif = Source_Serif_4({
   subsets: ["latin"],
   style: ["italic"],
   weight: ["500", "600", "700"],
+});
+
+const shareTechMono = Share_Tech_Mono({
+  variable: "--font-share-tech-mono",
+  subsets: ["latin"],
+  weight: "400",
+});
+
+const bebasNeue = Bebas_Neue({
+  variable: "--font-bebas-neue",
+  subsets: ["latin"],
+  weight: "400",
+});
+
+const shantellSans = Shantell_Sans({
+  variable: "--font-shantell-sans",
+  subsets: ["latin"],
+  weight: ["600", "700"],
 });
 
 export const metadata: Metadata = {
@@ -71,16 +97,15 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="id"
-      className={`${hostGrotesk.variable} ${interTight.variable} ${azeretMono.variable} ${geistMono.variable} ${sourceSerif.variable} dark h-full`}
+      className={`${hostGrotesk.variable} ${interTight.variable} ${azeretMono.variable} ${geistMono.variable} ${sourceSerif.variable} ${shareTechMono.variable} ${bebasNeue.variable} ${shantellSans.variable} dark h-full`}
     >
       <body className="min-h-dvh flex flex-col bg-[#09080a] text-[#ffffe3] cinema-grain">
         <Providers>
           <Preloader />
           <ScrollProgressLine />
           <Navbar />
-          <main className="flex-1 pt-16">{children}</main>
-          <BlueprintCadFooter />
-          <CrowdFooter />
+          <main className="flex-1">{children}</main>
+          <PublicFooters />
         </Providers>
       </body>
     </html>

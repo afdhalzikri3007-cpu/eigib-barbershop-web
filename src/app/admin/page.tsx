@@ -1,22 +1,19 @@
 "use client";
 
 import {
-  BarChart3,
   Check,
   Lock,
-  Package,
   Plus,
   RefreshCw,
-  Scissors,
-  Settings,
   Store,
   UserPlus,
   X,
 } from "lucide-react";
 import { Suspense, useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
+import { AdminSidebar, type AdminTabId } from "@/components/AdminSidebar";
 
-type AdminTab = "reservations" | "services" | "products" | "settings" | "reports";
+type AdminTab = AdminTabId;
 
 interface AdminReservation {
   id: number;
@@ -383,84 +380,76 @@ function AdminDashboardContent() {
     }
   }
 
+  const pendingCount = reservations.filter((r) => r.status === "PENDING").length;
+  const tabTitleMap: Record<AdminTab, string> = {
+    reservations: "Antrean & Kasir",
+    services: "Manajemen Layanan",
+    products: "Produk Hair Care",
+    settings: "Pengaturan Toko & Blokir Slot",
+    reports: "Laporan Omzet & Statistik",
+  };
+
   return (
-    <div className="mx-auto max-w-[1400px] px-4 py-8 sm:px-8">
-      {/* Header + Quick Shop Status Toggle (Mobile-First Solo Operator) */}
-      <div className="mb-6 flex flex-col justify-between gap-4 border border-[#ffffe3]/20 bg-[#111111] p-5 sm:flex-row sm:items-center">
-        <div>
-          <span className="font-mono-tech text-[11px] uppercase tracking-[0.18em] text-[#ea301f]">
-            [ PANEL OWNER · KHIBRAN HAWARI ]
-          </span>
-          <h1 className="mt-1 font-display text-2xl sm:text-4xl font-bold text-[#ffffe3] uppercase">
-            Dashboard Operasional
-          </h1>
-        </div>
+    <div className="flex min-h-dvh flex-col lg:flex-row bg-[#09080a]">
+      {/* SIDEBAR KIRI ALA THISISFC88 (DARK THEME ADAPTATION) */}
+      <AdminSidebar
+        activeTab={tab}
+        onSelectTab={setTab}
+        isShopOpen={Boolean(setting?.is_open)}
+        onToggleShopOpen={toggleShopOpen}
+        onOpenWalkIn={() => setWalkInOpen(true)}
+        onRefresh={loadAll}
+        pendingCount={pendingCount}
+      />
 
-        <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={toggleShopOpen}
-            className={`inline-flex min-h-[44px] items-center gap-2 px-4 py-2 font-mono-tech text-xs font-semibold uppercase press-tactile ${
-              setting?.is_open
-                ? "bg-emerald-500/20 border border-emerald-400 text-emerald-300"
-                : "bg-[#ea301f] text-[#ffffe3]"
-            }`}
-          >
-            <Store className="h-4 w-4" />
-            {setting?.is_open ? "Status: BUKA (Klik Tutup)" : "Status: TUTUP (Klik Buka)"}
-          </button>
+      {/* PANEL UTAMA OPERASIONAL KANAN */}
+      <div className="flex-1 min-w-0 px-4 py-6 sm:px-8 lg:px-10 lg:py-8">
+        <div className="mx-auto max-w-[1200px]">
+          {/* Header + Quick Shop Status Toggle (Mobile-First Solo Operator) */}
+          <div className="mb-6 flex flex-col justify-between gap-4 border border-[#ffffe3]/15 bg-[#111111] p-5 sm:flex-row sm:items-center">
+            <div>
+              <span className="font-mono-tech text-[11px] uppercase tracking-[0.18em] text-[#00cf78]">
+                [ PANEL OWNER · KHIBRAN HAWARI ]
+              </span>
+              <h1 className="mt-1 font-display text-2xl sm:text-3xl font-bold text-[#ffffe3] uppercase">
+                {tabTitleMap[tab]}
+              </h1>
+            </div>
 
-          <button
-            type="button"
-            onClick={() => setWalkInOpen(true)}
-            className="inline-flex min-h-[44px] items-center gap-2 bg-[#ffffe3] px-4 py-2 font-mono-tech text-xs font-semibold uppercase text-[#09080a] press-tactile hover:bg-[#ea301f] hover:text-[#ffffe3]"
-          >
-            <UserPlus className="h-4 w-4" /> + Tamu Walk-In
-          </button>
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={toggleShopOpen}
+                className={`inline-flex min-h-[44px] items-center gap-2 px-4 py-2 font-mono-tech text-xs font-semibold uppercase press-tactile ${
+                  setting?.is_open
+                    ? "border border-[#00cf78] bg-[#00cf78]/15 text-[#00cf78]"
+                    : "bg-[#ea301f] text-[#ffffe3]"
+                }`}
+              >
+                <Store className="h-4 w-4" />
+                {setting?.is_open ? "Status: BUKA" : "Status: TUTUP"}
+              </button>
 
-          <button
-            type="button"
-            onClick={loadAll}
-            aria-label="Muat ulang data"
-            className="flex h-11 w-11 items-center justify-center border border-[#ffffe3]/20 bg-[#09080a] text-[#ffffe3] press-tactile"
-          >
-            <RefreshCw className="h-4 w-4" />
-          </button>
-        </div>
-      </div>
+              <button
+                type="button"
+                onClick={() => setWalkInOpen(true)}
+                className="inline-flex min-h-[44px] items-center gap-2 bg-[#ceeec6] px-4 py-2 font-mono-tech text-xs font-semibold uppercase text-[#0e1412] press-tactile hover:bg-[#00cf78]"
+              >
+                <UserPlus className="h-4 w-4" /> + Walk-In
+              </button>
 
-      {/* Horizontal Scrollable Navigation Tabs (Android friendly) */}
-      <div className="mb-6 flex gap-2 overflow-x-auto pb-1">
-        {(
-          [
-            { id: "reservations", label: "Antrean & Kasir", icon: Scissors },
-            { id: "services", label: "Layanan", icon: Scissors },
-            { id: "products", label: "Produk Hair Care", icon: Package },
-            { id: "settings", label: "Toko & Blokir Slot", icon: Settings },
-            { id: "reports", label: "Laporan Omzet", icon: BarChart3 },
-          ] as const
-        ).map((t) => {
-          const Icon = t.icon;
-          const active = tab === t.id;
-          return (
-            <button
-              key={t.id}
-              type="button"
-              onClick={() => setTab(t.id)}
-              className={`inline-flex min-h-[44px] shrink-0 items-center gap-2 border px-4 py-2 font-mono-tech text-xs uppercase press-tactile ${
-                active
-                  ? "border-[#ea301f] bg-[#ea301f] text-[#ffffe3]"
-                  : "border-[#ffffe3]/20 bg-[#111111] text-[#a3a3a3]"
-              }`}
-            >
-              <Icon className="h-3.5 w-3.5" />
-              {t.label}
-            </button>
-          );
-        })}
-      </div>
+              <button
+                type="button"
+                onClick={loadAll}
+                aria-label="Muat ulang data"
+                className="flex h-11 w-11 items-center justify-center border border-[#ffffe3]/20 bg-[#09080a] text-[#ffffe3] press-tactile hover:border-[#00cf78] hover:text-[#00cf78]"
+              >
+                <RefreshCw className="h-4 w-4" />
+              </button>
+            </div>
+          </div>
 
-      {/* TAB 1: ANTREAN & KASIR */}
+          {/* TAB 1: ANTREAN & KASIR */}
       {tab === "reservations" && (
         <div className="space-y-4">
           <div className="flex flex-wrap gap-2">
@@ -1049,6 +1038,8 @@ function AdminDashboardContent() {
           </form>
         </div>
       )}
+        </div>
+      </div>
     </div>
   );
 }

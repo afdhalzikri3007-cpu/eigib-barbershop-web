@@ -115,11 +115,77 @@ button,
   font-variant-numeric: tabular-nums;
 }
 
+.font-construct-mono {
+  font-family: var(--font-share-tech-mono), monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.font-fc-condensed {
+  font-family: var(--font-bebas-neue), sans-serif;
+}
+
+.font-fc-hand {
+  font-family: var(--font-shantell-sans), cursive;
+}
+
 /* Tactile architectural drafting paper surface (heronaiapp.com) */
 .heron-paper-bg {
   background-color: #f3f2ef;
   background-image: radial-gradient(rgba(40, 40, 40, 0.045) 1px, transparent 0);
   background-size: 14px 14px;
+}
+
+/* Brass Hands dark carbon industrial grain surface */
+.bh-carbon-bg {
+  background-color: #141416;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 0);
+  background-size: 8px 8px;
+}
+
+@keyframes bh-stripe-slide {
+  0% {
+    background-position: 0% 0%;
+  }
+  100% {
+    background-position: 200% 200%;
+  }
+}
+
+.bh-cta-stripes {
+  background-image: repeating-linear-gradient(
+    135deg,
+    #141416 0px,
+    #141416 1.5px,
+    rgba(255, 122, 26, 0.18) 1.5px,
+    rgba(255, 122, 26, 0.18) 3px
+  );
+  background-size: 200% 200%;
+  animation: bh-stripe-slide 32s linear infinite;
+}
+
+/* ThisIsFC88 organic wiggle animations */
+@keyframes fc-wiggle {
+  0% {
+    transform: rotate(-1.2deg) translateY(0px);
+  }
+  50% {
+    transform: rotate(1.2deg) translateY(-1px);
+  }
+  100% {
+    transform: rotate(-1.2deg) translateY(0px);
+  }
+}
+
+@keyframes fc-wiggle-2 {
+  0% {
+    transform: rotate(-0.8deg) scale(1);
+  }
+  50% {
+    transform: rotate(0.8deg) scale(1.015);
+  }
+  100% {
+    transform: rotate(-0.8deg) scale(1);
+  }
 }
 
 .font-editorial-italic {
@@ -202,13 +268,56 @@ button,
   .cta-wipe:hover .cta-wipe-bg {
     transform: translateY(0%);
   }
+
+  /* Brass Hands [ LINK ] bracket reveal + diagonal hatch dropdown item */
+  .bh-link-brackets:hover .bh-bracket {
+    opacity: 1;
+  }
+
+  .bh-menu-item:hover {
+    color: #ff6200;
+    background-color: rgba(255, 120, 30, 0.24);
+    background-image: repeating-linear-gradient(
+      135deg,
+      #141416 0px,
+      #141416 1px,
+      transparent 1px,
+      transparent 3px
+    );
+  }
+  .bh-menu-item:hover .bh-menu-arrows {
+    opacity: 1;
+  }
+
+  /* Brass Hands CTA hover wipe (solid orange #ff6200) */
+  .bh-cta-btn:hover {
+    background-color: #ff6200;
+  }
+  .bh-cta-btn:hover .bh-cta-stripes {
+    opacity: 0;
+  }
+  .bh-cta-btn:hover .bh-cta-label {
+    color: #ffffff;
+  }
+
+  /* ThisIsFC88 sibling dimming + wiggle text */
+  .fc-nav-list:has(.fc-nav-item:hover) .fc-nav-item:not(:hover) {
+    opacity: 0.6;
+  }
+  .fc-nav-item:hover .fc-wiggle-target {
+    animation: fc-wiggle 0.3s steps(2, end) infinite;
+  }
+  .fc-btn-pill:hover .fc-wiggle-target-2 {
+    animation: fc-wiggle-2 0.3s steps(2, end) infinite;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
-  .animate-marquee {
+  .animate-marquee,
+  .bh-cta-stripes {
     animation: none;
   }
   .rolling-top,
