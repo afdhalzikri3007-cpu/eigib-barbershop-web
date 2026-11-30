@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Azeret_Mono, Host_Grotesk, Inter_Tight, Source_Serif_4 } from "next/font/google";
+import { BlueprintCadFooter } from "@/components/BlueprintCadFooter";
 import { CrowdFooter } from "@/components/CrowdFooter";
 import { ScrollProgressLine } from "@/components/MotionPrimitives";
 import { Navbar } from "@/components/Navbar";
@@ -72,6 +73,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <ScrollProgressLine />
           <Navbar />
           <main className="flex-1 pt-16">{children}</main>
+          <BlueprintCadFooter />
           <CrowdFooter />
         </Providers>
       </body>

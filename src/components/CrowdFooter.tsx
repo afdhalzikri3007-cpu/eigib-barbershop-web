@@ -377,7 +377,7 @@ export function CrowdFooter() {
   }, []);
 
   return (
-    <div className="relative mt-24 w-full overflow-x-clip bg-[#09080a] pb-20 md:pb-3">
+    <div className="relative mt-8 sm:mt-12 w-full overflow-x-clip bg-[#09080a] pb-20 md:pb-3">
       {/* Diagonal-hatched divider inspired by adxy.dev (.section-divider) */}
       <div className="relative mx-auto max-w-[1200px] px-4 sm:px-8">
         <div
