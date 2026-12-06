@@ -5,38 +5,22 @@ import Link from "next/link";
 import { ArrowUpRight, MessageSquare } from "lucide-react";
 import { useRef, useState } from "react";
 
-const EIGIB_FAQS = [
-  {
-    q: "Bagaimana jika saya memesan layanan 2 jam sebelum jam istirahat sholat?",
-    a: "Sistem tetap mengizinkan (misal Cat Rambut atau Smoothing mulai jam 11:00). Pengerjaan dijeda saat istirahat sholat Zuhur (12:00) dan langsung dilanjutkan pada slot aktif 13:00 tanpa bentrok dengan pelanggan lain.",
-  },
-  {
-    q: "Apakah slot terakhir jam 21:00 bisa untuk semua layanan?",
-    a: "Bisa. Slot 21:00 adalah sesi terakhir yang bebas untuk layanan apa pun—pelanggan tetap dilayani hingga tuntas tanpa diburu-buru.",
-  },
-  {
-    q: "Apakah produk hair care bisa dibeli online untuk dikirim kurir?",
-    a: "Tidak. Katalog produk hair care (pomade, clay, hair powder, tonic, vitamin) hanya dipesan sebagai tambahan sesi booking atau dibeli langsung di toko dan diserahkan di tempat setelah cukur.",
-  },
-  {
-    q: "Berapa lama batas waktu upload bukti transfer & aturan reschedule?",
-    a: "Untuk metode Transfer/QRIS, batas unggah bukti pembayaran adalah 60 menit sebelum slot otomatis dibuka kembali. Pelanggan dapat reschedule mandiri minimal 1 jam sebelum jadwal kedatangan.",
-  },
-  {
-    q: "Mengapa hanya ada 1 kursi dan wajib datang tepat waktu?",
-    a: "Eigib dikelola secara solo langsung oleh Khibran Hawari untuk menjaga konsistensi kualitas setiap potongan. Satu slot berarti satu kursi eksklusif khusus untuk Anda tanpa antrean fisik.",
-  },
-];
+export interface PublicFaqItem {
+  id: number;
+  question: string;
+  answer: string;
+}
 
 /**
  * FAQ Accordion bergaya Swiss Architectural Dashed-Grid (100% inspirasi linie.framer.website/faq)
+ * - Dinamis dari database MySQL (dikelola Admin di /admin)
  * - Kontainer 4 kolom dengan 5 garis panduan vertikal putus-putus (2 kolom / 3 garis di mobile)
- * - Indeks 01–05 rata kiri (25%), pertanyaan 75%, jawaban melebar tepat dari garis 25% hingga 75% (50%)
- * - Mendukung pembukaan banyak item sekaligus (independen, default 01 terbuka)
+ * - Indeks 01–0N rata kiri (25%), pertanyaan 75%, jawaban melebar tepat dari garis 25% hingga 75% (50%)
+ * - Mendukung pembukaan banyak item sekaligus (independen, default item pertama terbuka)
  * - Animasi scroll: garis progress menyala di rel 25% + word-by-word H1 appear + staggered row reveal
  * - Animasi hover: sapuan hairline oranye #ff6200 di atas baris + indeks bergeser halus + ikon +/- kinetik
  */
-export function LinieFaqSection() {
+export function LinieFaqSection({ faqs }: { faqs: PublicFaqItem[] }) {
   const sectionRef = useRef<HTMLElement>(null);
   const [openIndices, setOpenIndices] = useState<number[]>([0]);
 
@@ -121,26 +105,31 @@ export function LinieFaqSection() {
 
           {/* 2. FAQ ACCORDION ROWS (4-Column Swiss Dashed Grid) */}
           <div className="relative z-10 border-b border-[#ffffe3]/15">
-            {EIGIB_FAQS.map((item, idx) => {
-              const isOpen = openIndices.includes(idx);
-              const numLabel = String(idx + 1).padStart(2, "0");
+            {faqs.length === 0 ? (
+              <div className="border-t border-[#ffffe3]/15 py-10 text-center font-construct-mono text-xs text-[#a3a3a3]">
+                Belum ada FAQ aktif saat ini. Hubungi WhatsApp Khibran jika butuh bantuan.
+              </div>
+            ) : (
+              faqs.map((item, idx) => {
+                const isOpen = openIndices.includes(idx);
+                const numLabel = String(idx + 1).padStart(2, "0");
 
-              return (
-                <motion.div
-                  key={item.q}
-                  initial={{ opacity: 0, y: 22 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 0.25 }}
-                  transition={{
-                    type: "spring",
-                    duration: 0.7,
-                    bounce: 0.1,
-                    delay: idx * 0.06,
-                  }}
-                  data-cursor="cta"
-                  data-cursor-label={isOpen ? "TUTUP -" : "BACA +"}
-                  className="group relative border-t border-[#ffffe3]/15 transition-colors duration-300 md:hover:bg-[#ffffe3]/[0.03]"
-                >
+                return (
+                  <motion.div
+                    key={item.id}
+                    initial={{ opacity: 0, y: 22 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, amount: 0.25 }}
+                    transition={{
+                      type: "spring",
+                      duration: 0.7,
+                      bounce: 0.1,
+                      delay: idx * 0.06,
+                    }}
+                    data-cursor="cta"
+                    data-cursor-label={isOpen ? "TUTUP -" : "BACA +"}
+                    className="group relative border-t border-[#ffffe3]/15 transition-colors duration-300 md:hover:bg-[#ffffe3]/[0.03]"
+                  >
                   {/* Animated Top Accent Line Sweep on Hover */}
                   <span
                     aria-hidden="true"
@@ -179,7 +168,7 @@ export function LinieFaqSection() {
                             : "text-[#ffffe3] md:group-hover:text-[#ffffff]"
                         }`}
                       >
-                        {item.q}
+                        {item.question}
                       </span>
 
                       {/* Linie Minimal + / - Bars */}
@@ -230,7 +219,7 @@ export function LinieFaqSection() {
                           {/* Answer spans Columns 2–3 (50% desktop / 75% mobile) */}
                           <div className="w-3/4 md:w-1/2 pr-4">
                             <p className="font-sans text-[15px] sm:text-[16px] leading-[1.45] text-[#a3a3a3]">
-                              {item.a}
+                              {item.answer}
                             </p>
                           </div>
                         </div>
@@ -239,7 +228,8 @@ export function LinieFaqSection() {
                   </AnimatePresence>
                 </motion.div>
               );
-            })}
+            })
+            )}
           </div>
 
           {/* 3. BOTTOM GRID CTA ROW (Inspired by Linie .framer-1bt2fsj inside same dashed columns) */}

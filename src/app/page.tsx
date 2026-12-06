@@ -1,20 +1,27 @@
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { LandingExperience } from "@/components/LandingExperience";
+import { getSessionUser } from "@/lib/auth";
 import { getWibTodayDateStr } from "@/lib/datetime";
 import { listProducts, listServices } from "@/services/catalog.service";
 import { getAvailableSlots } from "@/services/reservation.service";
 import { getOrInitShopSetting } from "@/services/shop-setting.service";
+import { listFaqItems } from "@/services/faq.service";
+import { listApprovedTestimonials } from "@/services/testimonial.service";
 
 async function HomeDataLoader() {
   await connection();
 
-  const [setting, services, products, todaySlots] = await Promise.all([
-    getOrInitShopSetting(),
-    listServices({ includeInactive: false }),
-    listProducts({ includeInactive: false }),
-    getAvailableSlots(getWibTodayDateStr()),
-  ]);
+  const [setting, services, products, todaySlots, testimonials, faqs, sessionUser] =
+    await Promise.all([
+      getOrInitShopSetting(),
+      listServices({ includeInactive: false }),
+      listProducts({ includeInactive: false }),
+      getAvailableSlots(getWibTodayDateStr()),
+      listApprovedTestimonials(),
+      listFaqItems({ includeInactive: false }),
+      getSessionUser(),
+    ]);
 
   const availableCount = todaySlots.slots.filter((s) => s.available).length;
 
@@ -45,6 +52,23 @@ async function HomeDataLoader() {
         stock: p.stock,
         image_url: p.image_url,
       }))}
+      testimonials={testimonials.map((t) => ({
+        id: t.id,
+        author_name: t.author_name,
+        service_name: t.service_name,
+        headline: t.headline,
+        quote: t.quote,
+        rating: t.rating,
+        avatar_url: t.avatar_url,
+      }))}
+      faqs={faqs.map((f) => ({
+        id: f.id,
+        question: f.question,
+        answer: f.answer,
+      }))}
+      currentUser={
+        sessionUser ? { name: sessionUser.name, role: sessionUser.role } : null
+      }
     />
   );
 }
