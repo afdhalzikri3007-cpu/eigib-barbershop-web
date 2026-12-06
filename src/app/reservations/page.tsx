@@ -332,8 +332,21 @@ function ReservationsContent() {
                   </p>
                 )}
 
-                {(canUploadProof || canReschedule) && (
+                {(canUploadProof || canReschedule || item.status === "COMPLETED") && (
                   <div className="mt-5 flex flex-wrap gap-3 border-t border-[#ffffe3]/15 pt-4">
+                    {item.status === "COMPLETED" && (
+                      <Link
+                        href={`/?service=${encodeURIComponent(item.service.name)}#tulis-testimoni`}
+                        data-cursor="cta"
+                        data-cursor-label="REVIEW →"
+                        className="group inline-flex min-h-[44px] items-center gap-2 border border-dashed border-[#767676] bg-black px-4 py-2 font-mono-tech text-xs uppercase text-[#dfdfdf] transition-colors hover:border-[#EB0004] hover:text-white press-tactile"
+                      >
+                        <span>Tulis Testimoni</span>
+                        <span className="text-[#EB0004] transition-transform duration-200 group-hover:translate-x-1">
+                          →
+                        </span>
+                      </Link>
+                    )}
                     {canUploadProof && (
                       <label
                         data-cursor="cta"
