@@ -6,8 +6,17 @@ import { useRouter } from "next/navigation";
 import { Home, LogOut, RefreshCw, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
+import { LogoutConfirmModal } from "@/components/LogoutConfirmModal";
 
-export type AdminTabId = "reservations" | "services" | "products" | "settings" | "reports";
+export type AdminTabId =
+  | "reservations"
+  | "services"
+  | "products"
+  | "gallery"
+  | "testimonials"
+  | "faqs"
+  | "settings"
+  | "reports";
 
 interface AdminSidebarProps {
   activeTab: AdminTabId;
@@ -17,6 +26,7 @@ interface AdminSidebarProps {
   onOpenWalkIn: () => void;
   onRefresh: () => void;
   pendingCount?: number;
+  pendingTestimonialsCount?: number;
 }
 
 /** Organic Hand-Drawn Dashed SVG Divider (6 irregular rounded paths persis thisisfc88.com) */
@@ -39,17 +49,16 @@ function FcOrganicDashedDivider() {
   );
 }
 
-/** Perisai Crest "THIS IS EB 26" dengan Rotated Cutout Text-Stroke Halo (100% gaya FC88) */
+/** Emblem Barbershop "EIGIB // BARBERSHOP" dengan Gunting Silang & Barber Pole (adaptasi cut-out FC88) */
 function FcEigibCrest({ compact = false, strokeBg = "#0e1412" }: { compact?: boolean; strokeBg?: string }) {
   return (
-    <div className={`relative inline-block select-none ${compact ? "w-[74px]" : "w-[116px]"}`}>
-      {/* Overlapping Stacked Rotated Text ("THIS / IS") dengan halo stroke pemotong perisai */}
+    <div className={`relative inline-block select-none ${compact ? "w-[76px] pt-2" : "w-[104px] pt-3.5"}`}>
+      {/* Overlapping Stacked Rotated Cutout Text ("EIGIB") dengan halo stroke pemotong emblem */}
       <div
-        className={`pointer-events-none absolute z-10 font-fc-hand font-bold uppercase leading-[0.74] -rotate-[2deg] ${
-          compact ? "-top-1 -left-1.5 text-[18px]" : "-top-2 -left-2 text-[28px]"
+        className={`pointer-events-none absolute z-10 font-fc-hand font-bold uppercase leading-[0.76] -rotate-[3deg] ${
+          compact ? "top-0 -left-0.5 text-[15px]" : "top-0 -left-1 text-[22px]"
         }`}
       >
-        {/* Layer belakang: halo pemotong berwarna bg */}
         <p
           aria-hidden="true"
           style={{
@@ -58,53 +67,94 @@ function FcEigibCrest({ compact = false, strokeBg = "#0e1412" }: { compact?: boo
           }}
           className="text-transparent"
         >
-          THIS
-          <br />
-          IS
+          EIGIB
         </p>
-        {/* Layer depan: teks mint vibrant */}
-        <p className="absolute inset-0 text-[#00cf78]">
-          THIS
-          <br />
-          IS
-        </p>
+        <p className="absolute inset-0 text-[#00cf78]">EIGIB</p>
       </div>
 
-      {/* Shield Crest SVG ("EB / 26") */}
+      {/* Barbershop Emblem SVG: Octagonal Mirror Frame + Crossed Shears + Barber Pole */}
       <svg
-        viewBox="0 0 110 118"
+        viewBox="0 0 120 126"
         className="h-auto w-full text-[#00cf78]"
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
-        aria-label="Eigib Owner Club Crest"
+        aria-label="Eigib Barbershop Studio Crest"
       >
-        {/* Outer Shield Frame dengan takik sisi kanan/kiri khas FC88 */}
+        {/* Outer Barbershop Diamond-Octagon Stamp Frame */}
         <path
-          d="M12 16H98V52L93 57L98 62V90L55 111L12 90V62L17 57L12 52V16Z"
+          d="M24 12H96L108 26V86L60 116L12 86V26L24 12Z"
           stroke="currentColor"
-          strokeWidth="4.2"
+          strokeWidth="3.6"
           strokeLinejoin="round"
         />
-        {/* Inner Geometric Monogram "E B" di baris atas */}
+        {/* Inner Dashed Studio Ring */}
         <path
-          d="M27 28H50V36H35V40H48V47H35V51H50V58H27V28Z"
-          fill="currentColor"
+          d="M28 19H92L101 29V82L60 107L19 82V29L28 19Z"
+          stroke="currentColor"
+          strokeWidth="1.2"
+          strokeDasharray="3 3"
+          opacity="0.55"
+        />
+
+        {/* Classic Barber Pole Centerpiece */}
+        <rect
+          x="53"
+          y="25"
+          width="14"
+          height="52"
+          rx="2"
+          stroke="currentColor"
+          strokeWidth="2.4"
+          fill={strokeBg}
+        />
+        {/* Barber Pole Top & Bottom Finial Caps */}
+        <path d="M50 25H70M50 77H70" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" />
+        <circle cx="60" cy="21" r="2.2" fill="currentColor" />
+        {/* Diagonal Barber Pole Stripes */}
+        <path
+          d="M54 34L66 28M54 44L66 38M54 54L66 48M54 64L66 58M54 73L66 67"
+          stroke="currentColor"
+          strokeWidth="2.5"
+          strokeLinecap="round"
+        />
+
+        {/* Crossed Barber Shears (Gunting Pangkas) Left-to-Right */}
+        <path
+          d="M32 69L84 29"
+          stroke="currentColor"
+          strokeWidth="3.2"
+          strokeLinecap="round"
         />
         <path
-          d="M58 28H81C83.5 28 85 29.8 85 32.5V39.5L81 42.5L85 45.5V53.5C85 56.2 83.5 58 81 58H58V28ZM66 35V40H77V35H66ZM66 46V51H77V46H66Z"
-          fill="currentColor"
+          d="M88 69L36 29"
+          stroke="currentColor"
+          strokeWidth="3.2"
+          strokeLinecap="round"
         />
-        {/* Inner Bold "2 6" di baris bawah mengikuti kontur bawah perisai */}
-        <path
-          d="M27 65H51V77L37 83H51V92L27 83V74L42 68H27V65Z"
-          fill="currentColor"
-          opacity="0.92"
-        />
-        <path
-          d="M58 65H83V72H67V76H83V84L58 93V65ZM67 82V86L75 83V82H67Z"
-          fill="currentColor"
-          opacity="0.92"
-        />
+        {/* Shear Pivot Pin */}
+        <circle cx="60" cy="48" r="3" fill={strokeBg} stroke="currentColor" strokeWidth="2.2" />
+        {/* Shear Finger Loops */}
+        <circle cx="29" cy="73" r="6" stroke="currentColor" strokeWidth="2.8" fill={strokeBg} />
+        <circle cx="91" cy="73" r="6" stroke="currentColor" strokeWidth="2.8" fill={strokeBg} />
+
+        {/* Subtle Barber Stars Flank */}
+        <path d="M27 42L29 45L32 45.5L29.8 47.6L30.3 50.6L27 49.1L23.7 50.6L24.2 47.6L22 45.5L25 45L27 42Z" fill="currentColor" opacity="0.85" />
+        <path d="M93 42L95 45L98 45.5L95.8 47.6L96.3 50.6L93 49.1L89.7 50.6L90.2 47.6L88 45.5L91 45L93 42Z" fill="currentColor" opacity="0.85" />
+
+        {/* Bottom Micro Label Plate: BARBER */}
+        <rect x="33" y="84" width="54" height="14" rx="2" fill="currentColor" />
+        <text
+          x="60"
+          y="94"
+          textAnchor="middle"
+          fill={strokeBg}
+          fontSize="8.5"
+          fontWeight="800"
+          letterSpacing="1.6"
+          fontFamily="monospace"
+        >
+          BARBER
+        </text>
       </svg>
     </div>
   );
@@ -160,10 +210,13 @@ function FcOrganicPillButton({
 }) {
   const isPrimary = variant === "primary";
   return (
-    <button
+    <motion.button
       type="button"
       onClick={onClick}
-      className={`fc-btn-pill group/pill relative flex h-[54px] w-full -rotate-[1deg] items-center justify-center gap-2.5 px-5 transition-transform duration-150 active:scale-[0.98] ${
+      whileHover={{ scale: 1.02, rotate: -0.4 }}
+      whileTap={{ scale: 0.95 }}
+      transition={{ type: "spring", stiffness: 420, damping: 24 }}
+      className={`fc-btn-pill group/pill relative flex h-[54px] w-full -rotate-[1deg] items-center justify-center gap-2.5 px-5 ${
         isPrimary
           ? "text-[#0e1412]"
           : "text-[#0e1412]"
@@ -194,7 +247,7 @@ function FcOrganicPillButton({
       <span className="fc-wiggle-target-2 relative z-10 font-fc-hand text-[21px] font-bold tracking-[-0.01em] uppercase whitespace-nowrap">
         {label}
       </span>
-    </button>
+    </motion.button>
   );
 }
 
@@ -206,9 +259,11 @@ export function AdminSidebar({
   onOpenWalkIn,
   onRefresh,
   pendingCount = 0,
+  pendingTestimonialsCount = 0,
 }: AdminSidebarProps) {
   const router = useRouter();
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
+  const [logoutModalOpen, setLogoutModalOpen] = useState(false);
 
   useEffect(() => {
     if (mobileDrawerOpen) {
@@ -222,10 +277,16 @@ export function AdminSidebar({
   }, [mobileDrawerOpen]);
 
   async function handleLogout() {
-    await fetch("/api/auth/logout", { method: "POST" });
-    toast.success("Keluar dari portal Owner.");
-    router.push("/");
-    router.refresh();
+    try {
+      await fetch("/api/auth/logout", { method: "POST" });
+      setLogoutModalOpen(false);
+      setMobileDrawerOpen(false);
+      toast.success("Keluar dari portal Owner.");
+      router.push("/");
+      router.refresh();
+    } catch {
+      toast.error("Gagal logout. Coba lagi.");
+    }
   }
 
   const navItems: Array<{
@@ -238,16 +299,19 @@ export function AdminSidebar({
     { id: "reservations", label: "ANTREAN", badge: pendingCount },
     { id: "services", label: "LAYANAN" },
     { id: "products", label: "PRODUK", isNew: true, isShopStyle: true },
+    { id: "gallery", label: "GALLERY" },
+    { id: "testimonials", label: "TESTIMONI", badge: pendingTestimonialsCount },
+    { id: "faqs", label: "FAQ" },
     { id: "settings", label: "ATUR TOKO" },
     { id: "reports", label: "LAPORAN" },
   ];
 
   const renderSidebarBody = (isDrawer = false) => (
-    <div className="flex h-full flex-col justify-between gap-6">
+    <div className="flex h-full flex-col justify-between gap-4">
       {/* 1. TOP CREST OR DRAWER HEADER */}
       <div>
         {isDrawer ? (
-          <div className="mb-6 flex items-center justify-between">
+          <div className="mb-5 flex items-center justify-between">
             <p className="font-fc-hand text-[26px] font-bold leading-[0.9] text-[#00cf78] -rotate-[0.77deg]">
               ↓ KE MENU MANA?
             </p>
@@ -261,7 +325,7 @@ export function AdminSidebar({
             </button>
           </div>
         ) : (
-          <div className="mb-7 pt-2 pl-2">
+          <div className="mb-4 pt-1 pl-1">
             <FcEigibCrest />
           </div>
         )}
@@ -275,14 +339,16 @@ export function AdminSidebar({
                 {idx > 0 && <FcOrganicDashedDivider />}
                 <motion.button
                   type="button"
+                  whileHover={{ x: 4 }}
                   whileTap={{ scale: 0.96 }}
+                  transition={{ type: "spring", stiffness: 420, damping: 26 }}
                   onClick={() => {
                     onSelectTab(item.id);
                     if (isDrawer) setMobileDrawerOpen(false);
                   }}
                   data-cursor="cta"
                   data-cursor-label={item.label}
-                  className={`fc-nav-item group/item relative flex w-full items-center justify-between gap-3 py-2.5 text-left transition-opacity duration-100 press-tactile ${
+                  className={`fc-nav-item group/item relative flex w-full items-center justify-between gap-3 py-1.5 xl:py-2 text-left transition-opacity duration-100 press-tactile ${
                     active ? "opacity-100" : "opacity-90"
                   }`}
                 >
@@ -314,7 +380,7 @@ export function AdminSidebar({
                     )}
 
                     <span
-                      className={`fc-wiggle-target font-fc-condensed text-[46px] xl:text-[54px] uppercase leading-[0.88] tracking-[0.01em] transition-colors ${
+                      className={`fc-wiggle-target font-fc-condensed text-[38px] xl:text-[44px] uppercase leading-[0.86] tracking-[0.01em] transition-colors ${
                         active
                           ? "text-[#ceeec6]"
                           : "text-[#00cf78] group-hover/item:text-[#ceeec6]"
@@ -407,10 +473,12 @@ export function AdminSidebar({
             </Link>
             <button
               type="button"
-              onClick={handleLogout}
+              onClick={() => setLogoutModalOpen(true)}
               title="Keluar Portal"
               aria-label="Keluar Portal"
-              className="flex h-8 w-8 items-center justify-center rounded border border-[#ea301f]/40 bg-[#ea301f]/15 text-[#ea301f] transition-colors hover:bg-[#ea301f] hover:text-white"
+              data-cursor="cta"
+              data-cursor-label="KELUAR"
+              className="flex h-8 w-8 items-center justify-center rounded border border-[#ea301f]/40 bg-[#ea301f]/15 text-[#ea301f] transition-all duration-150 hover:scale-105 hover:bg-[#ea301f] hover:text-white hover:shadow-[0_0_14px_rgba(234,48,31,0.5)] press-tactile"
             >
               <LogOut className="h-3.5 w-3.5" />
             </button>
@@ -423,7 +491,7 @@ export function AdminSidebar({
   return (
     <>
       {/* DESKTOP STICKY LEFT SIDEBAR (>= 1024px) — 100% thisisfc88 dark adapted */}
-      <aside className="hidden lg:flex lg:sticky lg:top-0 lg:h-dvh lg:w-[320px] xl:w-[360px] shrink-0 flex-col overflow-y-auto border-r border-[#00cf78]/25 bg-[#0e1412] px-8 py-7">
+      <aside className="hidden lg:flex lg:sticky lg:top-0 lg:h-dvh lg:w-[300px] xl:w-[340px] shrink-0 flex-col overflow-y-auto border-r border-[#00cf78]/25 bg-[#0e1412] px-7 py-5">
         {renderSidebarBody(false)}
       </aside>
 
@@ -461,6 +529,14 @@ export function AdminSidebar({
           </motion.div>
         )}
       </AnimatePresence>
+
+      <LogoutConfirmModal
+        open={logoutModalOpen}
+        onClose={() => setLogoutModalOpen(false)}
+        onConfirm={handleLogout}
+        userName="KHIBRAN HAWARI"
+        variant="fc88"
+      />
     </>
   );
 }
