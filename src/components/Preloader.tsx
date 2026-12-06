@@ -50,16 +50,22 @@ export function Preloader() {
 
   useEffect(() => {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduced) return;
+
     try {
       if (sessionStorage.getItem(SESSION_KEY)) return;
-      sessionStorage.setItem(SESSION_KEY, "1");
     } catch {
       return;
     }
 
-    if (reduced) return;
-
     const showTimer = setTimeout(() => {
+      try {
+        sessionStorage.setItem(SESSION_KEY, "1");
+      } catch {
+        // ignore storage errors
+      }
+      progressRef.current = 0;
+      finishedRef.current = false;
       setVisible(true);
     }, 0);
 

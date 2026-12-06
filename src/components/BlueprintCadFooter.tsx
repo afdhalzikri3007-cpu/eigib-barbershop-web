@@ -1,18 +1,31 @@
 "use client";
 
-import { motion, useMotionValue, useScroll, useSpring, useTransform } from "motion/react";
+import {
+  motion,
+  useMotionValue,
+  useReducedMotion,
+  useScroll,
+  useSpring,
+  useTransform,
+} from "motion/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import React, { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
+import { KineticInput } from "@/components/KineticTypingField";
 
 /**
  * Heroic 3D Isometric Block Letter "E"
- * Direkayasa dengan proyeksi aksonometrik 30° presisi (tanpa engine 3D eksternal),
- * memadukan garis kontur CAD monokrom tajam (default sketch state ala heronaiapp.com)
- * dan lapisan warna vermilion #fa3600 (.full layer) yang muncul mulus saat di-hover.
+ * Direkayasa dengan proyeksi aksonometrik 30° presisi (tanpa engine 3D eksternal):
+ * - Autoplay CAD Blueprint Scanner & Isometric Floating Prism:
+ *   Prisma melayang halus di atas bayangan CAD, sementara garis pemindai drafting vermilion #fa3600
+ *   menyapu naik-turun menyingkap warna bidang isometrik secara otomatis (berbeda dari rotasi 3D Navbar).
+ * - Hover penuh menyingkap seluruh prisma #fa3600 secara langsung.
  */
 export function IsometricLetterE() {
+  const shouldReduce = useReducedMotion();
+  const [hovered, setHovered] = useState(false);
+
   // Koordinat matematis proyeksi 30° isometrik untuk blok huruf E solid (occlusion-sorted):
   const botShelf = "179.6,203.1 242.4,166.8 174.6,127.7 111.8,163.9";
   const midShelf = "179.6,148 227.3,120.4 159.5,81.3 111.8,108.8";
@@ -22,41 +35,127 @@ export function IsometricLetterE() {
     "152,248 242.4,195.8 242.4,166.8 179.6,203.1 179.6,177 227.3,149.4 227.3,120.4 179.6,148 179.6,121.9 242.4,85.6 242.4,56.6 152,108.8";
 
   return (
-    <div className="group/logo relative flex h-full min-h-[260px] w-full items-center justify-center p-6 sm:p-10">
-      <div className="relative aspect-square w-full max-w-[260px]">
-        {/* Layer 1: Default Monochrome Architectural Prism Sketch (persis heronaiapp.com at-rest state) */}
-        <svg
-          viewBox="0 0 320 270"
-          className="h-full w-full transition-opacity duration-300 group-hover/logo:opacity-0"
-          fill="none"
-          xmlns="http://www.w3.org/2000/svg"
-          aria-label="Isometric 3D Letter E Eigib"
-        >
-          <g stroke="#282828" strokeWidth="3.4" strokeLinejoin="round" strokeLinecap="round">
-            <polygon points={botShelf} fill="#f3f2ef" />
-            <polygon points={midShelf} fill="#f3f2ef" />
-            <polygon points={topRoof} fill="#f3f2ef" />
-            <polygon points={spineLeft} fill="#f3f2ef" />
-            <polygon points={frontE} fill="#f3f2ef" />
-          </g>
-        </svg>
-
-        {/* Layer 2: Vermilion #fa3600 Faceted Reveal Layer on Hover (.footer-logo-inner.full) */}
-        <svg
-          viewBox="0 0 320 270"
-          className="pointer-events-none absolute inset-0 h-full w-full opacity-0 transition-opacity duration-300 group-hover/logo:opacity-100"
-          fill="none"
-          xmlns="http://www.w3.org/2000/svg"
+    <div
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
+      className="group/logo relative flex h-full min-h-[260px] w-full items-center justify-center p-6 sm:p-10 select-none"
+    >
+      {/* CAD Radial Axis Orbit Marker (Autoplay slow architectural spin) */}
+      {!shouldReduce && (
+        <motion.div
           aria-hidden="true"
+          animate={{ rotate: 360 }}
+          transition={{ duration: 28, repeat: Infinity, ease: "linear" }}
+          className="pointer-events-none absolute h-[230px] w-[230px] rounded-full border border-dashed border-[#282828]/20"
         >
-          <g stroke="#282828" strokeWidth="3.2" strokeLinejoin="round" strokeLinecap="round">
-            <polygon points={botShelf} fill="#ff6b3d" />
-            <polygon points={midShelf} fill="#ff6b3d" />
-            <polygon points={topRoof} fill="#ff5424" />
-            <polygon points={spineLeft} fill="#cf2900" />
-            <polygon points={frontE} fill="#fa3600" />
-          </g>
-        </svg>
+          <span className="absolute -top-1 left-1/2 h-2 w-2 -translate-x-1/2 rounded-full bg-[#fa3600]" />
+          <span className="absolute -bottom-1 left-1/2 h-1.5 w-1.5 -translate-x-1/2 rounded-full border border-[#282828]/50 bg-[#f3f2ef]" />
+        </motion.div>
+      )}
+
+      <div className="relative flex aspect-square w-full max-w-[260px] flex-col items-center justify-center">
+        {/* Autoplay Levitating Isometric Prism Container */}
+        <motion.div
+          animate={
+            shouldReduce
+              ? undefined
+              : hovered
+              ? { y: -6, scale: 1.04 }
+              : { y: [0, -7, 0] }
+          }
+          transition={
+            hovered
+              ? { type: "spring", stiffness: 320, damping: 22 }
+              : { duration: 4.2, repeat: Infinity, ease: "easeInOut" }
+          }
+          className="relative h-full w-full"
+        >
+          {/* Layer 1: Monochrome Architectural Wireframe Sketch */}
+          <svg
+            viewBox="0 0 320 270"
+            className="h-full w-full"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+            aria-label="Isometric 3D Letter E Eigib"
+          >
+            <g stroke="#282828" strokeWidth="3.4" strokeLinejoin="round" strokeLinecap="round">
+              <polygon points={botShelf} fill="#f3f2ef" />
+              <polygon points={midShelf} fill="#f3f2ef" />
+              <polygon points={topRoof} fill="#f3f2ef" />
+              <polygon points={spineLeft} fill="#f3f2ef" />
+              <polygon points={frontE} fill="#f3f2ef" />
+            </g>
+          </svg>
+
+          {/* Layer 2A: Autoplay Vermilion #fa3600 Scanner Band Reveal (sweeps vertically continuously) */}
+          {!shouldReduce && (
+            <motion.div
+              aria-hidden="true"
+              animate={{
+                clipPath: hovered
+                  ? "inset(0% 0% 0% 0%)"
+                  : [
+                      "inset(0% 0% 82% 0%)",
+                      "inset(76% 0% 4% 0%)",
+                      "inset(0% 0% 82% 0%)",
+                    ],
+              }}
+              transition={
+                hovered
+                  ? { duration: 0.28, ease: [0.22, 1, 0.36, 1] }
+                  : { duration: 4.6, repeat: Infinity, ease: "easeInOut" }
+              }
+              className="pointer-events-none absolute inset-0 h-full w-full"
+            >
+              <svg
+                viewBox="0 0 320 270"
+                className="h-full w-full"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <g stroke="#282828" strokeWidth="3.2" strokeLinejoin="round" strokeLinecap="round">
+                  <polygon points={botShelf} fill="#ff6b3d" />
+                  <polygon points={midShelf} fill="#ff6b3d" />
+                  <polygon points={topRoof} fill="#ff5424" />
+                  <polygon points={spineLeft} fill="#cf2900" />
+                  <polygon points={frontE} fill="#fa3600" />
+                </g>
+              </svg>
+            </motion.div>
+          )}
+
+          {/* CAD Horizontal Drafting Scanner Beam */}
+          {!shouldReduce && !hovered && (
+            <motion.div
+              aria-hidden="true"
+              animate={{ top: ["10%", "86%", "10%"] }}
+              transition={{ duration: 4.6, repeat: Infinity, ease: "easeInOut" }}
+              className="pointer-events-none absolute inset-x-4 flex items-center gap-1"
+            >
+              <span className="h-1 w-1 bg-[#fa3600]" />
+              <span className="h-[1.5px] flex-1 bg-gradient-to-r from-[#fa3600] via-[#fa3600]/80 to-[#fa3600]" />
+              <span className="h-1 w-1 bg-[#fa3600]" />
+            </motion.div>
+          )}
+        </motion.div>
+
+        {/* Ground CAD Isometric Ellipse Shadow breathing in sync with prism levitation */}
+        {!shouldReduce && (
+          <motion.div
+            aria-hidden="true"
+            animate={
+              hovered
+                ? { scaleX: 1.05, opacity: 0.28 }
+                : { scaleX: [0.92, 0.78, 0.92], opacity: [0.22, 0.12, 0.22] }
+            }
+            transition={
+              hovered
+                ? { duration: 0.25 }
+                : { duration: 4.2, repeat: Infinity, ease: "easeInOut" }
+            }
+            className="pointer-events-none -mt-3 h-3 w-28 rounded-full bg-[#282828]/25 blur-[3px]"
+          />
+        )}
       </div>
     </div>
   );
@@ -457,6 +556,16 @@ export function BlueprintCadFooter() {
                 </li>
                 <li>
                   <Link
+                    href="/gallery"
+                    className={`transition-colors duration-200 hover:text-[#fa3600] ${
+                      pathname.startsWith("/gallery") ? "text-[#fa3600]" : "text-[#282828]"
+                    }`}
+                  >
+                    Cut Archive Gallery
+                  </Link>
+                </li>
+                <li>
+                  <Link
                     href="/#produk"
                     className="text-[#282828] transition-colors duration-200 hover:text-[#fa3600]"
                   >
@@ -533,13 +642,17 @@ export function BlueprintCadFooter() {
                     : "border-t-[#c7c7c3] focus-within:border-t-[#282828]"
                 }`}
               >
-                <input
+                <KineticInput
+                  variant="blueprint-ink"
+                  accent="blueprint"
+                  maxExpectedLength={35}
+                  wrapperClassName="min-w-0 flex-1 flex"
                   type="email"
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="Enter your email"
-                  className="min-w-0 flex-1 bg-transparent px-6 text-[14px] font-medium tracking-[-0.02em] text-[#282828] placeholder:text-[#72726f] focus:outline-none"
+                  className="min-w-0 w-full flex-1 bg-transparent px-6 text-[16px] sm:text-[14px] font-medium tracking-[-0.02em] text-[#282828] placeholder:text-[#72726f] focus:outline-none"
                 />
                 <button
                   type="submit"

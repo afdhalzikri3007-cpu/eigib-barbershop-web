@@ -1,10 +1,13 @@
 import type { Metadata, Viewport } from "next";
 import {
+  Anton,
   Azeret_Mono,
   Bebas_Neue,
   Geist_Mono,
   Host_Grotesk,
+  Instrument_Serif,
   Inter_Tight,
+  JetBrains_Mono,
   Shantell_Sans,
   Share_Tech_Mono,
   Source_Serif_4,
@@ -68,6 +71,25 @@ const shantellSans = Shantell_Sans({
   weight: ["600", "700"],
 });
 
+const anton = Anton({
+  variable: "--font-anton",
+  subsets: ["latin"],
+  weight: "400",
+});
+
+const instrumentSerif = Instrument_Serif({
+  variable: "--font-instrument-serif",
+  subsets: ["latin"],
+  style: ["normal", "italic"],
+  weight: "400",
+});
+
+const jetbrainsMono = JetBrains_Mono({
+  variable: "--font-jetbrains-mono",
+  subsets: ["latin"],
+  weight: ["400", "500"],
+});
+
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000"),
   title: {
@@ -77,8 +99,12 @@ export const metadata: Metadata = {
   description:
     "Reservasi kursi pangkas rambut online tanpa antre dan katalog produk hair care resmi Eigib Barbershop, Belimbing, Padang.",
   icons: {
-    icon: "/images/logo.jpg",
-    apple: "/images/logo.jpg",
+    icon: [
+      { url: "/images/logo.jpg?v=2", type: "image/jpeg" },
+      { url: "/favicon.ico?v=2", type: "image/x-icon" },
+    ],
+    shortcut: "/favicon.ico?v=2",
+    apple: "/images/logo.jpg?v=2",
   },
   openGraph: {
     title: "Eigib Barbershop — Precision Grooming & Booking Online",
@@ -100,7 +126,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="id"
-      className={`${hostGrotesk.variable} ${interTight.variable} ${azeretMono.variable} ${geistMono.variable} ${sourceSerif.variable} ${shareTechMono.variable} ${bebasNeue.variable} ${shantellSans.variable} dark h-full`}
+      className={`${hostGrotesk.variable} ${interTight.variable} ${azeretMono.variable} ${geistMono.variable} ${sourceSerif.variable} ${shareTechMono.variable} ${bebasNeue.variable} ${shantellSans.variable} ${anton.variable} ${instrumentSerif.variable} ${jetbrainsMono.variable} dark h-full`}
     >
       <body className="min-h-dvh flex flex-col bg-[#09080a] text-[#ffffe3] cinema-grain">
         <Providers>

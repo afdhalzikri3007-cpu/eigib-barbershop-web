@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  AnimatePresence,
   animate,
   motion,
   useInView,
@@ -10,7 +11,8 @@ import {
   useTransform,
 } from "motion/react";
 import Link from "next/link";
-import { useEffect, useRef } from "react";
+import { usePathname } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
 
 /**
  * Garis progres tipis di tepi atas viewport yang bergerak mulus mengikuti scroll.
@@ -318,8 +320,9 @@ export function RevealBlock({
  * Efek kaca buram bertahap di tepi bawah viewport agar transisi elemen terasa menyatu.
  */
 export function BottomProgressiveBlur() {
+  const pathname = usePathname();
   const shouldReduce = useReducedMotion();
-  if (shouldReduce) return null;
+  if (shouldReduce || pathname?.startsWith("/admin")) return null;
 
   return (
     <div
@@ -394,7 +397,7 @@ export function ParallaxExposureRuler({
       ref={ref}
       className={`flex items-center justify-between gap-4 overflow-hidden border-b border-[#ffffe3]/15 pb-3 font-mono-tech text-[11px] uppercase tracking-[0.18em] text-[#a3a3a3] ${className}`}
     >
-      <span className="inline-flex items-center gap-2 text-[#ffffe3]">
+      <span className="inline-flex shrink-0 items-center gap-2 whitespace-nowrap text-[#ffffe3]">
         <motion.span
           style={shouldReduce ? undefined : { x: needleX }}
           className="inline-block h-1.5 w-1.5 rounded-full bg-[#ea301f]"
@@ -626,6 +629,106 @@ export function ScrollParallaxHeader({
         )}
       </motion.div>
       <ScrollHairline className="mt-6" color="bg-[#ffffe3]/15" delay={0.1} />
+    </div>
+  );
+}
+
+/**
+ * Scroll-Linked Morph Card untuk Admin Console:
+ * Kontainer melakukan morph geometris (border-radius membulat 16px -> tajam 0px, scale 0.96 -> 1, y 20 -> 0)
+ * mengikuti posisi scroll viewport + animasi hover & tactile click press.
+ */
+export function ScrollMorphCard({
+  children,
+  className = "",
+  delay = 0,
+}: {
+  children: React.ReactNode;
+  className?: string;
+  delay?: number;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  const shouldReduce = useReducedMotion();
+  const { scrollYProgress } = useScroll({
+    target: ref,
+    offset: ["start end", "center 72%"],
+  });
+
+  const smoothProgress = useSpring(scrollYProgress, {
+    stiffness: 170,
+    damping: 26,
+    restDelta: 0.001,
+  });
+
+  const scale = useTransform(smoothProgress, [0, 1], [0.955, 1]);
+  const y = useTransform(smoothProgress, [0, 1], [22, 0]);
+  const borderRadius = useTransform(smoothProgress, [0, 1], [16, 0]);
+
+  return (
+    <motion.div
+      ref={ref}
+      initial={shouldReduce ? false : { opacity: 0 }}
+      whileInView={{ opacity: 1 }}
+      viewport={{ once: true, amount: 0.08 }}
+      transition={{ duration: 0.32, delay, ease: [0.23, 1, 0.32, 1] }}
+      style={
+        shouldReduce
+          ? undefined
+          : { scale, y, borderRadius }
+      }
+      whileHover={shouldReduce ? undefined : { y: -2 }}
+      whileTap={shouldReduce ? undefined : { scale: 0.988 }}
+      className={`will-change-transform ${className}`}
+    >
+      {children}
+    </motion.div>
+  );
+}
+
+/**
+ * Efek Click Pulse Ripple pada setiap klik di area Admin Console.
+ */
+export function AdminClickBurst() {
+  const shouldReduce = useReducedMotion();
+  const [bursts, setBursts] = useState<Array<{ id: number; x: number; y: number }>>([]);
+
+  useEffect(() => {
+    if (shouldReduce) return;
+    const handlePointerDown = (e: PointerEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (!target?.closest("button, a, label, [role='button'], [role='option'], input, textarea")) {
+        return;
+      }
+      const id = Date.now() + Math.random();
+      setBursts((prev) => [...prev.slice(-4), { id, x: e.clientX, y: e.clientY }]);
+      setTimeout(() => {
+        setBursts((prev) => prev.filter((b) => b.id !== id));
+      }, 460);
+    };
+    window.addEventListener("pointerdown", handlePointerDown);
+    return () => window.removeEventListener("pointerdown", handlePointerDown);
+  }, [shouldReduce]);
+
+  if (shouldReduce) return null;
+
+  return (
+    <div
+      aria-hidden="true"
+      className="pointer-events-none fixed inset-0 z-[9500] overflow-hidden"
+    >
+      <AnimatePresence>
+        {bursts.map((b) => (
+          <motion.span
+            key={b.id}
+            initial={{ opacity: 0.85, scale: 0.25 }}
+            animate={{ opacity: 0, scale: 2.3 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
+            style={{ left: b.x - 16, top: b.y - 16 }}
+            className="absolute h-8 w-8 rounded-full border border-[#00cf78] shadow-[0_0_12px_rgba(0,207,120,0.45)]"
+          />
+        ))}
+      </AnimatePresence>
     </div>
   );
 }
