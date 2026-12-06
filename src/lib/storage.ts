@@ -49,7 +49,7 @@ export interface UploadedFileResult {
  */
 export async function saveUploadedImage(
   file: File,
-  folder: "payments" | "products" | "qris"
+  folder: "payments" | "products" | "qris" | "gallery"
 ): Promise<UploadedFileResult> {
   if (!ALLOWED_MIME_TYPES.has(file.type)) {
     throw new AppError(
@@ -100,7 +100,7 @@ export async function readUploadedImage(
   folder: string,
   fileName: string
 ): Promise<{ buffer: Buffer; contentType: string }> {
-  const allowedFolders = new Set(["payments", "products", "qris"]);
+  const allowedFolders = new Set(["payments", "products", "qris", "gallery"]);
   if (!allowedFolders.has(folder)) {
     throw new AppError("Folder tidak valid.", 400, "INVALID_FOLDER");
   }
