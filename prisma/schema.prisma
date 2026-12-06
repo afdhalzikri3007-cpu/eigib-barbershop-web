@@ -49,6 +49,7 @@ model User {
   updated_at    DateTime      @updatedAt
 
   reservations  Reservation[]
+  testimonials  Testimonial[]
 
   @@map("users")
 }
@@ -81,6 +82,7 @@ model Service {
   updated_at       DateTime      @updatedAt
 
   reservations     Reservation[]
+  gallery_items    GalleryItem[]
 
   @@map("services")
 }
@@ -163,4 +165,58 @@ model Payment {
 
   @@index([payment_status, expires_at])
   @@map("payments")
+}
+
+model GalleryItem {
+  id               Int      @id @default(autoincrement())
+  title            String   @db.VarChar(120)
+  category         String   @default("Skin Fade") @db.VarChar(60)
+  style_notes      String?  @db.Text
+  image_url        String   @db.VarChar(255)
+  before_image_url String?  @db.VarChar(255)
+  service_id       Int?
+  is_featured      Boolean  @default(false)
+  is_active        Boolean  @default(true)
+  created_at       DateTime @default(now())
+  updated_at       DateTime @updatedAt
+
+  service          Service? @relation(fields: [service_id], references: [id], onDelete: SetNull)
+
+  @@index([category, is_active])
+  @@index([service_id])
+  @@map("gallery_items")
+}
+
+model Testimonial {
+  id           Int      @id @default(autoincrement())
+  user_id      Int?
+  author_name  String   @db.VarChar(100)
+  service_name String?  @db.VarChar(100)
+  headline     String   @db.VarChar(160)
+  quote        String   @db.Text
+  rating       Int      @default(5)
+  avatar_url   String?  @db.VarChar(500)
+  is_approved  Boolean  @default(false)
+  is_featured  Boolean  @default(false)
+  created_at   DateTime @default(now())
+  updated_at   DateTime @updatedAt
+
+  user User? @relation(fields: [user_id], references: [id], onDelete: SetNull)
+
+  @@index([is_approved, is_featured])
+  @@index([user_id])
+  @@map("testimonials")
+}
+
+model FaqItem {
+  id         Int      @id @default(autoincrement())
+  question   String   @db.VarChar(255)
+  answer     String   @db.Text
+  sort_order Int      @default(0)
+  is_active  Boolean  @default(true)
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+
+  @@index([is_active, sort_order])
+  @@map("faq_items")
 }

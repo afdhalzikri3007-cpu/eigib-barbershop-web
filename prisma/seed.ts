@@ -164,6 +164,176 @@ async function main() {
     });
   }
 
+  // 5. Draft Gallery Portofolio Potongan & Studio (dapat di-CRUD oleh Owner)
+  const existingGalleryCount = await prisma.galleryItem.count();
+  if (existingGalleryCount === 0) {
+    const firstService = await prisma.service.findFirst({ orderBy: { id: "asc" } });
+    const linkedServiceId = firstService?.id ?? null;
+
+    await prisma.galleryItem.createMany({
+      data: [
+        {
+          title: "Mid Skin Fade & Textured Crop",
+          category: "Skin Fade",
+          style_notes: "Gradasi samping #0.5 ke #2 dengan puncak bertekstur matte clay.",
+          image_url: "/images/testimonial-1.jpg",
+          before_image_url: "/images/hero-barber-hover.jpg",
+          service_id: linkedServiceId,
+          is_featured: true,
+          is_active: true,
+        },
+        {
+          title: "Side-Part Taper & Trim Beard",
+          category: "Skin Fade",
+          style_notes: "Garis belahan samping rapi dengan tapered neckline dan perapihan janggut.",
+          image_url: "/images/testimonial-2.jpg",
+          before_image_url: null,
+          service_id: linkedServiceId,
+          is_featured: true,
+          is_active: true,
+        },
+        {
+          title: "Korean Two-Block & Comma Hair",
+          category: "Two-Block & Comma",
+          style_notes: "Volume depan natural dibentuk ringan dengan hair powder matte.",
+          image_url: "/images/testimonial-3.jpg",
+          before_image_url: null,
+          service_id: linkedServiceId,
+          is_featured: true,
+          is_active: true,
+        },
+        {
+          title: "Classic Gentleman Scissor Cut",
+          category: "Skin Fade",
+          style_notes: "Full gunting presisi dengan hasil samping rapi dan finishing pomade.",
+          image_url: "/images/testimonial-4.jpg",
+          before_image_url: null,
+          service_id: linkedServiceId,
+          is_featured: false,
+          is_active: true,
+        },
+        {
+          title: "Precision Beard & Razor Detail",
+          category: "Studio",
+          style_notes: "Sesi cukur detail kursi tunggal di Belimbing Padang bersama Khibran Hawari.",
+          image_url: "/images/layanan-barber-monochrome.jpg",
+          before_image_url: null,
+          service_id: linkedServiceId,
+          is_featured: true,
+          is_active: true,
+        },
+        {
+          title: "Dark Studio Profile Trim",
+          category: "Studio",
+          style_notes: "Sesi konsultasi gaya sebelum pencukuran agar proporsi wajah pas.",
+          image_url: "/images/hero-barber-default.jpg",
+          before_image_url: null,
+          service_id: linkedServiceId,
+          is_featured: false,
+          is_active: true,
+        },
+      ],
+    });
+  }
+
+  const existingTestimonialsCount = await prisma.testimonial.count();
+  if (existingTestimonialsCount === 0) {
+    await prisma.testimonial.createMany({
+      data: [
+        {
+          author_name: "Rifqi Pratama",
+          service_name: "Skin Fade + Beard",
+          headline: "Transisi Fade-nya Super Bersih",
+          quote:
+            "Datang tanpa harus nunggu lama karena slot sudah terkunci via booking. Bagian samping skin fade rapi, detail hairline presisi, dan suasana kursinya tenang.",
+          rating: 5,
+          avatar_url: "/images/testimonial-1.jpg",
+          is_approved: true,
+          is_featured: true,
+        },
+        {
+          author_name: "Arif Maulana",
+          service_name: "Haircut Reguler",
+          headline: "Konsultasi Gaya Sebelum Eksekusi",
+          quote:
+            "Khibran benar-benar memperhatikan bentuk kepala dan arah tumbuh rambut sebelum mulai menggunting. Hasilnya tahan rapi bahkan setelah dua minggu tumbuh.",
+          rating: 5,
+          avatar_url: "/images/testimonial-2.jpg",
+          is_approved: true,
+          is_featured: true,
+        },
+        {
+          author_name: "Fajar Hidayat",
+          service_name: "Beard Grooming",
+          headline: "Pengalaman Cukur Paling Teratur",
+          quote:
+            "Sistem reservasi online langsung terhubung ke jadwal kursi tunggal. Tidak ada antrean menumpuk, handuk hangat dan grooming jenggot terasa sangat proper.",
+          rating: 5,
+          avatar_url: "/images/testimonial-3.jpg",
+          is_approved: true,
+          is_featured: true,
+        },
+        {
+          author_name: "Bagas Wijaya",
+          service_name: "Haircut + Hair Wash",
+          headline: "Selesai Rapi Tanpa Drama",
+          quote:
+            "Lokasi nyaman di Belimbing, booking lewat HP cepat dan pembayaran QRIS langsung terkonfirmasi. Favorit baru untuk potong rambut rutin tiap bulan.",
+          rating: 5,
+          avatar_url: "/images/testimonial-4.jpg",
+          is_approved: true,
+          is_featured: true,
+        },
+      ],
+    });
+  }
+
+  const existingFaqsCount = await prisma.faqItem.count();
+  if (existingFaqsCount === 0) {
+    await prisma.faqItem.createMany({
+      data: [
+        {
+          question:
+            "Bagaimana jika saya memesan layanan 2 jam sebelum jam istirahat sholat?",
+          answer:
+            "Sistem tetap mengizinkan (misal Cat Rambut atau Smoothing mulai jam 11:00). Pengerjaan dijeda saat istirahat sholat Zuhur (12:00) dan langsung dilanjutkan pada slot aktif 13:00 tanpa bentrok dengan pelanggan lain.",
+          sort_order: 1,
+          is_active: true,
+        },
+        {
+          question: "Apakah slot terakhir jam 21:00 bisa untuk semua layanan?",
+          answer:
+            "Bisa. Slot 21:00 adalah sesi terakhir yang bebas untuk layanan apa pun—pelanggan tetap dilayani hingga tuntas tanpa diburu-buru.",
+          sort_order: 2,
+          is_active: true,
+        },
+        {
+          question:
+            "Apakah produk hair care bisa dibeli online untuk dikirim kurir?",
+          answer:
+            "Tidak. Katalog produk hair care (pomade, clay, hair powder, tonic, vitamin) hanya dipesan sebagai tambahan sesi booking atau dibeli langsung di toko dan diserahkan di tempat setelah cukur.",
+          sort_order: 3,
+          is_active: true,
+        },
+        {
+          question:
+            "Berapa lama batas waktu upload bukti transfer & aturan reschedule?",
+          answer:
+            "Untuk metode Transfer/QRIS, batas unggah bukti pembayaran adalah 60 menit sebelum slot otomatis dibuka kembali. Pelanggan dapat reschedule mandiri minimal 1 jam sebelum jadwal kedatangan.",
+          sort_order: 4,
+          is_active: true,
+        },
+        {
+          question: "Mengapa hanya ada 1 kursi dan wajib datang tepat waktu?",
+          answer:
+            "Eigib dikelola secara solo langsung oleh Khibran Hawari untuk menjaga konsistensi kualitas setiap potongan. Satu slot berarti satu kursi eksklusif khusus untuk Anda tanpa antrean fisik.",
+          sort_order: 5,
+          is_active: true,
+        },
+      ],
+    });
+  }
+
   console.log("Seed database Eigib Barbershop selesai.");
 }
 
