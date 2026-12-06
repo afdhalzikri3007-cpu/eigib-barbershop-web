@@ -1,11 +1,12 @@
 "use client";
 
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { ChevronDown, LogOut } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
+import { LogoutConfirmModal } from "@/components/LogoutConfirmModal";
 
 interface AuthUser {
   id: number;
@@ -14,44 +15,327 @@ interface AuthUser {
   role: "CUSTOMER" | "OWNER";
 }
 
-/** 64x64px Emblem Kotak Oranye #ff6200 dengan Cutout Huruf "E" Tajam (100% gaya Brass Hands) */
+/**
+ * 64x64px Emblem Kotak Oranye #ff6200 dengan Cutout Huruf "E" Tajam:
+ * Sintesis referensi Elias Ward (3D perspective flip), Brass Hands (diagonal hatch + industrial plate),
+ * Elian Kent / DG Cinema (corner + crosshairs + optical scan beam + shockwave click burst).
+ */
 function BrassEigibEmblem({ size = 64 }: { size?: number }) {
+  const shouldReduce = useReducedMotion();
+  const [hovered, setHovered] = useState(false);
+  const [clickPulses, setClickPulses] = useState<number[]>([]);
+
+  function triggerClickPulse() {
+    if (shouldReduce) return;
+    const id = Date.now() + Math.random();
+    setClickPulses((prev) => [...prev.slice(-2), id]);
+    setTimeout(() => {
+      setClickPulses((prev) => prev.filter((item) => item !== id));
+    }, 520);
+  }
+
   return (
-    <div
-      style={{ width: size, height: size }}
-      className="flex shrink-0 items-center justify-center bg-[#ff6200]"
+    <motion.div
+      style={{ width: size, height: size, perspective: 600 }}
+      onHoverStart={() => setHovered(true)}
+      onHoverEnd={() => setHovered(false)}
+      onPointerDown={triggerClickPulse}
+      whileTap={shouldReduce ? undefined : { scale: 0.9, rotate: -3 }}
+      transition={{ type: "spring", stiffness: 460, damping: 24 }}
+      className="group/emblem relative flex shrink-0 items-center justify-center select-none"
     >
-      <svg
-        viewBox="0 0 64 64"
-        className="h-full w-full"
-        fill="none"
-        xmlns="http://www.w3.org/2000/svg"
+      {/* Shockwave Expanding Square Frame on Click */}
+      <AnimatePresence>
+        {clickPulses.map((id) => (
+          <motion.span
+            key={id}
+            aria-hidden="true"
+            initial={{ opacity: 0.9, scale: 1 }}
+            animate={{ opacity: 0, scale: 1.48 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.48, ease: [0.22, 1, 0.36, 1] }}
+            className="pointer-events-none absolute inset-0 z-30 border-2 border-[#ff6200] shadow-[0_0_16px_rgba(255,98,0,0.55)]"
+          />
+        ))}
+      </AnimatePresence>
+
+      {/* 4 Viewfinder '+' Crosshairs (auto-play rhythmic pulse + hover lock highlight) */}
+      <motion.span
         aria-hidden="true"
+        animate={
+          shouldReduce
+            ? { opacity: hovered ? 1 : 0 }
+            : hovered
+            ? { opacity: 1, scale: 1.25, rotate: 90 }
+            : { opacity: [0.2, 0.85, 0.2], scale: [0.85, 1.1, 0.85], rotate: [0, 45, 0] }
+        }
+        transition={
+          hovered
+            ? { duration: 0.2 }
+            : { duration: 3.4, repeat: Infinity, ease: "easeInOut" }
+        }
+        className={`pointer-events-none absolute -top-1.5 -left-1.5 z-30 font-mono-tech text-[10px] leading-none ${
+          hovered ? "text-[#ffffe3]" : "text-[#ff6200]"
+        }`}
       >
-        {/* Blocky industrial stenciled "E" cutout ala Brass Hands emblem */}
-        <path
-          d="M16 14H48L44.5 23.5H27.5V28H42.5L40 36H27.5V40.5H48L44.5 50H16V14Z"
-          fill="#141416"
-        />
-      </svg>
-    </div>
+        +
+      </motion.span>
+      <motion.span
+        aria-hidden="true"
+        animate={
+          shouldReduce
+            ? { opacity: hovered ? 1 : 0 }
+            : hovered
+            ? { opacity: 1, scale: 1.25, rotate: 90 }
+            : { opacity: [0.2, 0.85, 0.2], scale: [0.85, 1.1, 0.85], rotate: [0, -45, 0] }
+        }
+        transition={
+          hovered
+            ? { duration: 0.2 }
+            : { duration: 3.4, delay: 0.4, repeat: Infinity, ease: "easeInOut" }
+        }
+        className={`pointer-events-none absolute -top-1.5 -right-1.5 z-30 font-mono-tech text-[10px] leading-none ${
+          hovered ? "text-[#ffffe3]" : "text-[#ff6200]"
+        }`}
+      >
+        +
+      </motion.span>
+      <motion.span
+        aria-hidden="true"
+        animate={
+          shouldReduce
+            ? { opacity: hovered ? 1 : 0 }
+            : hovered
+            ? { opacity: 1, scale: 1.25, rotate: 90 }
+            : { opacity: [0.2, 0.85, 0.2], scale: [0.85, 1.1, 0.85], rotate: [0, -45, 0] }
+        }
+        transition={
+          hovered
+            ? { duration: 0.2 }
+            : { duration: 3.4, delay: 0.8, repeat: Infinity, ease: "easeInOut" }
+        }
+        className={`pointer-events-none absolute -bottom-1.5 -left-1.5 z-30 font-mono-tech text-[10px] leading-none ${
+          hovered ? "text-[#ffffe3]" : "text-[#ff6200]"
+        }`}
+      >
+        +
+      </motion.span>
+      <motion.span
+        aria-hidden="true"
+        animate={
+          shouldReduce
+            ? { opacity: hovered ? 1 : 0 }
+            : hovered
+            ? { opacity: 1, scale: 1.25, rotate: 90 }
+            : { opacity: [0.2, 0.85, 0.2], scale: [0.85, 1.1, 0.85], rotate: [0, 45, 0] }
+        }
+        transition={
+          hovered
+            ? { duration: 0.2 }
+            : { duration: 3.4, delay: 1.2, repeat: Infinity, ease: "easeInOut" }
+        }
+        className={`pointer-events-none absolute -bottom-1.5 -right-1.5 z-30 font-mono-tech text-[10px] leading-none ${
+          hovered ? "text-[#ffffe3]" : "text-[#ff6200]"
+        }`}
+      >
+        +
+      </motion.span>
+
+      {/* Auto-Play Gentle 3D Orbital Tilt + Periodic Peek & Hover Cube-Flip */}
+      <motion.div
+        animate={
+          shouldReduce
+            ? undefined
+            : hovered
+            ? { rotateX: -90, rotateY: 0 }
+            : {
+                rotateX: [0, 6, 0, -90, -90, 0],
+                rotateY: [0, -9, 9, 0, 0, 0],
+              }
+        }
+        transition={
+          hovered
+            ? { duration: 0.36, ease: [0.22, 1, 0.36, 1] }
+            : {
+                duration: 6.4,
+                times: [0, 0.22, 0.45, 0.62, 0.82, 1],
+                repeat: Infinity,
+                ease: [0.22, 1, 0.36, 1],
+              }
+        }
+        style={{ transformStyle: "preserve-3d" }}
+        className="relative h-full w-full"
+      >
+        {/* Front Face: Iconic Orange #ff6200 + Dark Stencil E + Auto-Play Optical Glint */}
+        <div
+          style={{
+            transform: `rotateX(0deg) translateZ(${size / 2}px)`,
+            backfaceVisibility: "hidden",
+            WebkitBackfaceVisibility: "hidden",
+          }}
+          className="absolute inset-0 flex items-center justify-center overflow-hidden bg-[#ff6200]"
+        >
+          {/* Continuous Diagonal Specular Glint Sweep */}
+          {!shouldReduce && (
+            <motion.span
+              aria-hidden="true"
+              animate={{ x: ["-140%", "180%"] }}
+              transition={{
+                duration: 2.8,
+                repeat: Infinity,
+                repeatDelay: 1.6,
+                ease: [0.22, 1, 0.36, 1],
+              }}
+              className="pointer-events-none absolute inset-y-0 w-5 -skew-x-12 bg-gradient-to-r from-transparent via-[#ffffe3]/45 to-transparent"
+            />
+          )}
+          <svg
+            viewBox="0 0 64 64"
+            className="relative z-10 h-full w-full"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+            aria-hidden="true"
+          >
+            <path
+              d="M16 14H48L44.5 23.5H27.5V28H42.5L40 36H27.5V40.5H48L44.5 50H16V14Z"
+              fill="#141416"
+            />
+          </svg>
+        </div>
+
+        {/* Top / Hover Reveal Face: Dark Carbon + Diagonal Hatch + Glowing Orange E + Scan Glint */}
+        <div
+          style={{
+            transform: `rotateX(90deg) translateZ(${size / 2}px)`,
+            backfaceVisibility: "hidden",
+            WebkitBackfaceVisibility: "hidden",
+            backgroundImage:
+              "repeating-linear-gradient(135deg, rgba(255,98,0,0.18) 0px, rgba(255,98,0,0.18) 1.5px, transparent 1.5px, transparent 4px)",
+          }}
+          className="absolute inset-0 flex items-center justify-center overflow-hidden border border-[#ff6200] bg-[#141416]"
+        >
+          {/* Optical Scan Glint sweep */}
+          <motion.span
+            aria-hidden="true"
+            animate={
+              hovered && !shouldReduce
+                ? { x: ["-120%", "140%"] }
+                : { x: "-120%" }
+            }
+            transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
+            className="pointer-events-none absolute inset-y-0 w-4 -skew-x-12 bg-gradient-to-r from-transparent via-[#ffffe3]/45 to-transparent"
+          />
+
+          <svg
+            viewBox="0 0 64 64"
+            className="relative z-10 h-full w-full drop-shadow-[0_0_8px_rgba(255,98,0,0.45)]"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+            aria-hidden="true"
+          >
+            <path
+              d="M16 14H48L44.5 23.5H27.5V28H42.5L40 36H27.5V40.5H48L44.5 50H16V14Z"
+              fill="#ff6200"
+            />
+          </svg>
+        </div>
+      </motion.div>
+    </motion.div>
   );
 }
 
-/** Wordmark Bertumpuk 2 Baris ("EIGIB / BARBER") ala Brass Hands lockup */
+/** Wordmark Bertumpuk 2 Baris ("EIGIB / BARBER") dengan Rolling Kinetic Hover & Optical Click Flash */
 function BrassEigibWordmark() {
+  const shouldReduce = useReducedMotion();
+  const [hovered, setHovered] = useState(false);
+  const [clickPulses, setClickPulses] = useState<number[]>([]);
+
+  function triggerPulse() {
+    if (shouldReduce) return;
+    const id = Date.now() + Math.random();
+    setClickPulses((prev) => [...prev.slice(-2), id]);
+    setTimeout(() => {
+      setClickPulses((prev) => prev.filter((item) => item !== id));
+    }, 460);
+  }
+
   return (
-    <div
-      className="flex h-[56px] xl:h-[64px] flex-col justify-center font-fc-condensed text-[28px] xl:text-[32px] leading-[0.84] tracking-[0.02em] text-[#d3d8dc] uppercase select-none"
+    <motion.div
+      onHoverStart={() => setHovered(true)}
+      onHoverEnd={() => setHovered(false)}
+      onPointerDown={triggerPulse}
+      whileTap={shouldReduce ? undefined : { scale: 0.93, x: 2 }}
+      transition={{ type: "spring", stiffness: 520, damping: 24 }}
+      className="group/word relative flex h-[56px] xl:h-[64px] flex-col justify-center font-fc-condensed text-[28px] xl:text-[32px] leading-[0.84] tracking-[0.02em] text-[#d3d8dc] uppercase select-none"
       aria-label="Eigib Barbershop"
     >
-      <span>EIGIB</span>
-      <span>BARBER</span>
-    </div>
+      {/* Click glow pulse outline */}
+      <AnimatePresence>
+        {clickPulses.map((id) => (
+          <motion.span
+            key={id}
+            aria-hidden="true"
+            initial={{ opacity: 0.85, scale: 0.96 }}
+            animate={{ opacity: 0, scale: 1.18 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
+            className="pointer-events-none -inset-x-2 -inset-y-0.5 absolute border border-dashed border-[#ff6200]"
+          />
+        ))}
+      </AnimatePresence>
+
+      {/* Line 1: EIGIB */}
+      <span className="relative block overflow-hidden">
+        <span
+          className={`block transition-transform duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+            hovered ? "-translate-y-full" : "translate-y-0"
+          }`}
+        >
+          EIGIB
+        </span>
+        <span
+          aria-hidden="true"
+          className={`absolute inset-0 block text-[#ff6200] transition-transform duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+            hovered ? "translate-y-0" : "translate-y-full"
+          }`}
+        >
+          EIGIB
+        </span>
+      </span>
+
+      {/* Line 2: BARBER (staggered 45ms) */}
+      <span className="relative block overflow-hidden">
+        <span
+          style={{ transitionDelay: "45ms" }}
+          className={`block transition-transform duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+            hovered ? "-translate-y-full" : "translate-y-0"
+          }`}
+        >
+          BARBER
+        </span>
+        <span
+          aria-hidden="true"
+          style={{ transitionDelay: "45ms" }}
+          className={`absolute inset-0 block text-[#ffffe3] transition-transform duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+            hovered ? "translate-y-0" : "translate-y-full"
+          }`}
+        >
+          BARBER
+        </span>
+      </span>
+
+      {/* Animated dashed bottom accent */}
+      <span
+        aria-hidden="true"
+        className={`pointer-events-none mt-1 block h-[1.5px] w-full origin-left bg-[#ff6200] transition-transform duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          hovered ? "scale-x-100" : "scale-x-0"
+        }`}
+      />
+    </motion.div>
   );
 }
 
-/** 4 Corner L-Brackets + Animated Diagonal Stripe Hatch CTA Button (100% Brass Hands CTA) */
+/** 4 Corner L-Brackets + Animated Diagonal Stripe Hatch CTA Button + Mechanical Click Shockwave (Brass Hands CTA) */
 function BrassTacticalCta({
   href = "/booking",
   label = "PESAN JADWAL",
@@ -63,59 +347,110 @@ function BrassTacticalCta({
   fullWidth?: boolean;
   onClick?: () => void;
 }) {
+  const shouldReduce = useReducedMotion();
+  const [clickPulses, setClickPulses] = useState<number[]>([]);
+
+  function triggerPulse() {
+    if (shouldReduce) return;
+    const id = Date.now() + Math.random();
+    setClickPulses((prev) => [...prev.slice(-2), id]);
+    setTimeout(() => {
+      setClickPulses((prev) => prev.filter((item) => item !== id));
+    }, 520);
+  }
+
   return (
-    <Link
-      href={href}
-      onClick={onClick}
-      className={`bh-cta-btn relative flex items-center justify-center overflow-hidden bg-[#ff781e]/24 transition-colors duration-300 press-tactile ${
-        fullWidth ? "w-full h-[72px]" : "w-[193px] h-[64px] xl:h-[72px] px-[22px]"
-      }`}
+    <motion.div
+      whileTap={shouldReduce ? undefined : { scale: 0.94 }}
+      transition={{ type: "spring", stiffness: 520, damping: 26 }}
+      className={`relative ${fullWidth ? "w-full" : "inline-block"}`}
     >
-      {/* Animated 135deg Diagonal Hatch Background Layer */}
-      <span
-        aria-hidden="true"
-        className="bh-cta-stripes pointer-events-none absolute inset-0 z-0 transition-opacity duration-200"
-      />
+      {/* Expanding Mechanical Shockwave Outline on Click */}
+      <AnimatePresence>
+        {clickPulses.map((id) => (
+          <motion.span
+            key={id}
+            aria-hidden="true"
+            initial={{ opacity: 0.95, scale: 1 }}
+            animate={{ opacity: 0, scale: 1.18 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+            className="pointer-events-none absolute inset-0 z-30 border-2 border-[#ff6200] shadow-[0_0_20px_rgba(255,98,0,0.6)]"
+          />
+        ))}
+      </AnimatePresence>
 
-      {/* 4 Sudut L-Bracket SVGs (10x10px, #ff781e) */}
-      <svg
-        viewBox="0 0 10 10"
-        className="pointer-events-none absolute top-0 left-0 z-10 h-2.5 w-2.5 text-[#ff781e]"
-        fill="currentColor"
-        aria-hidden="true"
+      <Link
+        href={href}
+        onPointerDown={triggerPulse}
+        onClick={onClick}
+        data-cursor="cta"
+        data-cursor-label="BOOK ↗"
+        className={`bh-cta-btn relative flex items-center justify-center overflow-hidden bg-[#ff781e]/24 transition-colors duration-300 ${
+          fullWidth ? "w-full h-[72px]" : "w-[193px] h-[64px] xl:h-[72px] px-[22px]"
+        }`}
       >
-        <path d="M0 0H10V1.5H1.5V10H0V0Z" />
-      </svg>
-      <svg
-        viewBox="0 0 10 10"
-        className="pointer-events-none absolute top-0 right-0 z-10 h-2.5 w-2.5 text-[#ff781e]"
-        fill="currentColor"
-        aria-hidden="true"
-      >
-        <path d="M10 0V10H8.5V1.5H0V0H10Z" />
-      </svg>
-      <svg
-        viewBox="0 0 10 10"
-        className="pointer-events-none absolute bottom-0 left-0 z-10 h-2.5 w-2.5 text-[#ff781e]"
-        fill="currentColor"
-        aria-hidden="true"
-      >
-        <path d="M0 10V0H1.5V8.5H10V10H0Z" />
-      </svg>
-      <svg
-        viewBox="0 0 10 10"
-        className="pointer-events-none absolute bottom-0 right-0 z-10 h-2.5 w-2.5 text-[#ff781e]"
-        fill="currentColor"
-        aria-hidden="true"
-      >
-        <path d="M10 10H0V8.5H8.5V0H10V10Z" />
-      </svg>
+        {/* High-energy interior orange flash pulse on click */}
+        <AnimatePresence>
+          {clickPulses.map((id) => (
+            <motion.span
+              key={`flash-${id}`}
+              aria-hidden="true"
+              initial={{ opacity: 0.65 }}
+              animate={{ opacity: 0 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.38, ease: "easeOut" }}
+              className="pointer-events-none absolute inset-0 z-10 bg-[#ff6200]"
+            />
+          ))}
+        </AnimatePresence>
 
-      {/* Button Text */}
-      <span className="bh-cta-label relative z-20 font-construct-mono text-[15px] tracking-[-0.02em] text-[#ff7235] uppercase whitespace-nowrap transition-colors duration-200">
-        {label}
-      </span>
-    </Link>
+        {/* Animated 135deg Diagonal Hatch Background Layer */}
+        <span
+          aria-hidden="true"
+          className="bh-cta-stripes pointer-events-none absolute inset-0 z-0 transition-opacity duration-200"
+        />
+
+        {/* 4 Sudut L-Bracket SVGs (10x10px, #ff781e) */}
+        <svg
+          viewBox="0 0 10 10"
+          className="pointer-events-none absolute top-0 left-0 z-10 h-2.5 w-2.5 text-[#ff781e] transition-transform duration-150 group-active:translate-x-0.5 group-active:translate-y-0.5"
+          fill="currentColor"
+          aria-hidden="true"
+        >
+          <path d="M0 0H10V1.5H1.5V10H0V0Z" />
+        </svg>
+        <svg
+          viewBox="0 0 10 10"
+          className="pointer-events-none absolute top-0 right-0 z-10 h-2.5 w-2.5 text-[#ff781e] transition-transform duration-150 group-active:-translate-x-0.5 group-active:translate-y-0.5"
+          fill="currentColor"
+          aria-hidden="true"
+        >
+          <path d="M10 0V10H8.5V1.5H0V0H10Z" />
+        </svg>
+        <svg
+          viewBox="0 0 10 10"
+          className="pointer-events-none absolute bottom-0 left-0 z-10 h-2.5 w-2.5 text-[#ff781e] transition-transform duration-150 group-active:translate-x-0.5 group-active:-translate-y-0.5"
+          fill="currentColor"
+          aria-hidden="true"
+        >
+          <path d="M0 10V0H1.5V8.5H10V10H0Z" />
+        </svg>
+        <svg
+          viewBox="0 0 10 10"
+          className="pointer-events-none absolute bottom-0 right-0 z-10 h-2.5 w-2.5 text-[#ff781e] transition-transform duration-150 group-active:-translate-x-0.5 group-active:-translate-y-0.5"
+          fill="currentColor"
+          aria-hidden="true"
+        >
+          <path d="M10 10H0V8.5H8.5V0H10V10Z" />
+        </svg>
+
+        {/* Button Text */}
+        <span className="bh-cta-label relative z-20 font-construct-mono text-[15px] tracking-[-0.02em] text-[#ff7235] uppercase whitespace-nowrap transition-colors duration-200">
+          {label}
+        </span>
+      </Link>
+    </motion.div>
   );
 }
 
@@ -156,6 +491,7 @@ function BrassTickerStrip() {
 const DROPDOWN_SERVICES = [
   { label: "CUKUR RAMBUT", href: "/#layanan" },
   { label: "HAIR TREATMENT", href: "/#layanan" },
+  { label: "CUT GALLERY", href: "/gallery" },
   { label: "KATALOG PRODUK", href: "/#produk" },
   { label: "TIKET RESERVASI", href: "/reservations" },
 ];
@@ -167,6 +503,7 @@ export function Navbar() {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [mobileSubOpen, setMobileSubOpen] = useState(true);
+  const [logoutModalOpen, setLogoutModalOpen] = useState(false);
   const [wibTime, setWibTime] = useState("--:--");
   const closeTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
@@ -244,6 +581,7 @@ export function Navbar() {
     try {
       await fetch("/api/auth/logout", { method: "POST" });
       setUser(null);
+      setLogoutModalOpen(false);
       setDrawerOpen(false);
       setDropdownOpen(false);
       toast.success("Berhasil keluar dari akun.");
@@ -278,14 +616,25 @@ export function Navbar() {
         <div className="hidden xl:grid h-full w-full grid-cols-12 items-center gap-5 2xl:gap-10 px-5 2xl:px-10">
           {/* Col 1–2: 64x64 Orange Square Emblem */}
           <div className="col-span-2 flex items-center">
-            <Link href="/" aria-label="Beranda Eigib Barbershop" className="press-tactile">
+            <Link
+              href="/"
+              aria-label="Beranda Eigib Barbershop"
+              data-cursor="cta"
+              data-cursor-label="HOME"
+              className="inline-block press-tactile"
+            >
               <BrassEigibEmblem size={64} />
             </Link>
           </div>
 
           {/* Col 3–6: Wordmark + 3-Line Telemetry Stack */}
           <div className="col-span-4 flex items-center gap-7 2xl:gap-12">
-            <Link href="/" className="shrink-0">
+            <Link
+              href="/"
+              data-cursor="cta"
+              data-cursor-label="HOME"
+              className="shrink-0"
+            >
               <BrassEigibWordmark />
             </Link>
             <div className="font-construct-mono text-[12.5px] 2xl:text-[15px] leading-[1.52] text-[#c4c9cd] uppercase whitespace-nowrap">
@@ -373,6 +722,28 @@ export function Navbar() {
                 </AnimatePresence>
               </div>
 
+              {/* GALLERY dengan [ GALLERY ] Bracket Hover */}
+              <Link
+                href="/gallery"
+                data-cursor="cta"
+                data-cursor-label="GALLERY"
+                className="bh-link-brackets relative inline-flex items-center whitespace-nowrap press-tactile"
+              >
+                <span
+                  aria-hidden="true"
+                  className="bh-bracket pointer-events-none absolute right-full top-0 pr-0.5 opacity-0 transition-opacity duration-150"
+                >
+                  [
+                </span>
+                <span>GALLERY</span>
+                <span
+                  aria-hidden="true"
+                  className="bh-bracket pointer-events-none absolute left-full top-0 pl-0.5 opacity-0 transition-opacity duration-150"
+                >
+                  ]
+                </span>
+              </Link>
+
               {/* PRODUK dengan [ PRODUK ] Bracket Hover */}
               <Link
                 href="/#produk"
@@ -420,10 +791,12 @@ export function Navbar() {
                 {user && (
                   <button
                     type="button"
-                    onClick={handleLogout}
+                    onClick={() => setLogoutModalOpen(true)}
                     title="Keluar akun"
                     aria-label="Keluar akun"
-                    className="text-[#c4c9cd] transition-colors hover:text-[#ff6200]"
+                    data-cursor="cta"
+                    data-cursor-label="KELUAR"
+                    className="flex h-8 w-8 items-center justify-center border border-transparent text-[#c4c9cd] transition-all duration-150 hover:border-[#ea301f]/60 hover:bg-[#ea301f]/15 hover:text-[#ea301f] press-tactile"
                   >
                     <LogOut className="h-3.5 w-3.5" />
                   </button>
@@ -448,10 +821,20 @@ export function Navbar() {
         {/* TABLET HEADER (768px – 1279px) */}
         <div className="hidden md:flex xl:hidden h-full w-full items-center justify-between gap-6 px-5">
           <div className="flex items-center gap-6">
-            <Link href="/" aria-label="Beranda Eigib Barbershop" className="press-tactile">
+            <Link
+              href="/"
+              aria-label="Beranda Eigib Barbershop"
+              data-cursor="cta"
+              data-cursor-label="HOME"
+              className="inline-block press-tactile"
+            >
               <BrassEigibEmblem size={64} />
             </Link>
-            <Link href="/">
+            <Link
+              href="/"
+              data-cursor="cta"
+              data-cursor-label="HOME"
+            >
               <BrassEigibWordmark />
             </Link>
           </div>
@@ -583,6 +966,14 @@ export function Navbar() {
                 </div>
 
                 <Link
+                  href="/gallery"
+                  onClick={() => setDrawerOpen(false)}
+                  className="flex h-[64px] items-center justify-between border-b border-[#c4c9cd]/40 text-[16px] text-[#ff6200]"
+                >
+                  <span>GALLERY &amp; PORTOFOLIO</span>
+                </Link>
+
+                <Link
                   href="/#produk"
                   onClick={() => setDrawerOpen(false)}
                   className="flex h-[64px] items-center justify-between border-b border-[#c4c9cd]/40 text-[16px] text-[#ff6200]"
@@ -611,8 +1002,8 @@ export function Navbar() {
                 {user ? (
                   <button
                     type="button"
-                    onClick={handleLogout}
-                    className="flex h-[64px] w-full items-center justify-between border-b border-[#c4c9cd]/40 text-[16px] text-[#c4c9cd] hover:text-[#ff6200]"
+                    onClick={() => setLogoutModalOpen(true)}
+                    className="flex h-[64px] w-full items-center justify-between border-b border-[#c4c9cd]/40 text-[16px] text-[#c4c9cd] transition-colors hover:text-[#ea301f]"
                   >
                     <span>KELUAR ({user.name})</span>
                     <LogOut className="h-4 w-4" />
@@ -650,6 +1041,14 @@ export function Navbar() {
           </motion.div>
         )}
       </AnimatePresence>
+
+      <LogoutConfirmModal
+        open={logoutModalOpen}
+        onClose={() => setLogoutModalOpen(false)}
+        onConfirm={handleLogout}
+        userName={user?.name}
+        variant="brass"
+      />
     </header>
   );
 }

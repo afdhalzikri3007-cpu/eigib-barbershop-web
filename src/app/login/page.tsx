@@ -3,13 +3,15 @@
 import { motion } from "motion/react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { ArrowRight, Lock, User } from "lucide-react";
+import { CornerRightDown, Eye, EyeOff, Lock, User } from "lucide-react";
 import { Suspense, useState } from "react";
 import { toast } from "sonner";
+import { AuthInteractiveBackdrop } from "@/components/AuthInteractiveBackdrop";
+import { LeftToRightScanButton } from "@/components/CyberButtons";
+import { KineticInput } from "@/components/KineticTypingField";
 import {
   ParallaxExposureRuler,
   RevealBlock,
-  ScrollHairline,
   ViewfinderCrosshairs,
 } from "@/components/MotionPrimitives";
 
@@ -20,7 +22,12 @@ function LoginFormContent() {
 
   const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
+
+  const filledSteps =
+    (identifier.trim().length >= 2 ? 1 : 0) + (password.length >= 6 ? 1 : 0);
+  const progressPercent = Math.round((filledSteps / 2) * 100);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -52,96 +59,154 @@ function LoginFormContent() {
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 14 }}
+      initial={{ opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.3, ease: [0.23, 1, 0.32, 1] }}
-      className="viewfinder-hover dg-glow-hover relative w-full max-w-md border border-[#ffffe3]/20 bg-[#111111] p-6 sm:p-8 transition-colors duration-200 hover:border-[#ffffe3]/40"
+      transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
+      className="w-full max-w-[500px]"
     >
-      <ViewfinderCrosshairs />
-
-      <ParallaxExposureRuler label="AUTH // ACCESS" className="mb-5" />
-
-      <div className="pb-5">
-        <span className="font-mono-tech text-[11px] uppercase tracking-[0.18em] text-[#ea301f]">
-          Autentikasi Akun
+      {/* Top Kala Studio Metadata Bar + Red Callout */}
+      <div className="mb-2.5 flex items-end justify-between px-1">
+        <span className="font-mono-tech text-[11px] tracking-[0.08em] text-[#767676]">
+          <span className="text-[#dfdfdf]">Eigib Studio</span> · Belimbing, Padang
         </span>
-        <h1 className="mt-2 font-display text-3xl font-bold tracking-[-0.03em] text-[#ffffe3] uppercase">
-          Masuk ke Eigib
-        </h1>
-        <p className="mt-1.5 text-sm text-[#a3a3a3]">
-          Masuk untuk memesan kursi cukur, melihat tiket, atau mengakses dashboard Owner.
-        </p>
+        <span className="inline-flex items-center gap-1 font-mono-tech text-[11px] text-[#EB0004] select-none">
+          <span>Access</span>
+          <CornerRightDown className="h-3.5 w-3.5 translate-y-1" />
+        </span>
       </div>
-      <ScrollHairline color="bg-[#ffffe3]/15" />
 
-      <form onSubmit={handleSubmit} className="mt-6 space-y-4">
-        <RevealBlock delay={0.04}>
-          <label className="mb-1.5 block font-mono-tech text-xs uppercase text-[#a3a3a3]">
-            Email atau Username
-          </label>
-          <div className="relative">
-            <User className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#a3a3a3]" />
-            <input
+      {/* Main Kala Dashed Container + DG Viewfinder Crosshairs */}
+      <div className="viewfinder-hover dg-glow-hover relative border border-dashed border-[#767676] bg-black/95 p-6 sm:p-8 backdrop-blur-[2px] transition-colors duration-200 hover:border-[#dfdfdf]/60">
+        <ViewfinderCrosshairs />
+
+        <ParallaxExposureRuler label="AUTH // ACCESS" className="mb-5" />
+
+        <div className="border-b border-dashed border-[#767676]/50 pb-5">
+          <span className="font-mono-tech text-[11px] uppercase tracking-[0.18em] text-[#EB0004]">
+            [ 01 // AUTENTIKASI AKUN ]
+          </span>
+          <h1 className="mt-2 font-display text-3xl sm:text-4xl font-bold tracking-[-0.03em] text-[#dfdfdf] uppercase">
+            Masuk ke{" "}
+            <span className="font-editorial-italic font-semibold lowercase text-[#ff6200]">
+              eigib
+            </span>
+          </h1>
+          <p className="mt-2 font-mono-tech text-xs leading-relaxed text-[#767676]">
+            Masuk untuk memesan kursi cukur, melihat tiket digital, atau mengakses portal Owner.
+          </p>
+        </div>
+
+        <form onSubmit={handleSubmit} className="mt-7 space-y-7">
+          <RevealBlock delay={0.04}>
+            <label
+              htmlFor="login-identifier"
+              className="block font-mono-tech text-xs sm:text-[13px] tracking-[0.03em] text-[#dfdfdf]"
+            >
+              Email atau Username <span className="text-[#EB0004]">*</span>
+            </label>
+            <KineticInput
+              id="login-identifier"
+              variant="crt-typewriter"
+              accent="crimson"
+              maxExpectedLength={36}
+              leftIcon={<User className="h-4 w-4" />}
+              wrapperClassName="mt-1.5"
               type="text"
               required
+              autoComplete="username"
               autoCapitalize="none"
               autoCorrect="off"
               value={identifier}
               onChange={(e) => setIdentifier(e.target.value)}
               placeholder="nama@email.com atau owner"
-              className="min-h-[48px] w-full border border-[#ffffe3]/20 bg-[#09080a] pl-10 pr-4 text-base text-[#ffffe3] placeholder:text-[#737373] focus:border-[#ea301f] focus:outline-none"
+              className="min-h-[46px] w-full rounded-none border-0 border-b border-[#767676] bg-transparent pl-8 pr-12 font-mono-tech text-base text-[#dfdfdf] placeholder:text-[#767676]/55 transition-colors focus:border-[#EB0004] focus:outline-none"
             />
-          </div>
-        </RevealBlock>
+          </RevealBlock>
 
-        <RevealBlock delay={0.08}>
-          <label className="mb-1.5 block font-mono-tech text-xs uppercase text-[#a3a3a3]">
-            Kata Sandi
-          </label>
-          <div className="relative">
-            <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#a3a3a3]" />
-            <input
-              type="password"
+          <RevealBlock delay={0.08}>
+            <label
+              htmlFor="login-password"
+              className="block font-mono-tech text-xs sm:text-[13px] tracking-[0.03em] text-[#dfdfdf]"
+            >
+              Kata Sandi <span className="text-[#EB0004]">*</span>
+            </label>
+            <KineticInput
+              id="login-password"
+              variant="scanner-sweep"
+              accent="crimson"
+              maxExpectedLength={24}
+              leftIcon={<Lock className="h-4 w-4" />}
+              wrapperClassName="mt-1.5"
+              type={showPassword ? "text" : "password"}
               required
+              autoComplete="current-password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="Minimal 8 karakter"
-              className="min-h-[48px] w-full border border-[#ffffe3]/20 bg-[#09080a] pl-10 pr-4 text-base text-[#ffffe3] placeholder:text-[#737373] focus:border-[#ea301f] focus:outline-none"
+              className="min-h-[46px] w-full rounded-none border-0 border-b border-[#767676] bg-transparent pl-8 pr-20 font-mono-tech text-base text-[#dfdfdf] placeholder:text-[#767676]/55 transition-colors focus:border-[#EB0004] focus:outline-none"
+              rightSlot={
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  aria-label={
+                    showPassword ? "Sembunyikan kata sandi" : "Tampilkan kata sandi"
+                  }
+                  aria-pressed={showPassword}
+                  className="absolute right-0 top-1/2 z-10 flex h-11 w-11 -translate-y-1/2 items-center justify-center text-[#767676] transition-colors hover:text-[#EB0004] focus:outline-none press-tactile"
+                >
+                  {showPassword ? (
+                    <EyeOff className="h-4 w-4" />
+                  ) : (
+                    <Eye className="h-4 w-4" />
+                  )}
+                </button>
+              }
             />
-          </div>
-        </RevealBlock>
+          </RevealBlock>
 
-        <RevealBlock delay={0.12}>
-          <motion.button
-            type="submit"
-            disabled={loading}
-            whileTap={{ scale: 0.98 }}
-            data-cursor="cta"
-            data-cursor-label="LOGIN →"
-            className="cta-wipe relative overflow-hidden mt-2 flex min-h-[48px] w-full items-center justify-center gap-2 bg-[#ffffe3] px-5 py-3 font-mono-tech text-xs font-semibold uppercase tracking-wider text-[#09080a] press-tactile disabled:opacity-50"
-          >
-            <span className="cta-wipe-bg absolute inset-0 translate-y-full bg-[#ea301f] transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)]" />
-            <span className="relative z-10 flex items-center gap-2 transition-colors duration-200 hover:text-[#ffffe3]">
-              {loading ? "Memverifikasi..." : "Masuk Sekarang"}
-              <ArrowRight className="h-4 w-4" />
+          {/* Kala Live Progress Needle */}
+          <div className="flex items-center gap-3 pt-1">
+            <span className="font-mono-tech text-[11px] uppercase tracking-[0.1em] text-[#767676] tabular-nums">
+              SIAP {filledSteps}/2
             </span>
-          </motion.button>
-        </RevealBlock>
-      </form>
+            <div className="relative flex h-4 flex-1 items-center">
+              <div className="w-full border-b border-dashed border-[#767676]/60" />
+              <motion.span
+                animate={{ left: `${Math.max(4, Math.min(96, progressPercent))}%` }}
+                transition={{ type: "spring", stiffness: 280, damping: 24 }}
+                aria-hidden="true"
+                className="absolute top-0.5 h-3 w-[3px] -translate-x-1/2 bg-[#EB0004]"
+              />
+            </div>
+          </div>
 
-      <ScrollHairline className="mt-6" color="bg-[#ffffe3]/15" delay={0.14} />
-      <div className="pt-5 text-center font-mono-tech text-xs text-[#a3a3a3]">
-        Belum punya akun pelanggan?{" "}
-        <Link
-          href={redirectTarget ? `/register?redirect=${encodeURIComponent(redirectTarget)}` : "/register"}
-          data-cursor="cta"
-          data-cursor-label="DAFTAR →"
-          className="bh-link-brackets inline-flex items-center gap-0.5 border-b border-[#ea301f] text-[#ffffe3] hover:text-[#ea301f]"
-        >
-          <span className="bh-bracket opacity-0 text-[#ea301f] transition-opacity duration-150">[</span>
-          <span>Daftar Sekarang</span>
-          <span className="bh-bracket opacity-0 text-[#ea301f] transition-opacity duration-150">]</span>
-        </Link>
+          <RevealBlock delay={0.12}>
+            <LeftToRightScanButton
+              idleLabel="Masuk Sekarang"
+              loadingLabel="Memverifikasi..."
+              loading={loading}
+            />
+          </RevealBlock>
+        </form>
+
+        <div className="mt-7 border-t border-dashed border-[#767676]/50 pt-5 text-center font-mono-tech text-xs text-[#767676]">
+          Belum punya akun pelanggan?{" "}
+          <Link
+            href={
+              redirectTarget
+                ? `/register?redirect=${encodeURIComponent(redirectTarget)}`
+                : "/register"
+            }
+            data-cursor="cta"
+            data-cursor-label="DAFTAR →"
+            className="group inline-flex items-center gap-1.5 border-b border-dashed border-[#EB0004] pb-0.5 text-[#dfdfdf] transition-colors hover:text-[#EB0004]"
+          >
+            <span>Daftar Sekarang</span>
+            <span className="text-[#EB0004] transition-transform duration-200 group-hover:translate-x-1">
+              →
+            </span>
+          </Link>
+        </div>
       </div>
     </motion.div>
   );
@@ -149,25 +214,42 @@ function LoginFormContent() {
 
 export default function LoginPage() {
   return (
-    <div className="mx-auto flex min-h-[calc(100dvh-10rem)] max-w-[1600px] flex-col items-center justify-center gap-10 px-4 py-12">
-      <Suspense fallback={<div className="h-96 w-full max-w-md border border-[#ffffe3]/15 bg-[#111111]" />}>
+    <AuthInteractiveBackdrop
+      variant="login"
+      bottomContent={
+        <div className="grid w-full max-w-2xl grid-cols-1 gap-3 border-t border-dashed border-[#767676]/50 pt-6 sm:grid-cols-3">
+          {[
+            { code: "01", title: "1 Kursi Terkunci", desc: "Sinkron dengan tamu walk-in" },
+            { code: "02", title: "Tiket Digital", desc: "Reschedule & upload bukti mudah" },
+            { code: "03", title: "Tanpa Antre", desc: "Datang sesuai slot pilihan Anda" },
+          ].map((item, idx) => (
+            <RevealBlock
+              key={item.code}
+              delay={idx * 0.06}
+              className="mugen-card viewfinder-hover bh-diag-hover group relative overflow-hidden border border-dashed border-[#767676]/60 bg-black/80 p-4 backdrop-blur-md press-tactile"
+            >
+              <ViewfinderCrosshairs />
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-0 top-0 h-[2px] origin-left scale-x-0 bg-[#EB0004] transition-transform duration-200 md:group-hover:scale-x-100"
+              />
+              <span className="font-mono-tech text-[10px] text-[#EB0004]">{item.code}</span>
+              <p className="mt-1 font-display text-sm font-bold text-[#dfdfdf] transition-colors md:group-hover:text-[#EB0004]">
+                {item.title}
+              </p>
+              <p className="mt-0.5 font-mono-tech text-[11px] text-[#767676]">{item.desc}</p>
+            </RevealBlock>
+          ))}
+        </div>
+      }
+    >
+      <Suspense
+        fallback={
+          <div className="h-96 w-full max-w-[500px] border border-dashed border-[#767676] bg-black/90" />
+        }
+      >
         <LoginFormContent />
       </Suspense>
-
-      <div className="grid w-full max-w-2xl grid-cols-1 gap-3 border-t border-[#ffffe3]/15 pt-6 sm:grid-cols-3">
-        {[
-          { code: "01", title: "1 Kursi Terkunci", desc: "Sinkron dengan tamu walk-in" },
-          { code: "02", title: "Tiket Digital", desc: "Reschedule & upload bukti mudah" },
-          { code: "03", title: "Tanpa Antre", desc: "Datang sesuai slot pilihan Anda" },
-        ].map((item, idx) => (
-          <RevealBlock key={item.code} delay={idx * 0.06} className="mugen-card group relative overflow-hidden border border-[#ffffe3]/15 bg-[#111111] p-4">
-            <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[2px] origin-left scale-x-0 bg-[#ea301f] transition-transform duration-200 md:group-hover:scale-x-100" />
-            <span className="font-mono-tech text-[10px] text-[#ea301f]">{item.code}</span>
-            <p className="mt-1 font-display text-sm font-bold text-[#ffffe3] transition-colors md:group-hover:text-[#ea301f]">{item.title}</p>
-            <p className="mt-0.5 text-xs text-[#a3a3a3]">{item.desc}</p>
-          </RevealBlock>
-        ))}
-      </div>
-    </div>
+    </AuthInteractiveBackdrop>
   );
 }
