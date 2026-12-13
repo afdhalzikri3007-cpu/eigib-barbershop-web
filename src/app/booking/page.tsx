@@ -9,8 +9,11 @@ import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "rea
 import { toast } from "sonner";
 import {
   ScrollCounter,
+  ScrollDepthStage,
   ScrollHairline,
   ScrollMorphCard,
+  ScrollMovingSectionBg,
+  ScrollParallaxLayer,
   ViewfinderCrosshairs,
 } from "@/components/MotionPrimitives";
 import { Booking3DBackdrop } from "@/components/Booking3DBackdrop";
@@ -548,9 +551,10 @@ function BookingStudioInner() {
 
   return (
     <Booking3DBackdrop>
-      <div className="mx-auto flex w-full max-w-[1600px] flex-col items-center px-4 sm:px-8 lg:px-12">
-        {/* TOP CENTERED ASTROX HEADER */}
-        <div className="flex flex-col items-center text-center select-none">
+      <ScrollMovingSectionBg watermark="BOOKING" accent="#FF7723" direction={1} />
+      <div className="relative z-10 mx-auto flex w-full max-w-[1600px] flex-col items-center px-4 sm:px-8 lg:px-12">
+        {/* TOP CENTERED ASTROX HEADER WITH SCROLL PARALLAX */}
+        <ScrollParallaxLayer offsetY={[0, -22]} className="flex flex-col items-center text-center select-none">
           <div className="mb-3 flex items-center gap-2">
             <EyebrowScissorsSvg className="h-[16px] sm:h-[18px] lg:h-[20px] w-auto" />
             <span className="font-fc-condensed text-[18px] font-normal uppercase leading-[22px] tracking-[-0.02em] text-[#ffffe3]/85">
@@ -575,7 +579,7 @@ function BookingStudioInner() {
               <span>↗</span>
             </Link>
           )}
-        </div>
+        </ScrollParallaxLayer>
 
         {/* Shop Closed Banner */}
         {shop && !shop.is_open && (
@@ -675,9 +679,10 @@ function BookingStudioInner() {
               <Interactive3DShears />
 
               {/* RIGHT COLUMN: REAL-TIME BOOKING FORM */}
+              <ScrollDepthStage className="z-10 w-full max-w-[660px]">
               <form
                 onSubmit={handleConfirmBooking}
-                className="z-10 flex w-full max-w-[660px] flex-col gap-4"
+                className="flex w-full flex-col gap-4"
               >
                 {/* Row 1: Custom Animated Service & Date Dropdowns */}
                 <div className="relative z-30 grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -996,6 +1001,7 @@ function BookingStudioInner() {
                   </span>
                 </motion.button>
               </form>
+              </ScrollDepthStage>
             </motion.div>
           ) : (
             /* STAGE 2: PAYMENT PROOF UPLOAD (TRANSFER / QRIS) */

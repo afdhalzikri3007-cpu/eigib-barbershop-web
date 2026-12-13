@@ -3,7 +3,7 @@
 import { AnimatePresence, motion, useReducedMotion, useScroll } from "motion/react";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRight, Clock, MapPin, Phone, Plus, Scissors, Sparkles } from "lucide-react";
+import { ArrowUpRight, Clock, MapPin, Phone, Plus, Scissors } from "lucide-react";
 import { useRef, useState } from "react";
 import { AstroxPhilosophySection } from "./AstroxPhilosophySection";
 import {
@@ -12,15 +12,20 @@ import {
 } from "./AstroxTestimonialsSection";
 import { EliasHeroSection } from "./EliasHeroSection";
 import { LinieFaqSection, type PublicFaqItem } from "./LinieFaqSection";
+import { ProductShowcaseSection } from "./ProductShowcaseSection";
 import {
   FannedCard,
   RevealBlock,
   ScrollCounter,
   ScrollHairline,
+  ScrollKineticHeading,
+  ScrollMovingSectionBg,
+  ScrollParallaxLayer,
+  ScrollPortalBreaker,
   ScrollScrubStatement,
+  ScrollVelocitySkew,
   ShowcaseScrollSplit,
   ViewfinderCrosshairs,
-  WaterfallColumn,
 } from "./MotionPrimitives";
 
 export interface PublicServiceItem {
@@ -260,22 +265,23 @@ export function LandingExperience({
         </div>
       </ShowcaseScrollSplit>
 
-      {/* 4. DAFTAR LAYANAN & TARIF (Astrox + Mugen Sticky Header + Kinetic Hover) */}
+      {/* 4. DAFTAR LAYANAN & TARIF (Astrox + Moving Bg + Scroll Kinetic Heading) */}
       <section
         id="layanan"
         ref={servicesSectionRef}
-        className="border-t border-[#ffffe3]/15 bg-[#111111] py-16 sm:py-24"
+        className="relative overflow-hidden border-t border-[#ffffe3]/15 bg-[#111111] py-16 sm:py-24"
       >
-        <div className="mx-auto max-w-[1600px] px-4 sm:px-8 lg:px-12">
+        <ScrollMovingSectionBg watermark="LAYANAN" accent="#ea301f" direction={1} />
+        <div className="relative z-10 mx-auto max-w-[1600px] px-4 sm:px-8 lg:px-12">
           <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
             {/* Left Sticky Heading with Vertical Scroll Progress Rail */}
             <div className="lg:col-span-4 lg:sticky lg:top-24 lg:self-start">
               <RevealBlock>
                 <h2 className="font-display text-4xl sm:text-6xl font-bold leading-[0.92] tracking-[-0.04em] text-[#ffffe3] uppercase">
-                  Layanan{" "}
-                  <span className="font-editorial-italic font-semibold lowercase text-[#ea301f]">
-                    &amp; tarif
-                  </span>
+                  <ScrollKineticHeading
+                    words={["Layanan", "& tarif"]}
+                    accentIndex={1}
+                  />
                 </h2>
                 <ScrollHairline className="mt-5" color="bg-[#ffffe3]/20" />
                 <div className="mt-4 flex gap-3">
@@ -308,8 +314,8 @@ export function LandingExperience({
                 </Link>
               </RevealBlock>
 
-              {/* Added Monochrome Editorial Studio Photograph in the Left Sticky Empty Area */}
-              <RevealBlock delay={0.12} className="mt-8 hidden lg:block">
+              {/* Added Monochrome Editorial Studio Photograph with Scroll Parallax */}
+              <ScrollParallaxLayer offsetY={[14, -14]} className="mt-8 hidden lg:block">
                 <div className="viewfinder-hover mugen-card group relative overflow-hidden border border-[#ffffe3]/15 bg-[#09080a] p-2.5">
                   <ViewfinderCrosshairs />
                   <div className="relative aspect-[3/4] w-full overflow-hidden bg-[#09080a]">
@@ -330,11 +336,12 @@ export function LandingExperience({
                     </div>
                   </div>
                 </div>
-              </RevealBlock>
+              </ScrollParallaxLayer>
             </div>
 
             {/* Right Interactive Service Directory */}
-            <div className="lg:col-span-8 divide-y divide-[#ffffe3]/15 border-t border-b border-[#ffffe3]/15">
+            <ScrollVelocitySkew className="lg:col-span-8">
+              <div className="divide-y divide-[#ffffe3]/15 border-t border-b border-[#ffffe3]/15">
               {services.map((srv, idx) => (
                 <RevealBlock
                   key={srv.id}
@@ -414,19 +421,23 @@ export function LandingExperience({
                   </Link>
                 </RevealBlock>
               ))}
-            </div>
+              </div>
+            </ScrollVelocitySkew>
           </div>
         </div>
       </section>
 
-      {/* 5. ALUR BOOKING 4 LANGKAH (Mugen Horizontal Accordion + Scroll Reveal) */}
-      <section className="border-t border-[#ffffe3]/15 bg-[#09080a] py-16 sm:py-24">
-        <div className="mx-auto max-w-[1600px] px-4 sm:px-8 lg:px-12">
+      {/* 5. ALUR BOOKING 4 LANGKAH (Mugen Horizontal Accordion + Moving Scroll Bg) */}
+      <section className="relative overflow-hidden border-t border-[#ffffe3]/15 bg-[#09080a] py-16 sm:py-24">
+        <ScrollMovingSectionBg watermark="PROSES" accent="#ff6200" direction={-1} />
+        <div className="relative z-10 mx-auto max-w-[1600px] px-4 sm:px-8 lg:px-12">
           <RevealBlock>
             <div className="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
               <h2 className="font-display text-4xl sm:text-5xl font-bold tracking-[-0.04em] text-[#ffffe3]">
-                Alur booking{" "}
-                <span className="text-[#a3a3a3]">cepat &amp; jelas.</span>
+                <ScrollKineticHeading
+                  words={["Alur booking", "cepat & jelas."]}
+                  accentIndex={1}
+                />
               </h2>
               <span className="font-mono-tech text-xs text-[#a3a3a3]">
                 Klik langkah untuk melihat detail
@@ -564,109 +575,15 @@ export function LandingExperience({
         </div>
       </section>
 
-      {/* 6. KATALOG PRODUK HAIR CARE (RAWLINE Sharp Grid + Waterfall Parallax) */}
-      <section
-        id="produk"
-        className="border-t border-[#ffffe3]/15 bg-[#111111] py-16 sm:py-24"
-      >
-        <div className="mx-auto max-w-[1600px] px-4 sm:px-8 lg:px-12">
-          <RevealBlock>
-            <div className="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-              <div>
-                <h2 className="font-display text-4xl sm:text-6xl font-bold tracking-[-0.04em] text-[#ffffe3] uppercase">
-                  <span className="font-editorial-italic font-semibold lowercase text-[#ea301f] mr-3">
-                    hair care
-                  </span>
-                  KATALOG
-                </h2>
-                <p className="mt-3 max-w-xl text-sm sm:text-base text-[#a3a3a3]">
-                  Produk perawatan rambut yang tersedia di etalase barbershop. Dapat
-                  ditambahkan saat memesan jadwal dan diambil langsung setelah cukur.
-                </p>
-              </div>
-              <Link
-                href="/booking"
-                className="inline-flex min-h-[44px] items-center gap-2 border border-[#ffffe3]/25 px-4 py-2 font-mono-tech text-xs uppercase text-[#ffffe3] press-tactile hover:border-[#ea301f] hover:text-[#ea301f]"
-              >
-                Tambah saat Booking <ArrowUpRight className="h-4 w-4" />
-              </Link>
-            </div>
-          </RevealBlock>
-          <ScrollHairline className="mb-10" color="bg-[#ffffe3]/15" />
+      {/* 5B. CONCENTRIC SCROLL PORTAL TRANSITION */}
+      <ScrollPortalBreaker
+        eyebrow="STUDIO // HAIR_CARE_LAB"
+        leftTitle="GROOMING"
+        rightTitle="ARTIFACTS"
+      />
 
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {products.map((prod, idx) => {
-              const outOfStock = prod.stock <= 0;
-              return (
-                <WaterfallColumn key={prod.id} columnIndex={idx}>
-                  <RevealBlock delay={Math.min(idx * 0.05, 0.25)} className="h-full">
-                    <div
-                      data-cursor="product"
-                      data-cursor-label={outOfStock ? "STOK HABIS" : `STOK ${prod.stock}`}
-                      className="mugen-card viewfinder-hover dg-glow-hover group relative flex h-full flex-col justify-between overflow-hidden border border-[#474747] bg-[#09080a] p-5 press-tactile md:hover:bg-[#141414]"
-                    >
-                      <ViewfinderCrosshairs />
-                      {/* RAWLINE bottom 5px crimson bar reveal on hover */}
-                      <span
-                        aria-hidden="true"
-                        className="pointer-events-none absolute inset-x-0 bottom-0 h-[4px] origin-left scale-x-0 bg-[#ea301f] transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] md:group-hover:scale-x-100"
-                      />
-                      <div>
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="border border-[#ffffe3]/20 px-2.5 py-1 font-mono-tech text-[11px] uppercase text-[#a3a3a3]">
-                            {prod.category}
-                          </span>
-                          <span
-                            className={`px-2.5 py-1 font-mono-tech text-[11px] font-semibold uppercase ${
-                              outOfStock
-                                ? "bg-[#ea301f]/15 text-[#ea301f]"
-                                : "bg-[#ffffe3]/10 text-[#ffffe3]"
-                            }`}
-                          >
-                            {outOfStock ? "Habis" : `Stok: ${prod.stock}`}
-                          </span>
-                        </div>
-
-                        <div className="my-6 flex h-32 items-center justify-center border border-[#ffffe3]/10 bg-[#111111] overflow-hidden">
-                          {prod.image_url ? (
-                            <Image
-                              src={prod.image_url}
-                              alt={prod.name}
-                              width={180}
-                              height={120}
-                              className="h-full w-full object-contain p-2 transition-transform duration-250 ease-[cubic-bezier(0.23,1,0.32,1)] md:group-hover:scale-105"
-                            />
-                          ) : (
-                            <Sparkles className="h-8 w-8 text-[#ffffe3]/25 transition-transform duration-250 md:group-hover:scale-110 md:group-hover:text-[#ea301f]" />
-                          )}
-                        </div>
-
-                        <h3 className="font-display text-xl font-bold uppercase tracking-[-0.02em] text-[#ffffe3] md:group-hover:text-[#ea301f] transition-colors">
-                          {prod.name}
-                        </h3>
-                        {prod.description && (
-                          <p className="mt-1.5 text-sm text-[#a3a3a3] leading-relaxed">
-                            {prod.description}
-                          </p>
-                        )}
-                      </div>
-
-                      <div className="mt-6 flex items-center justify-between border-t border-[#ffffe3]/10 pt-4">
-                        <span className="font-mono-tech text-lg font-bold text-[#ffffe3]">
-                          <ScrollCounter value={prod.price} prefix="Rp " />
-                        </span>
-                        <span className="font-mono-tech text-[11px] uppercase text-[#a3a3a3]">
-                          Ambil di tempat
-                        </span>
-                      </div>
-                    </div>
-                  </RevealBlock>
-                </WaterfallColumn>
-              );
-            })}
-          </div>
-        </div>
-      </section>
+      {/* 6. KATALOG PRODUK HAIR CARE 3D (Interactive Podium + 3D Flip Cards + List Switcher) */}
+      <ProductShowcaseSection products={products} />
 
       {/* 7. OUR GROOMING PHILOSOPHY (100% Clone Gaya Astrox Beauty) */}
       <AstroxPhilosophySection />

@@ -20,9 +20,14 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   ParallaxExposureRuler,
   RevealBlock,
+  ScrollDepthStage,
   ScrollHairline,
+  ScrollMovingSectionBg,
+  ScrollVelocitySkew,
   ViewfinderCrosshairs,
+  WaterfallColumn,
 } from "./MotionPrimitives";
+import { PinnedLookbookShowcase } from "./PinnedLookbookShowcase";
 
 export interface PublicGalleryItem {
   id: number;
@@ -761,8 +766,9 @@ export function GalleryExperience({ items }: { items: PublicGalleryItem[] }) {
       </section>
 
       {/* 2. SHEICHOBI-STYLE NUMBERED COLLECTION INDEX ROWS (FILTER ON CLICK) */}
-      <section className="border-b border-[#edebe4]/15 bg-[#131311] py-12 sm:py-16">
-        <div className="mx-auto max-w-[1600px] px-4 sm:px-8 lg:px-12">
+      <section className="relative overflow-hidden border-b border-[#edebe4]/15 bg-[#131311] py-12 sm:py-16">
+        <ScrollMovingSectionBg watermark="KOLEKSI" accent="#ff5227" direction={1} />
+        <div className="relative z-10 mx-auto max-w-[1600px] px-4 sm:px-8 lg:px-12">
           <div className="mb-6 flex items-end justify-between">
             <h2 className="font-display text-3xl sm:text-5xl font-bold uppercase tracking-[-0.02em] text-[#edebe4]">
               PILIH{" "}
@@ -775,7 +781,8 @@ export function GalleryExperience({ items }: { items: PublicGalleryItem[] }) {
             </span>
           </div>
 
-          <div className="divide-y divide-dashed divide-[#767676]/60 border-y border-dashed border-[#767676]/60">
+          <ScrollVelocitySkew>
+            <div className="divide-y divide-dashed divide-[#767676]/60 border-y border-dashed border-[#767676]/60">
             {collectionStats.map((col, idx) => {
               const active = selectedCategory === col.category;
               return (
@@ -818,13 +825,30 @@ export function GalleryExperience({ items }: { items: PublicGalleryItem[] }) {
                 </button>
               );
             })}
-          </div>
+            </div>
+          </ScrollVelocitySkew>
         </div>
       </section>
 
+      {/* 2.5. PINNED LOOKBOOK SHOWCASE (STICKY SCROLL HORIZONTAL TRACK) */}
+      <PinnedLookbookShowcase
+        items={items}
+        onOpenItem={(item) => {
+          const idx = filteredItems.findIndex((i) => i.id === item.id);
+          if (idx >= 0) {
+            setLightboxIndex(idx);
+          } else {
+            setSelectedCategory("SEMUA");
+            const allIdx = items.findIndex((i) => i.id === item.id);
+            if (allIdx >= 0) setLightboxIndex(allIdx);
+          }
+        }}
+      />
+
       {/* 3. MULTI-VIEW GALLERY STAGE (NERO PILL SWITCHER + INVERTED CATEGORY PILLS) */}
-      <section id="gallery-stage" className="py-14 sm:py-20">
-        <div className="mx-auto max-w-[1600px] px-4 sm:px-8 lg:px-12">
+      <section id="gallery-stage" className="relative overflow-hidden py-14 sm:py-20">
+        <ScrollMovingSectionBg watermark="GALLERY" accent="#ff5227" direction={-1} />
+        <div className="relative z-10 mx-auto max-w-[1600px] px-4 sm:px-8 lg:px-12">
           {/* Controls Bar: Nero Segmented Pill Switcher + SheiChobi Inverted Category Pills */}
           <div className="mb-10 flex flex-col justify-between gap-5 lg:flex-row lg:items-center">
             {/* SheiChobi Inverted Category Pills */}
@@ -885,6 +909,7 @@ export function GalleryExperience({ items }: { items: PublicGalleryItem[] }) {
           </div>
 
           {/* Stage Switcher Content */}
+          <ScrollDepthStage>
           {filteredItems.length === 0 ? (
             <div className="border border-dashed border-[#767676] bg-[#131311] p-12 text-center">
               <p className="font-mono-tech text-sm text-[#edebe4]/60">
@@ -933,7 +958,8 @@ export function GalleryExperience({ items }: { items: PublicGalleryItem[] }) {
                   className="group/grid grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3"
                 >
                   {filteredItems.map((item, idx) => (
-                    <RevealBlock key={item.id} delay={Math.min(idx * 0.04, 0.2)}>
+                    <WaterfallColumn key={item.id} columnIndex={idx}>
+                      <RevealBlock delay={Math.min(idx * 0.04, 0.2)} className="h-full">
                       <button
                         type="button"
                         onClick={() => openLightboxAt(idx)}
@@ -966,12 +992,14 @@ export function GalleryExperience({ items }: { items: PublicGalleryItem[] }) {
                           <span className="font-mono-tech text-xs text-[#ff5227]">→</span>
                         </div>
                       </button>
-                    </RevealBlock>
+                      </RevealBlock>
+                    </WaterfallColumn>
                   ))}
                 </motion.div>
               )}
             </AnimatePresence>
           )}
+          </ScrollDepthStage>
         </div>
       </section>
 

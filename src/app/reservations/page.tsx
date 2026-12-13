@@ -9,6 +9,8 @@ import {
   RevealBlock,
   ScrollCounter,
   ScrollHairline,
+  ScrollMorphCard,
+  ScrollMovingSectionBg,
   ScrollParallaxHeader,
   ViewfinderCrosshairs,
 } from "@/components/MotionPrimitives";
@@ -185,7 +187,9 @@ function ReservationsContent() {
   }
 
   return (
-    <div className="mx-auto max-w-4xl px-4 py-8 sm:px-8 sm:py-12">
+    <div className="relative overflow-hidden">
+      <ScrollMovingSectionBg watermark="TICKETS" accent="#ea301f" direction={1} />
+      <div className="relative z-10 mx-auto max-w-4xl px-4 py-8 sm:px-8 sm:py-12">
       <ScrollParallaxHeader
         eyebrow="[ TIKET DIGITAL & RIWAYAT ]"
         title="Reservasi"
@@ -252,7 +256,7 @@ function ReservationsContent() {
               item.status === "PENDING" || item.status === "CONFIRMED";
 
             return (
-              <RevealBlock key={item.id} delay={Math.min(idx * 0.05, 0.25)}>
+              <ScrollMorphCard key={item.id} delay={Math.min(idx * 0.05, 0.25)}>
                 <article
                   data-cursor="service"
                   data-cursor-label="TIKET"
@@ -392,7 +396,7 @@ function ReservationsContent() {
                   </div>
                 )}
                 </article>
-              </RevealBlock>
+              </ScrollMorphCard>
             );
           })}
         </div>
@@ -511,6 +515,7 @@ function ReservationsContent() {
           </motion.div>
         )}
       </AnimatePresence>
+      </div>
     </div>
   );
 }

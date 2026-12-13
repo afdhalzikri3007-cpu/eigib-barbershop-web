@@ -3,11 +3,15 @@
 import { MotionConfig } from "motion/react";
 import { Toaster } from "sonner";
 import { CustomCursor } from "./CustomCursor";
+import { GlobalScrollBackdrop } from "./GlobalScrollBackdrop";
+import { ScrollNavigationHud } from "./ScrollNavigationHud";
 
 export function Providers({ children }: { children: React.ReactNode }) {
   return (
     <MotionConfig reducedMotion="user">
+      <GlobalScrollBackdrop />
       <CustomCursor />
+      <ScrollNavigationHud />
       {children}
       <Toaster
         theme="dark"

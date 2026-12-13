@@ -9,10 +9,15 @@ import {
   useScroll,
   useSpring,
   useTransform,
+  useVelocity,
 } from "motion/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+
+const emptySubscribe = () => () => {};
+const getClientMounted = () => true;
+const getServerMounted = () => false;
 
 /**
  * Garis progres tipis di tepi atas viewport yang bergerak mulus mengikuti scroll.
@@ -322,7 +327,8 @@ export function RevealBlock({
 export function BottomProgressiveBlur() {
   const pathname = usePathname();
   const shouldReduce = useReducedMotion();
-  if (shouldReduce || pathname?.startsWith("/admin")) return null;
+  const mounted = useSyncExternalStore(emptySubscribe, getClientMounted, getServerMounted);
+  if (pathname?.startsWith("/admin") || (mounted && shouldReduce)) return null;
 
   return (
     <div
@@ -690,6 +696,7 @@ export function ScrollMorphCard({
  */
 export function AdminClickBurst() {
   const shouldReduce = useReducedMotion();
+  const mounted = useSyncExternalStore(emptySubscribe, getClientMounted, getServerMounted);
   const [bursts, setBursts] = useState<Array<{ id: number; x: number; y: number }>>([]);
 
   useEffect(() => {
@@ -709,7 +716,7 @@ export function AdminClickBurst() {
     return () => window.removeEventListener("pointerdown", handlePointerDown);
   }, [shouldReduce]);
 
-  if (shouldReduce) return null;
+  if (mounted && shouldReduce) return null;
 
   return (
     <div
@@ -730,5 +737,289 @@ export function AdminClickBurst() {
         ))}
       </AnimatePresence>
     </div>
+  );
+}
+
+/**
+ * Lapisan Latar Seksi Bergerak Mengikuti Scroll (Utopia Tokyo + Kala + Jiro Petalle):
+ * - Menggerakkan tipografi watermark raksasa dan kisi arsitektural secara horizontal & vertikal saat di-scroll.
+ */
+export function ScrollMovingSectionBg({
+  watermark,
+  accent = "#ea301f",
+  direction = 1,
+}: {
+  watermark: string;
+  accent?: string;
+  direction?: 1 | -1;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  const shouldReduce = useReducedMotion();
+  const { scrollYProgress } = useScroll({
+    target: ref,
+    offset: ["start end", "end start"],
+  });
+
+  const smooth = useSpring(scrollYProgress, { stiffness: 95, damping: 24 });
+  const textX = useTransform(smooth, [0, 1], [direction * -120, direction * 120]);
+  const textY = useTransform(smooth, [0, 1], [35, -35]);
+  const gridY = useTransform(smooth, [0, 1], [-24, 24]);
+
+  return (
+    <div
+      ref={ref}
+      aria-hidden="true"
+      className="pointer-events-none absolute inset-0 overflow-hidden select-none"
+    >
+      <motion.div
+        style={
+          shouldReduce
+            ? undefined
+            : {
+                y: gridY,
+                backgroundImage:
+                  "linear-gradient(to right, rgba(255,255,227,0.03) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,227,0.03) 1px, transparent 1px)",
+                backgroundSize: "56px 56px",
+              }
+        }
+        className="absolute -inset-y-12 inset-x-0 will-change-transform"
+      />
+      <motion.div
+        style={shouldReduce ? undefined : { x: textX, y: textY }}
+        className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 whitespace-nowrap font-anton text-[clamp(84px,16vw,210px)] uppercase leading-none tracking-[0.04em] will-change-transform"
+      >
+        <span style={{ color: `${accent}0f` }}>{watermark}</span>
+      </motion.div>
+    </div>
+  );
+}
+
+/**
+ * Scroll Parallax Layer Universal:
+ * Menggerakkan komponen, foto, atau blok teks pada sumbu X/Y + rotasi lembut mengikuti scroll.
+ */
+export function ScrollParallaxLayer({
+  children,
+  offsetY = [-18, 18],
+  offsetX = [0, 0],
+  rotateRange = [0, 0],
+  className = "",
+}: {
+  children: React.ReactNode;
+  offsetY?: [number, number];
+  offsetX?: [number, number];
+  rotateRange?: [number, number];
+  className?: string;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  const shouldReduce = useReducedMotion();
+  const { scrollYProgress } = useScroll({
+    target: ref,
+    offset: ["start end", "end start"],
+  });
+
+  const smooth = useSpring(scrollYProgress, { stiffness: 120, damping: 24 });
+  const y = useTransform(smooth, [0, 1], offsetY);
+  const x = useTransform(smooth, [0, 1], offsetX);
+  const rotate = useTransform(smooth, [0, 1], rotateRange);
+
+  return (
+    <motion.div
+      ref={ref}
+      style={shouldReduce ? undefined : { y, x, rotate }}
+      className={`will-change-transform ${className}`}
+    >
+      {children}
+    </motion.div>
+  );
+}
+
+/**
+ * Judul Kinetik Per-Kata Saat Scroll (Jiro Petalle + Linie Spring + Horizontal Drift):
+ * Tiap kata meluncur masuk dengan jeda berurutan dan ikut bergeser halus saat di-scroll.
+ */
+export function ScrollKineticHeading({
+  words,
+  accentIndex,
+  className = "",
+}: {
+  words: string[];
+  accentIndex?: number;
+  className?: string;
+}) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const shouldReduce = useReducedMotion();
+  const { scrollYProgress } = useScroll({
+    target: ref,
+    offset: ["start end", "end start"],
+  });
+  const driftX = useTransform(scrollYProgress, [0, 1], [-14, 18]);
+
+  return (
+    <motion.span
+      ref={ref}
+      style={shouldReduce ? undefined : { x: driftX }}
+      className={`flex flex-wrap gap-x-3 gap-y-1 will-change-transform ${className}`}
+    >
+      {words.map((word, idx) => {
+        const isAccent = accentIndex === idx;
+        return (
+          <span key={`${word}-${idx}`} className="inline-block overflow-hidden py-0.5">
+            <motion.span
+              initial={shouldReduce ? false : { opacity: 0, y: 26, rotate: 3 }}
+              whileInView={{ opacity: 1, y: 0, rotate: 0 }}
+              viewport={{ once: true, amount: 0.35 }}
+              transition={{
+                duration: 0.45,
+                delay: idx * 0.06,
+                ease: [0.22, 1, 0.36, 1],
+              }}
+              className={`inline-block ${
+                isAccent
+                  ? "font-editorial-italic font-semibold lowercase text-[#ea301f]"
+                  : ""
+              }`}
+            >
+              {word}
+            </motion.span>
+          </span>
+        );
+      })}
+    </motion.span>
+  );
+}
+
+/**
+ * Scroll Portal Concentric Breaker (Utopia Tokyo Concentric Rings + Difference Blend):
+ * Dua cincin konsentris & teks menyapu horizontal yang mekar mengikuti progres scroll.
+ */
+export function ScrollPortalBreaker({
+  eyebrow = "STUDIO // TRANSITION",
+  leftTitle,
+  rightTitle,
+}: {
+  eyebrow?: string;
+  leftTitle: string;
+  rightTitle: string;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  const shouldReduce = useReducedMotion();
+  const { scrollYProgress } = useScroll({
+    target: ref,
+    offset: ["start end", "end start"],
+  });
+
+  const smooth = useSpring(scrollYProgress, { stiffness: 120, damping: 26 });
+  const ringScaleA = useTransform(smooth, [0.05, 0.55, 0.95], [0.45, 1.15, 0.85]);
+  const ringScaleB = useTransform(smooth, [0.1, 0.55, 0.95], [0.25, 0.95, 1.15]);
+  const leftX = useTransform(smooth, [0.05, 0.9], [-65, 35]);
+  const rightX = useTransform(smooth, [0.05, 0.9], [65, -35]);
+
+  return (
+    <div
+      ref={ref}
+      className="relative flex h-44 sm:h-56 w-full items-center justify-center overflow-hidden border-t border-[#ffffe3]/12 bg-[#09080a] select-none"
+    >
+      {!shouldReduce && (
+        <>
+          <motion.div
+            aria-hidden="true"
+            style={{ scale: ringScaleA }}
+            className="pointer-events-none absolute h-44 w-44 sm:h-60 sm:w-60 rounded-full border border-[#ea301f]/40 bg-[#ea301f]/[0.04]"
+          />
+          <motion.div
+            aria-hidden="true"
+            style={{ scale: ringScaleB }}
+            className="pointer-events-none absolute h-28 w-28 sm:h-36 sm:w-36 rounded-full border border-dashed border-[#ff6200]/55"
+          />
+        </>
+      )}
+
+      <div className="relative z-10 flex flex-col items-center justify-center gap-2 text-center px-4">
+        <span className="font-mono-tech text-[10px] uppercase tracking-[0.24em] text-[#ff6200]">
+          [ {eyebrow} ]
+        </span>
+        <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-5 font-display text-3xl sm:text-5xl lg:text-6xl font-bold uppercase tracking-[-0.04em]">
+          <motion.span
+            style={shouldReduce ? undefined : { x: leftX }}
+            className="text-[#ffffe3] will-change-transform"
+          >
+            {leftTitle}
+          </motion.span>
+          <span className="font-editorial-italic font-semibold lowercase text-[#ea301f]">
+            &amp;
+          </span>
+          <motion.span
+            style={shouldReduce ? undefined : { x: rightX }}
+            className="text-[#ffffe3]/75 will-change-transform"
+          >
+            {rightTitle}
+          </motion.span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Scroll Depth Stage Transition:
+ * Membawa kontainer keluar dari perspektif 3D ringan (rotateX 4deg -> 0deg, scale 0.96 -> 1) saat masuk layar.
+ */
+export function ScrollDepthStage({
+  children,
+  className = "",
+}: {
+  children: React.ReactNode;
+  className?: string;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  const shouldReduce = useReducedMotion();
+  const { scrollYProgress } = useScroll({
+    target: ref,
+    offset: ["start end", "center 78%"],
+  });
+  const smooth = useSpring(scrollYProgress, { stiffness: 160, damping: 26 });
+  const scale = useTransform(smooth, [0, 1], [0.965, 1]);
+  const y = useTransform(smooth, [0, 1], [24, 0]);
+  const rotateX = useTransform(smooth, [0, 1], [4, 0]);
+  const opacity = useTransform(smooth, [0, 0.45, 1], [0.55, 0.92, 1]);
+
+  return (
+    <div ref={ref} style={{ perspective: 1200 }} className={className}>
+      <motion.div
+        style={shouldReduce ? undefined : { scale, y, rotateX, opacity }}
+        className="will-change-transform"
+      >
+        {children}
+      </motion.div>
+    </div>
+  );
+}
+
+/**
+ * Scroll Velocity Kinetic Skew:
+ * Memberi sedikit kemiringan elastis (skewY ±1.8deg) saat pengguna melakukan scroll cepat,
+ * lalu kembali tegak 0deg saat berhenti.
+ */
+export function ScrollVelocitySkew({
+  children,
+  className = "",
+}: {
+  children: React.ReactNode;
+  className?: string;
+}) {
+  const shouldReduce = useReducedMotion();
+  const { scrollY } = useScroll();
+  const vel = useVelocity(scrollY);
+  const smoothVel = useSpring(vel, { damping: 40, stiffness: 300 });
+  const skewY = useTransform(smoothVel, [-2400, 0, 2400], [-1.8, 0, 1.8]);
+
+  return (
+    <motion.div
+      style={shouldReduce ? undefined : { skewY }}
+      className={`will-change-transform ${className}`}
+    >
+      {children}
+    </motion.div>
   );
 }

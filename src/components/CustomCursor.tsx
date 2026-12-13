@@ -34,7 +34,7 @@ interface ClickPulse {
 function resolveRouteTheme(pathname: string | null): RouteCursorTheme {
   if (!pathname || pathname === "/") return "home";
   if (pathname.startsWith("/booking")) return "booking";
-  if (pathname.startsWith("/gallery")) return "gallery";
+  if (pathname.startsWith("/gallery") || pathname.startsWith("/products")) return "gallery";
   if (pathname.startsWith("/login") || pathname.startsWith("/register")) return "auth";
   if (pathname.startsWith("/reservations")) return "reservations";
   if (pathname.startsWith("/admin")) return "admin";
