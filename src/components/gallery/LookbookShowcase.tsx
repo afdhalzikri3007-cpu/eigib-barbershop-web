@@ -22,7 +22,7 @@ import { ViewfinderCrosshairs } from "@/components/motion/MotionPrimitives";
  * - Saat user scroll vertikal, track foto di kanan bergerak horizontal dengan efek depth 3D,
  *   sementara panel editorial di kiri memperbarui judul, catatan gaya, dan exposure progress secara real-time.
  */
-export function PinnedLookbookShowcase({
+export function LookbookShowcase({
   items,
   onOpenItem,
 }: {

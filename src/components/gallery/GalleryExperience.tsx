@@ -28,7 +28,7 @@ import {
   WaterfallColumn,
 } from "@/components/motion/MotionPrimitives";
 import { formatRupiah } from "@/lib/format";
-import { PinnedLookbookShowcase } from "./LookbookShowcase";
+import { LookbookShowcase } from "./LookbookShowcase";
 
 export interface PublicGalleryItem {
   id: number;
@@ -731,9 +731,10 @@ export function GalleryExperience({ items }: { items: PublicGalleryItem[] }) {
                 </span>
               </h1>
               <p className="mt-5 max-w-xl text-base sm:text-lg leading-relaxed text-[#edebe4]/65">
-                Eksplorasi gaya potongan rambut dalam tiga mode interaktif (*Slit
-                Accordion*, *Flow 3D*, dan *Darkroom Grid*). Klik foto mana saja
-                untuk melihat detail potongan atau langsung memesan gaya tersebut.
+                Jelajahi koleksi gaya potongan rambut kami dalam tiga mode tampilan
+                interaktif: Slit Accordion, Flow View, dan Darkroom Grid. Pilih foto
+                mana saja untuk melihat detail potongan atau langsung menjadwalkan
+                sesi Anda.
               </p>
             </div>
 
@@ -834,7 +835,7 @@ export function GalleryExperience({ items }: { items: PublicGalleryItem[] }) {
       </section>
 
       {/* 2.5. PINNED LOOKBOOK SHOWCASE (STICKY SCROLL HORIZONTAL TRACK) */}
-      <PinnedLookbookShowcase
+      <LookbookShowcase
         items={items}
         onOpenItem={(item) => {
           const idx = filteredItems.findIndex((i) => i.id === item.id);

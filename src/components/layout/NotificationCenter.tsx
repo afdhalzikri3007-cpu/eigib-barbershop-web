@@ -12,6 +12,7 @@ import {
   CheckCircle2,
   Clock,
   Sparkles,
+  UserX,
   Volume2,
   VolumeX,
   X,
@@ -28,6 +29,7 @@ export type NotificationType =
   | "PAYMENT_REJECTED"
   | "RESERVATION_COMPLETED"
   | "RESERVATION_CANCELLED"
+  | "RESERVATION_NO_SHOW"
   | "RESERVATION_EXPIRED";
 
 export interface NotificationItem {
@@ -141,11 +143,23 @@ function getTypeMeta(type: NotificationType, isFc88: boolean) {
         icon: AlertTriangle,
         tone: "border-[#ea301f]/50 bg-[#ea301f]/15 text-[#ff6b5b]",
       };
+    case "RESERVATION_NO_SHOW":
+      return {
+        icon: UserX,
+        tone: "border-[#ff6200]/50 bg-[#ff6200]/15 text-[#ff9d5c]",
+      };
     case "RESERVATION_CANCELLED":
     case "RESERVATION_EXPIRED":
       return {
         icon: XCircle,
         tone: "border-[#ea301f]/50 bg-[#ea301f]/15 text-[#ea301f]",
+      };
+    default:
+      return {
+        icon: Bell,
+        tone: isFc88
+          ? "border-[#00cf78]/35 bg-[#00cf78]/10 text-[#00cf78]"
+          : "border-[#ff6200]/35 bg-[#ff6200]/10 text-[#ff6200]",
       };
   }
 }

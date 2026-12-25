@@ -7,10 +7,10 @@ import { toast } from "sonner";
 import { AdminCrudCard } from "@/components/admin/AdminCrudCard";
 import { ScrollCounter, ScrollMorphCard } from "@/components/motion/MotionPrimitives";
 import { KineticInput } from "@/components/ui/KineticTypingField";
-import { KalaFieldLabel } from "@/components/ui/SelectField";
+import { FieldLabel } from "@/components/ui/SelectField";
 import {
   ADMIN_TAB_MOTION,
-  KALA_INPUT_CLASS,
+  ADMIN_INPUT_CLASS,
   type AdminProduct,
 } from "./admin.types";
 
@@ -96,7 +96,7 @@ export function AdminProductsTab({
 
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-6 items-end">
               <div className="lg:col-span-2">
-                <KalaFieldLabel htmlFor="prd-name" label="Nama Produk" required />
+                <FieldLabel htmlFor="prd-name" label="Nama Produk" required />
                 <KineticInput
                   id="prd-name"
                   variant="matrix-scramble"
@@ -107,11 +107,11 @@ export function AdminProductsTab({
                   placeholder="cth: Waterbased Hold Pomade"
                   value={newProductName}
                   onChange={(e) => setNewProductName(e.target.value)}
-                  className={`${KALA_INPUT_CLASS} pr-16`}
+                  className={`${ADMIN_INPUT_CLASS} pr-16`}
                 />
               </div>
               <div>
-                <KalaFieldLabel htmlFor="prd-cat" label="Kategori" required />
+                <FieldLabel htmlFor="prd-cat" label="Kategori" required />
                 <KineticInput
                   id="prd-cat"
                   variant="brass-hatch"
@@ -122,11 +122,11 @@ export function AdminProductsTab({
                   placeholder="Pomade / Clay"
                   value={newProductCategory}
                   onChange={(e) => setNewProductCategory(e.target.value)}
-                  className={KALA_INPUT_CLASS}
+                  className={ADMIN_INPUT_CLASS}
                 />
               </div>
               <div>
-                <KalaFieldLabel htmlFor="prd-price" label="Harga (Rp)" required />
+                <FieldLabel htmlFor="prd-price" label="Harga (Rp)" required />
                 <KineticInput
                   id="prd-price"
                   variant="kala-needle"
@@ -138,11 +138,11 @@ export function AdminProductsTab({
                   placeholder="60000"
                   value={newProductPrice}
                   onChange={(e) => setNewProductPrice(e.target.value)}
-                  className={KALA_INPUT_CLASS}
+                  className={ADMIN_INPUT_CLASS}
                 />
               </div>
               <div>
-                <KalaFieldLabel htmlFor="prd-stock" label="Stok Awal" required />
+                <FieldLabel htmlFor="prd-stock" label="Stok Awal" required />
                 <KineticInput
                   id="prd-stock"
                   variant="crt-typewriter"
@@ -154,11 +154,11 @@ export function AdminProductsTab({
                   placeholder="10"
                   value={newProductStock}
                   onChange={(e) => setNewProductStock(e.target.value)}
-                  className={KALA_INPUT_CLASS}
+                  className={ADMIN_INPUT_CLASS}
                 />
               </div>
               <div>
-                <KalaFieldLabel label="Foto" optional />
+                <FieldLabel label="Foto" optional />
                 <label className="mt-1.5 flex min-h-[44px] cursor-pointer items-center justify-between gap-2 border border-dashed border-[#767676] bg-transparent px-3 font-mono-tech text-xs text-[#a3a3a3] transition-colors hover:border-[#EB0004] hover:text-[#dfdfdf]">
                   <span className="truncate">
                     {newProductImageFile ? newProductImageFile.name : "Pilih JPG/PNG"}

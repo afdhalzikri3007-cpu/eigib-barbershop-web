@@ -14,7 +14,7 @@ interface KeySpark {
  * - Memberikan umpan balik visual nyata setiap kali pengguna mengetik (tanpa mengganggu kursor ketik asli)
  * - Keystroke rim glow pulse (#FF7723), 4-bar studio waveform meter, micro sparks, dan laser progress rail
  */
-export function KineticBookingTextarea({
+export function BookingNoteTextarea({
   value,
   onChange,
   placeholder,

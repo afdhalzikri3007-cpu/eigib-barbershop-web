@@ -8,13 +8,13 @@ import { AdminCrudCard } from "@/components/admin/AdminCrudCard";
 import { ScrollMorphCard } from "@/components/motion/MotionPrimitives";
 import { KineticInput } from "@/components/ui/KineticTypingField";
 import {
-  KalaFieldLabel,
-  KalaSelect,
-  KalaTogglePill,
+  FieldLabel,
+  SelectField,
+  TogglePill,
 } from "@/components/ui/SelectField";
 import {
   ADMIN_TAB_MOTION,
-  KALA_INPUT_CLASS,
+  ADMIN_INPUT_CLASS,
   type AdminGalleryItem,
   type AdminService,
 } from "./admin.types";
@@ -129,7 +129,7 @@ export function AdminGalleryTab({
 
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
               <div>
-                <KalaFieldLabel htmlFor="gal-title" label="Judul Gaya Potongan" required />
+                <FieldLabel htmlFor="gal-title" label="Judul Gaya Potongan" required />
                 <KineticInput
                   id="gal-title"
                   variant="matrix-scramble"
@@ -140,11 +140,11 @@ export function AdminGalleryTab({
                   placeholder="cth: Mid Skin Fade"
                   value={newGalleryTitle}
                   onChange={(e) => setNewGalleryTitle(e.target.value)}
-                  className={`${KALA_INPUT_CLASS} pr-16`}
+                  className={`${ADMIN_INPUT_CLASS} pr-16`}
                 />
               </div>
 
-              <KalaSelect
+              <SelectField
                 id="gal-cat"
                 label="Kategori Gaya"
                 required
@@ -159,7 +159,7 @@ export function AdminGalleryTab({
                 ].map((cat) => ({ value: cat, label: cat }))}
               />
 
-              <KalaSelect
+              <SelectField
                 id="gal-service"
                 label="Tautkan Layanan"
                 optional
@@ -176,7 +176,7 @@ export function AdminGalleryTab({
               />
 
               <div className="lg:col-span-2">
-                <KalaFieldLabel htmlFor="gal-notes" label="Catatan Detail Potongan" optional />
+                <FieldLabel htmlFor="gal-notes" label="Catatan Detail Potongan" optional />
                 <KineticInput
                   id="gal-notes"
                   variant="waveform-equalizer"
@@ -186,12 +186,12 @@ export function AdminGalleryTab({
                   placeholder="cth: Clipper #0.5 gradasi halus + matte clay"
                   value={newGalleryNotes}
                   onChange={(e) => setNewGalleryNotes(e.target.value)}
-                  className={`${KALA_INPUT_CLASS} pr-14`}
+                  className={`${ADMIN_INPUT_CLASS} pr-14`}
                 />
               </div>
 
               <div className="flex items-end">
-                <KalaTogglePill
+                <TogglePill
                   checked={newGalleryFeatured}
                   onChange={setNewGalleryFeatured}
                   label="Tampilkan di Strip Unggulan 3D"
@@ -199,7 +199,7 @@ export function AdminGalleryTab({
               </div>
 
               <div>
-                <KalaFieldLabel label="Foto Utama (JPG/PNG)" required />
+                <FieldLabel label="Foto Utama (JPG/PNG)" required />
                 <label className="mt-1.5 flex min-h-[44px] cursor-pointer items-center justify-between gap-2 border border-dashed border-[#767676] bg-transparent px-3 font-mono-tech text-xs text-[#a3a3a3] transition-colors hover:border-[#EB0004] hover:text-[#dfdfdf]">
                   <span className="truncate">
                     {newGalleryMainFile ? newGalleryMainFile.name : "Pilih foto hasil utama..."}
@@ -215,7 +215,7 @@ export function AdminGalleryTab({
               </div>
 
               <div>
-                <KalaFieldLabel label="Foto Before" optional />
+                <FieldLabel label="Foto Before" optional />
                 <label className="mt-1.5 flex min-h-[44px] cursor-pointer items-center justify-between gap-2 border border-dashed border-[#767676] bg-transparent px-3 font-mono-tech text-xs text-[#a3a3a3] transition-colors hover:border-[#EB0004] hover:text-[#dfdfdf]">
                   <span className="truncate">
                     {newGalleryBeforeFile ? newGalleryBeforeFile.name : "Pilih foto sebelum potong..."}

@@ -11,8 +11,6 @@ import {
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import React, { useEffect, useRef, useState } from "react";
-import { toast } from "sonner";
-import { KineticInput } from "@/components/ui/KineticTypingField";
 
 /**
  * Heroic 3D Isometric Block Letter "E"
@@ -458,22 +456,6 @@ export function MonumentalEigibCad() {
  */
 export function BlueprintCadFooter() {
   const pathname = usePathname();
-  const [email, setEmail] = useState("");
-  const [submitted, setSubmitted] = useState(false);
-  const [loading, setLoading] = useState(false);
-
-  const hasInput = email.trim().length > 0;
-  const isEmailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
-
-  async function handleSubscribe(e: React.FormEvent) {
-    e.preventDefault();
-    if (!isEmailValid) return;
-    setLoading(true);
-    await new Promise((r) => setTimeout(r, 450));
-    setLoading(false);
-    setSubmitted(true);
-    toast.success("Terima kasih! Anda akan menerima pembaruan dari Eigib Barbershop.");
-  }
 
   return (
     <section
@@ -482,10 +464,10 @@ export function BlueprintCadFooter() {
     >
       {/* UPPER SECTION: 3/4 LEFT MATRIX + 1/4 RIGHT FULL-HEIGHT ISOMETRIC 3D "E" */}
       <div className="grid grid-cols-1 lg:grid-cols-[3fr_1fr] border-b border-[#c7c7c3]">
-        {/* LEFT 75% AREA: Row 1 (Headline + 3-Col Nav) & Row 2 (Subscribe + 3-Col Info) */}
+        {/* LEFT 75% AREA: Left Headline Column | Right 2x3 Matrix (Nav + Contact & Social) */}
         <div className="grid grid-cols-1 lg:grid-cols-[1fr_2fr]">
-          {/* ROW 1, COL 1: BOLD DISPLAY HEADLINE */}
-          <div className="border-b border-[#c7c7c3] p-6 sm:p-7 flex items-start">
+          {/* LEFT COL: BOLD DISPLAY HEADLINE */}
+          <div className="border-b lg:border-b-0 border-[#c7c7c3] p-6 sm:p-7 flex flex-col justify-between gap-6">
             <h2 className="group/cadhead relative cursor-default font-display text-2xl sm:text-[26px] font-bold uppercase tracking-[-0.03em] leading-[1.08] text-[#282828] transition-colors duration-300 hover:text-[#fa3600]">
               <span className="inline-block transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover/cadhead:translate-x-1">
                 BARBERSHOP PRESISI YANG HADIR UNTUK GAYA RAMBUT ANDA
@@ -495,10 +477,15 @@ export function BlueprintCadFooter() {
                 className="mt-2 block h-[2px] w-12 origin-left scale-x-0 bg-[#fa3600] transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover/cadhead:scale-x-100"
               />
             </h2>
+            <p className="font-geist-mono text-[10.5px] uppercase tracking-[0.06em] text-[#72726f]">
+              EST. 2016 // KURANJI, PADANG · SINGLE-CHAIR PRECISION
+            </p>
           </div>
 
-          {/* ROW 1, COLS 2-4: 3-COLUMN NAVIGATION (TENTANG / LAYANAN / INFORMASI) */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 border-b border-[#c7c7c3]">
+          {/* RIGHT 2FR STACK: Row 1 (3-Col Nav) & Row 2 (3-Col Contact & Social) */}
+          <div className="flex flex-col">
+            {/* ROW 1, COLS 2-4: 3-COLUMN NAVIGATION (TENTANG / LAYANAN / INFORMASI) */}
+            <div className="grid grid-cols-1 sm:grid-cols-3 border-b border-[#c7c7c3]">
             {/* Col 2: Tentang (COMPANY equivalent) */}
             <div className="border-b sm:border-b-0 sm:border-l border-[#c7c7c3] p-6 sm:p-7 pb-9">
               <div className="font-geist-mono text-[11px] font-medium uppercase tracking-[0.02em] text-[#72726f]">
@@ -629,77 +616,8 @@ export function BlueprintCadFooter() {
             </div>
           </div>
 
-          {/* ROW 2, COL 1: SUBSCRIBE WITH FLUSH FULL-BLEED BOTTOM INPUT */}
-          <div className="flex flex-col justify-between border-b lg:border-b-0 border-[#c7c7c3]">
-            <div className="p-6 sm:p-7 pb-8">
-              <div className="font-geist-mono text-[11px] font-medium uppercase tracking-[0.02em] text-[#72726f]">
-                Subscribe
-              </div>
-              <p className="mt-4 text-[14px] leading-[1.35] tracking-[-0.015em] text-[#414140]">
-                Ingin melihat jadwal terbaru kami?
-                <br />
-                Daftar untuk info slot libur &amp; restock Eigib.
-              </p>
-            </div>
-
-            {submitted ? (
-              <div className="border-t border-[#c7c7c3] bg-[#e9e8e3] px-6 py-3.5 text-[13px] font-medium text-[#282828]">
-                <span className="font-geist-mono text-[11px] font-semibold uppercase text-[#fa3600]">
-                  Terdaftar —{" "}
-                </span>
-                Info terbaru akan dikirim ke email Anda.
-              </div>
-            ) : (
-              <form
-                onSubmit={handleSubscribe}
-                className={`group flex h-[48px] w-full items-stretch border-t transition-colors duration-300 ${
-                  hasInput
-                    ? "border-t-[#fa3600]"
-                    : "border-t-[#c7c7c3] focus-within:border-t-[#282828]"
-                }`}
-              >
-                <KineticInput
-                  variant="blueprint-ink"
-                  accent="blueprint"
-                  maxExpectedLength={35}
-                  wrapperClassName="min-w-0 flex-1 flex"
-                  type="email"
-                  required
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="Enter your email"
-                  className="min-w-0 w-full flex-1 bg-transparent px-6 text-[16px] sm:text-[14px] font-medium tracking-[-0.02em] text-[#282828] placeholder:text-[#72726f] focus:outline-none"
-                />
-                <button
-                  type="submit"
-                  disabled={!isEmailValid || loading}
-                  aria-label="Kirim email subscribe"
-                  className={`flex w-[48px] shrink-0 items-center justify-center border-l transition-colors duration-200 ${
-                    isEmailValid
-                      ? "border-l-[#fa3600] bg-[#fa3600] text-white cursor-pointer hover:bg-[#e03000]"
-                      : hasInput
-                      ? "border-l-[#c7c7c3] bg-[#fa3600]/90 text-white cursor-pointer"
-                      : "border-l-[#c7c7c3] bg-transparent text-[#72726f] cursor-default"
-                  }`}
-                >
-                  <svg
-                    className="h-4 w-4"
-                    viewBox="0 0 20 20"
-                    fill="none"
-                    xmlns="http://www.w3.org/2000/svg"
-                  >
-                    <path
-                      d="M18.002 10L12.4629 15.0234L11.2871 13.7266L14.4316 10.875H2V9.125H14.4316L11.2871 6.27344L12.4629 4.97656L18.002 10Z"
-                      fill="currentColor"
-                    />
-                  </svg>
-                </button>
-              </form>
-            )}
-          </div>
-
           {/* ROW 2, COLS 2-4: ADDRESS | SPLIT EMAIL & WA | SOCIAL 2-COL GRID */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 border-b lg:border-b-0 border-[#c7c7c3]">
+          <div className="grid grid-cols-1 sm:grid-cols-3">
             {/* Sub-col 1: ALAMAT (Direction di paling bawah cell, persis heronaiapp.com) */}
             <div className="flex flex-col justify-between border-b sm:border-b-0 sm:border-l border-[#c7c7c3] p-6 sm:p-7 min-h-[205px]">
               <div>
@@ -788,6 +706,7 @@ export function BlueprintCadFooter() {
               </div>
             </div>
           </div>
+          </div>
         </div>
 
         {/* RIGHT 25% FULL-HEIGHT BOX: ISOMETRIC 3D LETTER "E" */}
@@ -818,22 +737,22 @@ export function BlueprintCadFooter() {
         <div className="hidden lg:block" />
 
         {/* Right: 3 Equal Boxed Policy Cells */}
-        <div className="grid grid-cols-3 border-t-0">
+        <div className="grid grid-cols-1 sm:grid-cols-3 border-t-0">
           <Link
             href="/reservations"
-            className="flex items-center justify-center border-r lg:border-r-0 lg:border-l border-[#c7c7c3] px-4 sm:px-6 py-4 text-center text-[12px] sm:text-[13.5px] font-medium tracking-[-0.02em] text-[#282828] transition-colors duration-300 hover:text-[#fa3600]"
+            className="flex min-h-[44px] items-center justify-center border-b sm:border-b-0 sm:border-r lg:border-r-0 lg:border-l border-[#c7c7c3] px-4 sm:px-6 py-3.5 sm:py-4 text-center text-[12px] sm:text-[13.5px] font-medium tracking-[-0.02em] text-[#282828] transition-colors duration-300 hover:text-[#fa3600]"
           >
             Privacy Policy
           </Link>
           <Link
             href="/booking"
-            className="flex items-center justify-center border-r lg:border-r-0 lg:border-l border-[#c7c7c3] px-4 sm:px-6 py-4 text-center text-[12px] sm:text-[13.5px] font-medium tracking-[-0.02em] text-[#282828] transition-colors duration-300 hover:text-[#fa3600]"
+            className="flex min-h-[44px] items-center justify-center border-b sm:border-b-0 sm:border-r lg:border-r-0 lg:border-l border-[#c7c7c3] px-4 sm:px-6 py-3.5 sm:py-4 text-center text-[12px] sm:text-[13.5px] font-medium tracking-[-0.02em] text-[#282828] transition-colors duration-300 hover:text-[#fa3600]"
           >
             Terms &amp; Conditions
           </Link>
           <Link
             href="/login"
-            className="flex items-center justify-center lg:border-l border-[#c7c7c3] px-4 sm:px-6 py-4 text-center text-[12px] sm:text-[13.5px] font-medium tracking-[-0.02em] text-[#282828] transition-colors duration-300 hover:text-[#fa3600]"
+            className="flex min-h-[44px] items-center justify-center lg:border-l border-[#c7c7c3] px-4 sm:px-6 py-3.5 sm:py-4 text-center text-[12px] sm:text-[13.5px] font-medium tracking-[-0.02em] text-[#282828] transition-colors duration-300 hover:text-[#fa3600]"
           >
             Owner Portal
           </Link>

@@ -17,6 +17,7 @@ enum ReservationStatus {
   CONFIRMED
   COMPLETED
   CANCELLED
+  NO_SHOW
 }
 
 enum ReservationSource {
@@ -231,6 +232,7 @@ enum NotificationType {
   PAYMENT_REJECTED
   RESERVATION_COMPLETED
   RESERVATION_CANCELLED
+  RESERVATION_NO_SHOW
   RESERVATION_EXPIRED
 }
 

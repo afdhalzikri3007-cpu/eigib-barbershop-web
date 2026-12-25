@@ -350,7 +350,7 @@ export async function createOnlineReservation(
     booking_date: string;
     time_slot: string;
     haircut_description?: string | null;
-    payment_method: "TRANSFER" | "QRIS" | "CASH";
+    payment_method: "TRANSFER" | "QRIS";
     products: Array<{ product_id: number; quantity: number }>;
   },
   now: Date = new Date()
@@ -378,6 +378,13 @@ export async function createOnlineReservation(
   const user = await prisma.user.findUnique({ where: { id: userId } });
   if (!user) {
     throw new AppError("Akun pengguna tidak ditemukan.", 404, "USER_NOT_FOUND");
+  }
+  if (!user.phone || user.phone.trim() === "-" || !/^(\+62|62|0)8[1-9][0-9]{6,11}$/.test(user.phone.trim())) {
+    throw new AppError(
+      "Lengkapi nomor WhatsApp aktif Anda sebelum membuat reservasi.",
+      400,
+      "PHONE_REQUIRED"
+    );
   }
 
   const service = await prisma.service.findUnique({
@@ -427,31 +434,6 @@ export async function createOnlineReservation(
     );
   }
 
-  // Opsi A Pengaman CASH: maksimal 1 booking aktif berbayar CASH per akun
-  if (input.payment_method === "CASH") {
-    const activeCashBooking = await prisma.reservation.findFirst({
-      where: {
-        user_id: userId,
-        status: { in: [ReservationStatus.PENDING, ReservationStatus.CONFIRMED] },
-        payment: {
-          is: {
-            payment_method: PaymentMethod.CASH,
-            payment_status: PaymentStatus.UNPAID,
-          },
-        },
-      },
-      select: { booking_code: true },
-    });
-
-    if (activeCashBooking) {
-      throw new AppError(
-        `Anda masih memiliki reservasi Bayar di Tempat yang aktif (${activeCashBooking.booking_code}). Selesaikan atau gunakan metode Transfer/QRIS.`,
-        409,
-        "ACTIVE_CASH_BOOKING_LIMIT"
-      );
-    }
-  }
-
   const bookingDate = parseBookingDate(input.booking_date);
   const expiryMinutes = getPaymentExpiryMinutes();
 
@@ -465,7 +447,6 @@ export async function createOnlineReservation(
 
       const totalAmount = service.price + productTotal;
       const bookingCode = await generateBookingCodeInTx(tx, input.booking_date);
-      const isCash = input.payment_method === "CASH";
 
       const reservation = await tx.reservation.create({
         data: {
@@ -478,7 +459,7 @@ export async function createOnlineReservation(
           time_slot: input.time_slot,
           locked_slots: JSON.stringify(requiredSlots),
           haircut_description: input.haircut_description ?? null,
-          status: isCash ? ReservationStatus.CONFIRMED : ReservationStatus.PENDING,
+          status: ReservationStatus.PENDING,
           source: ReservationSource.ONLINE,
           total_amount: totalAmount,
           products:
@@ -492,9 +473,7 @@ export async function createOnlineReservation(
               amount: totalAmount,
               payment_method: input.payment_method as PaymentMethod,
               payment_status: PaymentStatus.UNPAID,
-              expires_at: isCash
-                ? null
-                : new Date(now.getTime() + expiryMinutes * 60 * 1000),
+              expires_at: new Date(now.getTime() + expiryMinutes * 60 * 1000),
             },
           },
         },
@@ -505,10 +484,8 @@ export async function createOnlineReservation(
         recipientRole: Role.OWNER,
         reservationId: reservation.id,
         type: NotificationType.NEW_BOOKING,
-        title: isCash ? "Booking Baru (Bayar di Tempat)" : "Booking Baru Masuk",
-        message: isCash
-          ? `${user.name} memesan ${service.name} pada ${input.booking_date} pukul ${input.time_slot} WIB (${bookingCode}).`
-          : `${user.name} memesan ${service.name} pada ${input.booking_date} pukul ${input.time_slot} WIB (${bookingCode}) via ${input.payment_method}. Menunggu bukti pembayaran.`,
+        title: "Booking Baru Masuk",
+        message: `${user.name} memesan ${service.name} pada ${input.booking_date} pukul ${input.time_slot} WIB (${bookingCode}) via ${input.payment_method}. Menunggu bukti pembayaran.`,
         actionUrl: `/admin?tab=reservations&code=${encodeURIComponent(bookingCode)}`,
       });
 
@@ -603,7 +580,10 @@ export async function rescheduleCustomerReservation(
 
   const reservation = await prisma.reservation.findUnique({
     where: { id: reservationId },
-    include: { service: true },
+    include: {
+      service: true,
+      products: { include: { product: true } },
+    },
   });
 
   if (!reservation) {
@@ -614,19 +594,23 @@ export async function rescheduleCustomerReservation(
   }
   if (
     reservation.status !== ReservationStatus.PENDING &&
-    reservation.status !== ReservationStatus.CONFIRMED
+    reservation.status !== ReservationStatus.CONFIRMED &&
+    reservation.status !== ReservationStatus.NO_SHOW
   ) {
     throw new AppError(
-      "Hanya reservasi aktif (PENDING/CONFIRMED) yang dapat dijadwal ulang.",
+      "Hanya reservasi aktif (PENDING/CONFIRMED) atau NO_SHOW yang dapat dijadwal ulang.",
       400,
       "INVALID_RESERVATION_STATUS"
     );
   }
 
-  // Batas 1 jam sebelum jadwal lama dimulai
+  // Batas 1 jam sebelum jadwal lama dimulai (dikecualikan untuk NO_SHOW yang diberi kesempatan reschedule)
   const oldDateStr = formatDateToYmd(reservation.booking_date);
   const oldStartUtc = getSlotStartUtc(oldDateStr, reservation.time_slot);
-  if (oldStartUtc.getTime() - now.getTime() < RESCHEDULE_MIN_NOTICE_MS) {
+  if (
+    reservation.status !== ReservationStatus.NO_SHOW &&
+    oldStartUtc.getTime() - now.getTime() < RESCHEDULE_MIN_NOTICE_MS
+  ) {
     throw new AppError(
       "Jadwal hanya dapat diubah minimal 1 jam sebelum waktu kedatangan.",
       400,
@@ -689,15 +673,43 @@ export async function rescheduleCustomerReservation(
   }
 
   const newBookingDate = parseBookingDate(input.booking_date);
+  const isNoShowRecovery = reservation.status === ReservationStatus.NO_SHOW;
   return prisma.$transaction(
     async (tx) => {
       await assertSlotsFreeInTx(tx, newBookingDate, newRequiredSlots, reservationId);
+
+      // Jika memulihkan reservasi NO_SHOW yang sebelumnya mengembalikan stok produk, kunci kembali stok produknya
+      if (isNoShowRecovery && reservation.products.length > 0) {
+        for (const item of reservation.products) {
+          const freshProduct = await tx.product.findUnique({
+            where: { id: item.product_id },
+          });
+          if (!freshProduct || !freshProduct.is_active || freshProduct.stock < item.quantity) {
+            throw new AppError(
+              `Stok produk '${item.product.name}' tidak mencukupi untuk menjadwalkan ulang pesanan ini. Silakan hubungi Owner.`,
+              409,
+              "INSUFFICIENT_PRODUCT_STOCK"
+            );
+          }
+          await tx.product.update({
+            where: { id: item.product_id },
+            data: { stock: { decrement: item.quantity } },
+          });
+        }
+      }
+
       const updated = await tx.reservation.update({
         where: { id: reservationId },
         data: {
           booking_date: newBookingDate,
           time_slot: input.time_slot,
           locked_slots: JSON.stringify(newRequiredSlots),
+          ...(isNoShowRecovery
+            ? {
+                status: ReservationStatus.CONFIRMED,
+                cancelled_reason: null,
+              }
+            : {}),
         },
         include: reservationInclude,
       });
@@ -706,7 +718,9 @@ export async function rescheduleCustomerReservation(
         recipientRole: Role.OWNER,
         reservationId: updated.id,
         type: NotificationType.BOOKING_RESCHEDULED,
-        title: "Pelanggan Ubah Jadwal",
+        title: isNoShowRecovery
+          ? "Pelanggan No-Show Menjadwalkan Ulang"
+          : "Pelanggan Ubah Jadwal",
         message: `${reservation.customer_name} (${reservation.booking_code}) memindahkan jadwal dari ${oldDateStr} ${reservation.time_slot} WIB ke ${input.booking_date} ${input.time_slot} WIB.`,
         actionUrl: `/admin?tab=reservations&code=${encodeURIComponent(reservation.booking_code)}`,
       });
@@ -934,6 +948,120 @@ export async function completeReservationByOwner(
   });
 }
 
+export async function cancelCustomerReservation(
+  userId: number,
+  reservationId: number,
+  reason = "Dibatalkan oleh pelanggan.",
+  now: Date = new Date()
+) {
+  await expireOverduePendingReservations(now);
+
+  const normalizedReason =
+    reason.trim().length > 0 ? reason.trim() : "Dibatalkan oleh pelanggan.";
+
+  const reservation = await prisma.reservation.findUnique({
+    where: { id: reservationId },
+    include: { payment: true },
+  });
+
+  if (!reservation) {
+    throw new AppError("Reservasi tidak ditemukan.", 404, "RESERVATION_NOT_FOUND");
+  }
+  if (reservation.user_id !== userId) {
+    throw new AppError(
+      "Anda tidak berhak membatalkan reservasi ini.",
+      403,
+      "FORBIDDEN"
+    );
+  }
+  if (
+    reservation.status !== ReservationStatus.PENDING &&
+    reservation.status !== ReservationStatus.CONFIRMED
+  ) {
+    throw new AppError(
+      "Hanya reservasi aktif (PENDING/CONFIRMED) yang dapat dibatalkan.",
+      400,
+      "INVALID_RESERVATION_STATUS"
+    );
+  }
+
+  const bookingDateStr = formatDateToYmd(reservation.booking_date);
+  const slotStartUtc = getSlotStartUtc(bookingDateStr, reservation.time_slot);
+  const msUntilSlot = slotStartUtc.getTime() - now.getTime();
+
+  if (msUntilSlot <= 0) {
+    throw new AppError(
+      "Sesi reservasi sudah dimulai atau telah lewat.",
+      400,
+      "CANCEL_WINDOW_CLOSED"
+    );
+  }
+
+  if (
+    reservation.status === ReservationStatus.CONFIRMED &&
+    msUntilSlot < RESCHEDULE_MIN_NOTICE_MS
+  ) {
+    throw new AppError(
+      "Reservasi terkonfirmasi hanya dapat dibatalkan minimal 1 jam sebelum waktu kedatangan. Hubungi Owner via WhatsApp jika mendadak.",
+      400,
+      "CANCEL_WINDOW_CLOSED"
+    );
+  }
+
+  return prisma.$transaction(
+    async (tx) => {
+      const fresh = await tx.reservation.findUnique({
+        where: { id: reservationId },
+        include: { payment: true },
+      });
+      if (
+        !fresh ||
+        (fresh.status !== ReservationStatus.PENDING &&
+          fresh.status !== ReservationStatus.CONFIRMED)
+      ) {
+        throw new AppError(
+          "Reservasi sudah selesai atau sudah dibatalkan.",
+          400,
+          "INVALID_RESERVATION_STATUS"
+        );
+      }
+
+      await restoreProductStocksInTx(tx, reservationId);
+      if (fresh.payment && fresh.payment.payment_status !== PaymentStatus.PAID) {
+        await tx.payment.update({
+          where: { reservation_id: reservationId },
+          data: {
+            payment_status: PaymentStatus.REJECTED,
+            rejection_reason: normalizedReason,
+            expires_at: null,
+          },
+        });
+      }
+
+      const cancelled = await tx.reservation.update({
+        where: { id: reservationId },
+        data: {
+          status: ReservationStatus.CANCELLED,
+          cancelled_reason: normalizedReason,
+        },
+        include: reservationInclude,
+      });
+
+      await createNotificationInTx(tx, {
+        recipientRole: Role.OWNER,
+        reservationId: cancelled.id,
+        type: NotificationType.RESERVATION_CANCELLED,
+        title: "Reservasi Dibatalkan Pelanggan",
+        message: `${fresh.customer_name} (${fresh.booking_code}) membatalkan reservasi ${bookingDateStr} pukul ${fresh.time_slot} WIB: ${normalizedReason}`,
+        actionUrl: `/admin?tab=reservations&code=${encodeURIComponent(fresh.booking_code)}`,
+      });
+
+      return cancelled;
+    },
+    { isolationLevel: Prisma.TransactionIsolationLevel.Serializable }
+  );
+}
+
 export async function cancelReservationByOwner(
   reservationId: number,
   reason = "Dibatalkan oleh Owner."
@@ -989,6 +1117,57 @@ export async function cancelReservationByOwner(
     });
 
     return cancelled;
+  });
+}
+
+export async function markReservationNoShowByOwner(
+  reservationId: number,
+  reason = "Pelanggan tidak hadir (No-Show). Kursi dibuka kembali untuk walk-in/pelanggan lain, pembayaran tetap aman dan dapat dijadwalkan ulang."
+) {
+  const reservation = await prisma.reservation.findUnique({
+    where: { id: reservationId },
+    include: { payment: true, service: true },
+  });
+
+  if (!reservation) {
+    throw new AppError("Reservasi tidak ditemukan.", 404, "RESERVATION_NOT_FOUND");
+  }
+  if (reservation.status !== ReservationStatus.CONFIRMED) {
+    throw new AppError(
+      "Hanya reservasi berstatus CONFIRMED yang dapat ditandai No-Show.",
+      400,
+      "INVALID_RESERVATION_STATUS"
+    );
+  }
+
+  const normalizedReason =
+    reason.trim().length > 0
+      ? reason.trim()
+      : "Pelanggan tidak hadir (No-Show). Kursi dibuka kembali untuk walk-in/pelanggan lain, pembayaran tetap aman dan dapat dijadwalkan ulang.";
+
+  return prisma.$transaction(async (tx) => {
+    await restoreProductStocksInTx(tx, reservationId);
+
+    const noShow = await tx.reservation.update({
+      where: { id: reservationId },
+      data: {
+        status: ReservationStatus.NO_SHOW,
+        cancelled_reason: normalizedReason,
+      },
+      include: reservationInclude,
+    });
+
+    await createNotificationInTx(tx, {
+      recipientRole: Role.CUSTOMER,
+      recipientUserId: reservation.user_id,
+      reservationId: reservation.id,
+      type: NotificationType.RESERVATION_NO_SHOW,
+      title: "Tidak Hadir (No-Show) — Jadwal Bisa Diubah",
+      message: `Reservasi ${reservation.booking_code} (${reservation.service.name}) ditandai No-Show agar slot dapat diisi pelanggan lain. Pembayaran Anda tidak hangus — silakan ubah jadwal melalui halaman Tiket Saya.`,
+      actionUrl: "/reservations",
+    });
+
+    return noShow;
   });
 }
 

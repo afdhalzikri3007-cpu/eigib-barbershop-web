@@ -1,3 +1,4 @@
+import { parseJsonArray } from "@/lib/format";
 import { prisma } from "@/lib/prisma";
 
 export interface BlockedSlotItem {
@@ -21,15 +22,6 @@ export interface ShopSettingDTO {
   updated_at: Date;
 }
 
-function safeParseJsonArray<T>(raw: string, fallback: T[]): T[] {
-  try {
-    const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed : fallback;
-  } catch {
-    return fallback;
-  }
-}
-
 function toShopSettingDTO(row: {
   id: number;
   is_open: boolean;
@@ -50,8 +42,8 @@ function toShopSettingDTO(row: {
     announcement_message: row.announcement_message,
     open_time: row.open_time,
     close_time: row.close_time,
-    break_slots: safeParseJsonArray<string>(row.break_slots, ["12:00", "15:00", "18:00"]),
-    blocked_slots: safeParseJsonArray<BlockedSlotItem>(row.blocked_slots, []),
+    break_slots: parseJsonArray<string>(row.break_slots, ["12:00", "15:00", "18:00"]),
+    blocked_slots: parseJsonArray<BlockedSlotItem>(row.blocked_slots, []),
     bank_name: row.bank_name,
     bank_account_number: row.bank_account_number,
     bank_account_holder: row.bank_account_holder,

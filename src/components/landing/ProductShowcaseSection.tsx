@@ -372,7 +372,7 @@ export function ProductShowcaseSection({
                 />
               </HeadingTag>
               <p className="mt-3 max-w-xl text-sm sm:text-base text-[#a3a3a3] leading-relaxed">
-                Produk pilihan etalase Belimbing, Padang. Jelajahi panggung podium, balik kartu untuk spesifikasi detail, atau tambahkan langsung saat memesan jadwal cukur.
+                Produk pilihan etalase Kuranji, Padang. Jelajahi panggung podium, balik kartu untuk spesifikasi detail, atau tambahkan langsung saat memesan jadwal cukur.
               </p>
             </div>
 
@@ -504,17 +504,17 @@ export function ProductShowcaseSection({
                   </AnimatePresence>
 
                   {/* Quick Highlight Features Strip */}
-                  <div className="grid grid-cols-3 gap-2 pt-2 font-mono-tech text-[10px] uppercase text-[#c4c9cd]">
-                    <div className="flex items-center gap-1.5 border border-white/10 bg-black/40 p-2">
-                      <PackageCheck className="h-3.5 w-3.5 text-[#00cf78]" />
+                  <div className="flex flex-wrap gap-2 pt-2 font-mono-tech text-[10px] uppercase text-[#c4c9cd] sm:grid sm:grid-cols-3">
+                    <div className="flex flex-1 min-w-[100px] items-center gap-1.5 border border-white/10 bg-black/40 p-2">
+                      <PackageCheck className="h-3.5 w-3.5 shrink-0 text-[#00cf78]" />
                       <span>ORI STUDIO</span>
                     </div>
-                    <div className="flex items-center gap-1.5 border border-white/10 bg-black/40 p-2">
-                      <Wind className="h-3.5 w-3.5 text-[#ff6200]" />
+                    <div className="flex flex-1 min-w-[100px] items-center gap-1.5 border border-white/10 bg-black/40 p-2">
+                      <Wind className="h-3.5 w-3.5 shrink-0 text-[#ff6200]" />
                       <span>MATTE/PRO</span>
                     </div>
-                    <div className="flex items-center gap-1.5 border border-white/10 bg-black/40 p-2">
-                      <Droplets className="h-3.5 w-3.5 text-[#ea301f]" />
+                    <div className="flex flex-1 min-w-[100px] items-center gap-1.5 border border-white/10 bg-black/40 p-2">
+                      <Droplets className="h-3.5 w-3.5 shrink-0 text-[#ea301f]" />
                       <span>NO RESIDUE</span>
                     </div>
                   </div>

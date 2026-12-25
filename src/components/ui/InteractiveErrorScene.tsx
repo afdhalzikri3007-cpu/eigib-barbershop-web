@@ -23,6 +23,7 @@ import {
 } from "lucide-react";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { ViewfinderCrosshairs } from "@/components/motion/MotionPrimitives";
+import { getWibTodayDateStr } from "@/lib/datetime";
 
 const emptySubscribe = () => () => {};
 const getClientSnapshot = () => true;
@@ -179,7 +180,7 @@ export function InteractiveErrorScene({
     if (pingState === "checking") return;
     setPingState("checking");
     try {
-      await fetch("/api/slots?date=" + new Date().toISOString().slice(0, 10), {
+      await fetch(`/api/slots?date=${getWibTodayDateStr()}`, {
         cache: "no-store",
       }).catch(() => null);
     } finally {
@@ -638,7 +639,7 @@ export function InteractiveErrorScene({
                   </div>
 
                   <p className="mt-3 text-xs sm:text-sm leading-relaxed text-[#c4c9cd]">
-                    Barber chair &amp; jadwal real-time Eigib Barbershop di Belimbing, Padang tetap beroperasi normal (10:00–21:00 WIB).
+                    Barber chair &amp; jadwal real-time Eigib Barbershop di Kuranji, Padang tetap beroperasi normal (10:00–21:00 WIB).
                   </p>
 
                   <div className="mt-4 flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between border border-dashed border-[#767676]/60 bg-[#09080a] p-3">

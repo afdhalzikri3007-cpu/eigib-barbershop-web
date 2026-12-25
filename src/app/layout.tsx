@@ -97,7 +97,7 @@ export const metadata: Metadata = {
     template: "%s | Eigib Barbershop",
   },
   description:
-    "Reservasi kursi pangkas rambut online tanpa antre dan katalog produk hair care resmi Eigib Barbershop, Belimbing, Padang.",
+    "Reservasi kursi pangkas rambut online tanpa antre dan katalog produk hair care resmi Eigib Barbershop, Kuranji, Padang.",
   icons: {
     icon: [
       { url: "/images/logo.jpg?v=2", type: "image/jpeg" },
@@ -109,7 +109,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Eigib Barbershop — Precision Grooming & Booking Online",
     description:
-      "Pesan jadwal cukur, cat rambut, smoothing, atau perming tanpa antre di Eigib Barbershop Belimbing, Padang.",
+      "Pesan jadwal cukur, cat rambut, smoothing, atau perming tanpa antre di Eigib Barbershop Kuranji, Padang.",
     images: ["/images/logo.jpg"],
     type: "website",
   },

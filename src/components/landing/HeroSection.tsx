@@ -38,7 +38,7 @@ function CornerRegistrationDots({ colorClass }: { colorClass: string }) {
 }
 
 /** 3D Perspective Cube-Flip Button (100% Elias Ward mechanic) */
-function EliasCubeButton({
+function CubeActionButton({
   href,
   primaryLabel,
   hoverLabel,
@@ -157,7 +157,7 @@ const DITHER_MASK_DATA_URIS = [
   "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8'%3E%3Crect width='6' height='6' fill='%23fff'/%3E%3C/svg%3E\")",
 ];
 
-export function EliasHeroSection({
+export function HeroSection({
   shop,
   lowestPrice = 20000,
 }: {
@@ -360,7 +360,7 @@ export function EliasHeroSection({
                 showAlternateFrame ? "bg-[#F3EEE5] scale-150" : "bg-[#E5383B]"
               }`}
             />
-            <span>MASTER BARBER · HAIR CARE · BELIMBING PADANG</span>
+            <span>MASTER BARBER · HAIR CARE · KURANJI PADANG</span>
           </motion.div>
 
           {/* Stacked Anton Display Headline + Overlapping Crimson Instrument Serif Signature */}
@@ -368,7 +368,7 @@ export function EliasHeroSection({
             style={shouldReduce ? undefined : { y: headlineY }}
             className="relative"
           >
-            <h1 className="font-anton text-[clamp(4.25rem,13vw,11.2rem)] leading-[0.87] tracking-[-0.01em] text-[#F3EEE5] uppercase">
+            <h1 className="font-anton text-[clamp(3.35rem,13vw,11.2rem)] leading-[0.87] tracking-[-0.01em] text-[#F3EEE5] uppercase">
               <span className="relative inline-flex items-center">
                 <InteractiveLetterLine
                   text="CUTS"
@@ -401,7 +401,7 @@ export function EliasHeroSection({
                   onMouseEnter={handleLetterEnter}
                   onMouseLeave={handleLetterLeave}
                   onClick={handleToggleLock}
-                  className="font-instrument-italic relative inline-block pointer-events-auto ml-4 sm:ml-10 md:ml-14 cursor-pointer select-none font-normal lowercase tracking-[-0.015em] text-[#E5383B] text-[clamp(2.4rem,6.8vw,7.25rem)] leading-[1] whitespace-nowrap origin-[40%_70%]"
+                  className="font-instrument-italic relative inline-block pointer-events-auto ml-2.5 sm:ml-10 md:ml-14 cursor-pointer select-none font-normal lowercase tracking-[-0.015em] text-[#E5383B] text-[clamp(1.85rem,6.5vw,7.25rem)] leading-[1] whitespace-nowrap origin-[40%_70%]"
                 >
                   <span className="eigib-neon-autoplay relative z-10 inline-block">
                     Eigib Barber
@@ -478,7 +478,7 @@ export function EliasHeroSection({
               </span>{" "}
               —{" "}
               <span className="transition-colors duration-300 group-hover/lead:text-[#FFF8F0]">
-                kursi pangkas tunggal di Belimbing, Padang.
+                kursi pangkas tunggal di Kuranji, Padang.
               </span>{" "}
               Kunci jadwal cukur, perawatan rambut, hingga katalog hair care secara{" "}
               <span className="underline decoration-[#E5383B]/0 decoration-1 underline-offset-4 transition-all duration-300 group-hover/lead:text-[#FFF8F0] group-hover/lead:decoration-[#E5383B]">
@@ -495,14 +495,14 @@ export function EliasHeroSection({
             transition={{ duration: 0.55, delay: 0.36, ease: [0.16, 1, 0.3, 1] }}
             className="mt-7 sm:mt-9 flex flex-wrap items-center gap-4"
           >
-            <EliasCubeButton
+            <CubeActionButton
               href="/booking"
               primaryLabel="MULAI BOOKING"
               hoverLabel="PILIH JADWAL"
               variant="cream"
               cursorLabel="BOOK ↗"
             />
-            <EliasCubeButton
+            <CubeActionButton
               href="#layanan"
               primaryLabel="LIHAT LAYANAN"
               hoverLabel={`MULAI RP ${Math.round(lowestPrice / 1000)}K`}

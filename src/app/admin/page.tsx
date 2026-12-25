@@ -3,7 +3,7 @@
 import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
 import { ArrowUpRight, Home, RefreshCw, Store, UserPlus } from "lucide-react";
-import { Suspense, useCallback, useEffect, useState } from "react";
+import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { AdminFaqsTab } from "@/components/admin/AdminFaqsTab";
 import { AdminGalleryTab } from "@/components/admin/AdminGalleryTab";
@@ -13,6 +13,7 @@ import {
   EditGalleryModal,
   EditProductModal,
   EditServiceModal,
+  NoShowReservationModal,
   ProofPreviewModal,
   RejectPaymentModal,
   WalkInModal,
@@ -65,6 +66,13 @@ function AdminDashboardContent() {
   const [faqs, setFaqs] = useState<AdminFaqItem[]>([]);
   const [setting, setSetting] = useState<AdminSetting | null>(null);
   const [report, setReport] = useState<AdminReportData | null>(null);
+  const [reportStartDate, setReportStartDate] = useState("");
+  const [reportEndDate, setReportEndDate] = useState("");
+  const [reportFiltering, setReportFiltering] = useState(false);
+  const appliedReportRangeRef = useRef<{ startDate: string; endDate: string }>({
+    startDate: "",
+    endDate: "",
+  });
 
   const [statusFilter, setStatusFilter] = useState("");
   const [proofModalUrl, setProofModalUrl] = useState<string | null>(null);
@@ -81,6 +89,9 @@ function AdminDashboardContent() {
 
   const [cancelTargetId, setCancelTargetId] = useState<number | null>(null);
   const [submittingCancel, setSubmittingCancel] = useState(false);
+
+  const [noShowTargetId, setNoShowTargetId] = useState<number | null>(null);
+  const [submittingNoShow, setSubmittingNoShow] = useState(false);
 
   const [announcementDraft, setAnnouncementDraft] = useState("");
   const [blockDate, setBlockDate] = useState("");
@@ -109,7 +120,17 @@ function AdminDashboardContent() {
         fetch("/api/admin/testimonials", { cache: "no-store" }).then((r) => r.json()),
         fetch("/api/admin/faqs", { cache: "no-store" }).then((r) => r.json()),
         fetch("/api/admin/shop-setting", { cache: "no-store" }).then((r) => r.json()),
-        fetch("/api/admin/reports", { cache: "no-store" }).then((r) => r.json()),
+        fetch(
+          `/api/admin/reports${(() => {
+            const params = new URLSearchParams();
+            const { startDate, endDate } = appliedReportRangeRef.current;
+            if (startDate) params.set("start_date", startDate);
+            if (endDate) params.set("end_date", endDate);
+            const qs = params.toString();
+            return qs ? `?${qs}` : "";
+          })()}`,
+          { cache: "no-store" }
+        ).then((r) => r.json()),
       ]);
 
       if (reservationsJson.success) setReservations(reservationsJson.data.reservations || []);
@@ -132,6 +153,30 @@ function AdminDashboardContent() {
     }
   }, [statusFilter]);
 
+  async function handleReportFilter(startVal: string, endVal: string) {
+    appliedReportRangeRef.current = { startDate: startVal, endDate: endVal };
+    setReportFiltering(true);
+    try {
+      const params = new URLSearchParams();
+      if (startVal) params.set("start_date", startVal);
+      if (endVal) params.set("end_date", endVal);
+      const qs = params.toString();
+      const res = await fetch(`/api/admin/reports${qs ? `?${qs}` : ""}`, {
+        cache: "no-store",
+      });
+      const json = await res.json();
+      if (json.success) {
+        setReport(json.data.report);
+      } else {
+        toast.error(json?.error?.message || "Gagal memfilter laporan.");
+      }
+    } catch {
+      toast.error("Gagal memfilter laporan.");
+    } finally {
+      setReportFiltering(false);
+    }
+  }
+
   useEffect(() => {
     const timer = setTimeout(() => {
       const todayYmd = getWibTodayDateStr();
@@ -144,20 +189,24 @@ function AdminDashboardContent() {
   async function toggleShopOpen() {
     if (!setting) return;
     const nextOpen = !setting.is_open;
-    const res = await fetch("/api/admin/shop-setting", {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        is_open: nextOpen,
-        announcement_message: announcementDraft.trim() || null,
-      }),
-    });
-    const json = await res.json();
-    if (json.success) {
-      setSetting(json.data.setting);
-      toast.success(nextOpen ? "Toko kini berstatus BUKA." : "Toko ditutup sementara.");
-    } else {
-      toast.error(json?.error?.message || "Gagal mengubah status toko.");
+    try {
+      const res = await fetch("/api/admin/shop-setting", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          is_open: nextOpen,
+          announcement_message: announcementDraft.trim() || null,
+        }),
+      });
+      const json = await res.json();
+      if (json.success) {
+        setSetting(json.data.setting);
+        toast.success(nextOpen ? "Toko kini berstatus BUKA." : "Toko ditutup sementara.");
+      } else {
+        toast.error(json?.error?.message || "Gagal mengubah status toko.");
+      }
+    } catch {
+      toast.error("Koneksi terputus saat mengubah status toko.");
     }
   }
 
@@ -166,23 +215,28 @@ function AdminDashboardContent() {
     action: "APPROVE" | "REJECT",
     rejectionReason?: string
   ) {
-    const res = await fetch(`/api/admin/reservations/${id}/verify-payment`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ action, rejection_reason: rejectionReason }),
-    });
-    const json = await res.json();
-    if (json.success) {
-      toast.success(
-        action === "APPROVE"
-          ? "Pembayaran disetujui!"
-          : "Pembayaran ditolak. Pelanggan diminta mengunggah ulang bukti pembayaran."
-      );
-      loadAll();
-      return true;
+    try {
+      const res = await fetch(`/api/admin/reservations/${id}/verify-payment`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action, rejection_reason: rejectionReason }),
+      });
+      const json = await res.json();
+      if (json.success) {
+        toast.success(
+          action === "APPROVE"
+            ? "Pembayaran disetujui!"
+            : "Pembayaran ditolak. Pelanggan diminta mengunggah ulang bukti pembayaran."
+        );
+        loadAll();
+        return true;
+      }
+      toast.error(json?.error?.message || "Gagal memverifikasi.");
+      return false;
+    } catch {
+      toast.error("Koneksi terputus saat memverifikasi pembayaran.");
+      return false;
     }
-    toast.error(json?.error?.message || "Gagal memverifikasi.");
-    return false;
   }
 
   async function handleVerifyPayment(id: number, action: "APPROVE" | "REJECT") {
@@ -214,17 +268,21 @@ function AdminDashboardContent() {
   }
 
   async function handleCompleteReservation(id: number) {
-    const res = await fetch(`/api/admin/reservations/${id}/complete`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({}),
-    });
-    const json = await res.json();
-    if (json.success) {
-      toast.success("Order selesai & tercatat di laporan omzet!");
-      loadAll();
-    } else {
-      toast.error(json?.error?.message || "Gagal menyelesaikan order.");
+    try {
+      const res = await fetch(`/api/admin/reservations/${id}/complete`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({}),
+      });
+      const json = await res.json();
+      if (json.success) {
+        toast.success("Order selesai & tercatat di laporan omzet!");
+        loadAll();
+      } else {
+        toast.error(json?.error?.message || "Gagal menyelesaikan order.");
+      }
+    } catch {
+      toast.error("Koneksi terputus saat menyelesaikan order.");
     }
   }
 
@@ -245,8 +303,34 @@ function AdminDashboardContent() {
       } else {
         toast.error(json?.error?.message || "Gagal membatalkan.");
       }
+    } catch {
+      toast.error("Koneksi terputus saat membatalkan reservasi.");
     } finally {
       setSubmittingCancel(false);
+    }
+  }
+
+  async function handleConfirmNoShow() {
+    if (!noShowTargetId) return;
+    setSubmittingNoShow(true);
+    try {
+      const res = await fetch(`/api/admin/reservations/${noShowTargetId}/no-show`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({}),
+      });
+      const json = await res.json();
+      if (json.success) {
+        toast.success("Reservasi ditandai No-Show. Stok produk (jika ada) dikembalikan.");
+        setNoShowTargetId(null);
+        loadAll();
+      } else {
+        toast.error(json?.error?.message || "Gagal menandai No-Show.");
+      }
+    } catch {
+      toast.error("Koneksi terputus saat menandai No-Show.");
+    } finally {
+      setSubmittingNoShow(false);
     }
   }
 
@@ -349,6 +433,7 @@ function AdminDashboardContent() {
                 onChangeStatusFilter={setStatusFilter}
                 onVerifyPayment={handleVerifyPayment}
                 onComplete={handleCompleteReservation}
+                onNoShow={setNoShowTargetId}
                 onCancel={setCancelTargetId}
                 onPreviewProof={setProofModalUrl}
               />
@@ -413,7 +498,22 @@ function AdminDashboardContent() {
               />
             )}
 
-            {tab === "reports" && report && <AdminReportsTab report={report} />}
+            {tab === "reports" && report && (
+              <AdminReportsTab
+                report={report}
+                startDate={reportStartDate}
+                endDate={reportEndDate}
+                onStartDateChange={setReportStartDate}
+                onEndDateChange={setReportEndDate}
+                onApplyFilter={() => void handleReportFilter(reportStartDate, reportEndDate)}
+                onResetFilter={() => {
+                  setReportStartDate("");
+                  setReportEndDate("");
+                  void handleReportFilter("", "");
+                }}
+                filtering={reportFiltering}
+              />
+            )}
           </AnimatePresence>
 
           <ProofPreviewModal
@@ -424,6 +524,7 @@ function AdminDashboardContent() {
           <WalkInModal
             open={walkInOpen}
             services={services}
+            products={products}
             defaultDate={defaultWalkInDate}
             defaultServiceId={defaultWalkInServiceId}
             onClose={() => setWalkInOpen(false)}
@@ -469,6 +570,13 @@ function AdminDashboardContent() {
             submitting={submittingCancel}
             onClose={() => setCancelTargetId(null)}
             onConfirm={handleConfirmCancel}
+          />
+
+          <NoShowReservationModal
+            targetId={noShowTargetId}
+            submitting={submittingNoShow}
+            onClose={() => setNoShowTargetId(null)}
+            onConfirm={handleConfirmNoShow}
           />
         </div>
       </div>

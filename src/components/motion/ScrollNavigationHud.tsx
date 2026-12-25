@@ -71,7 +71,7 @@ export function ScrollNavigationHud() {
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={shouldReduce ? { opacity: 0 } : { opacity: 0, y: 16, scale: 0.94 }}
           transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
-          className="fixed right-3 bottom-4 z-[60] flex items-center gap-1.5 border border-[#ffffe3]/20 bg-[#0d0c0f]/90 p-1.5 backdrop-blur-xl shadow-[0_14px_34px_rgba(0,0,0,0.65)] sm:right-6 sm:bottom-6"
+          className="fixed right-3 bottom-[max(1rem,env(safe-area-inset-bottom))] z-[60] flex items-center gap-1.5 border border-[#ffffe3]/20 bg-[#0d0c0f]/90 p-1.5 backdrop-blur-xl shadow-[0_14px_34px_rgba(0,0,0,0.65)] sm:right-6 sm:bottom-6"
         >
           {/* Live Direction + Scroll Percentage Telemetry */}
           <div className="flex items-center gap-1.5 border-r border-white/15 px-2.5 py-1.5 font-mono-tech text-[10px] tabular-nums text-[#ffffe3]">

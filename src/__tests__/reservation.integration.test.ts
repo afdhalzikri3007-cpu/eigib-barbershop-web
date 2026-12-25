@@ -1,6 +1,11 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { prisma } from "@/lib/prisma";
-import { authenticateUser, registerCustomer } from "@/services/auth.service";
+import {
+  authenticateUser,
+  findOrCreateGoogleUser,
+  registerCustomer,
+  updateUserProfile,
+} from "@/services/auth.service";
 import { getRevenueReport } from "@/services/report.service";
 import {
   listActorNotifications,
@@ -8,16 +13,19 @@ import {
   markNotificationAsRead,
 } from "@/services/notification.service";
 import {
+  cancelCustomerReservation,
   cancelReservationByOwner,
   completeReservationByOwner,
   createOnlineReservation,
   createWalkInReservation,
   expireOverduePendingReservations,
   getAvailableSlots,
+  markReservationNoShowByOwner,
   rescheduleCustomerReservation,
   uploadPaymentProof,
   verifyPaymentByOwner,
 } from "@/services/reservation.service";
+import { createOnlineReservationSchema } from "@/validators/reservation";
 
 describe("Integrasi Backend & MySQL: Auth, Booking, Anti-Bentrok, Reschedule, Pembayaran, Walk-In, & Laporan", () => {
   const testEmail = `test_cust_${Date.now()}@example.com`;
@@ -187,63 +195,93 @@ describe("Integrasi Backend & MySQL: Auth, Booking, Anti-Bentrok, Reschedule, Pe
     await cancelReservationByOwner(resId, "Cleanup test 3");
   });
 
-  it("4. Batas maksimal 1 booking aktif CASH per pelanggan (Opsi A)", async () => {
-    const cash1 = await createOnlineReservation(
+  it("4. Booking online hanya menerima TRANSFER / QRIS (CASH ditolak schema)", async () => {
+    const cashAttempt = createOnlineReservationSchema.safeParse({
+      service_id: haircutServiceId,
+      booking_date: testDate,
+      time_slot: "10:00",
+      payment_method: "CASH",
+      products: [],
+    });
+    expect(cashAttempt.success).toBe(false);
+
+    const onlineRes = await createOnlineReservation(
       customerId,
       {
         service_id: haircutServiceId,
         booking_date: testDate,
         time_slot: "10:00",
-        payment_method: "CASH",
-        products: [],
+        payment_method: "QRIS",
+        products: [{ product_id: productId, quantity: 1 }],
       },
       fixedNow
     );
-    createdReservationIds.push(cash1.id);
-    expect(cash1.status).toBe("CONFIRMED");
-
-    // Booking CASH kedua saat yang pertama masih aktif harus ditolak
-    await expect(
-      createOnlineReservation(
-        customerId,
-        {
-          service_id: haircutServiceId,
-          booking_date: testDate,
-          time_slot: "14:00",
-          payment_method: "CASH",
-          products: [],
-        },
-        fixedNow
-      )
-    ).rejects.toMatchObject({ code: "ACTIVE_CASH_BOOKING_LIMIT" });
+    createdReservationIds.push(onlineRes.id);
+    expect(onlineRes.status).toBe("PENDING");
+    expect(onlineRes.payment?.payment_method).toBe("QRIS");
+    expect(onlineRes.payment?.expires_at).not.toBeNull();
   });
 
-  it("5. Reschedule bebas dengan batas minimal 1 jam sebelum jadwal", async () => {
-    const cashResId = createdReservationIds[createdReservationIds.length - 1];
+  it("5. Reschedule & pembatalan mandiri oleh pelanggan memulihkan stok & slot", async () => {
+    const activeResId = createdReservationIds[createdReservationIds.length - 1];
 
-    // Gagal jika kurang dari 1 jam sebelum 10:00 WIB pada 2026-12-03 (09:30 WIB = 02:30 UTC)
+    // Selesaikan upload & verifikasi agar status CONFIRMED (expires_at = null)
+    await uploadPaymentProof(
+      customerId,
+      activeResId,
+      "/api/uploads/payments/test-proof-reschedule.jpg",
+      fixedNow
+    );
+    await verifyPaymentByOwner(activeResId, { action: "APPROVE" }, fixedNow);
+
+    // Gagal reschedule & cancel jika kurang dari 1 jam sebelum 10:00 WIB pada 2026-12-03 (09:30 WIB = 02:30 UTC)
     const tooLateNow = new Date("2026-12-03T02:30:00.000Z");
     await expect(
       rescheduleCustomerReservation(
         customerId,
-        cashResId,
+        activeResId,
         { booking_date: testDate, time_slot: "16:00" },
         tooLateNow
       )
     ).rejects.toMatchObject({ code: "RESCHEDULE_WINDOW_CLOSED" });
 
-    // Berhasil jika masih >= 1 jam sebelum jadwal (misal 08:30 WIB = 01:30 UTC)
-    const validRescheduleNow = new Date("2026-12-03T01:30:00.000Z");
+    await expect(
+      cancelCustomerReservation(customerId, activeResId, "Mendadak", tooLateNow)
+    ).rejects.toMatchObject({ code: "CANCEL_WINDOW_CLOSED" });
+
+    // Berhasil reschedule jika masih >= 1 jam sebelum jadwal (misal 08:30 WIB = 01:30 UTC)
+    const validNow = new Date("2026-12-03T01:30:00.000Z");
     const rescheduled = await rescheduleCustomerReservation(
       customerId,
-      cashResId,
+      activeResId,
       { booking_date: testDate, time_slot: "16:00" },
-      validRescheduleNow
+      validNow
     );
     expect(rescheduled.time_slot).toBe("16:00");
 
-    // Batalkan agar slot bersih
-    await cancelReservationByOwner(cashResId, "Cleanup test");
+    // Tolak pembatalan jika dilakukan oleh akun lain
+    await expect(
+      cancelCustomerReservation(customerId + 99999, activeResId, "Bukan pemilik", validNow)
+    ).rejects.toMatchObject({ code: "FORBIDDEN" });
+
+    // Pelanggan membatalkan sendiri reservasi CONFIRMED >= 1 jam sebelum slot baru (16:00 WIB)
+    const cancelled = await cancelCustomerReservation(
+      customerId,
+      activeResId,
+      "Berhalangan hadir",
+      validNow
+    );
+    expect(cancelled.status).toBe("CANCELLED");
+    expect(cancelled.cancelled_reason).toBe("Berhalangan hadir");
+
+    // Stok produk kembali & slot 16:00 terbuka lagi
+    const productAfterCancel = await prisma.product.findUniqueOrThrow({
+      where: { id: productId },
+    });
+    expect(productAfterCancel.stock).toBe(initialProductStock);
+
+    const slotsAfterCancel = await getAvailableSlots(testDate, haircutServiceId, validNow);
+    expect(slotsAfterCancel.slots.find((s) => s.time_slot === "16:00")?.available).toBe(true);
   });
 
   it("6. Auto-cancel kedaluwarsa 60 menit (BR-02) membebaskan slot & mengembalikan stok", async () => {
@@ -435,6 +473,127 @@ describe("Integrasi Backend & MySQL: Auth, Booking, Anti-Bentrok, Reschedule, Pe
       expect(markedAll.updatedCount).toBeGreaterThanOrEqual(1);
     } finally {
       await prisma.user.deleteMany({ where: { id: otherUser.id } });
+    }
+  });
+
+  it("9. Status NO_SHOW membuka slot untuk walk-in, menjaga pembayaran aman, dan mengizinkan customer reschedule", async () => {
+    const { stock: stockBeforeTest } = await prisma.product.findUniqueOrThrow({
+      where: { id: productId },
+    });
+
+    const resPending = await createOnlineReservation(
+      customerId,
+      {
+        service_id: haircutServiceId,
+        booking_date: testDate,
+        time_slot: "17:00",
+        payment_method: "QRIS",
+        products: [{ product_id: productId, quantity: 1 }],
+      },
+      fixedNow
+    );
+    createdReservationIds.push(resPending.id);
+
+    const productAfterBook = await prisma.product.findUniqueOrThrow({
+      where: { id: productId },
+    });
+    expect(productAfterBook.stock).toBe(stockBeforeTest - 1);
+
+    await uploadPaymentProof(customerId, resPending.id, "/uploads/proofs/test-noshow.png", fixedNow);
+    const confirmed = await verifyPaymentByOwner(resPending.id, { action: "APPROVE" }, fixedNow);
+    expect(confirmed.status).toBe("CONFIRMED");
+
+    const noShow = await markReservationNoShowByOwner(resPending.id);
+    expect(noShow.status).toBe("NO_SHOW");
+    expect(noShow.payment?.payment_status).toBe("PAID");
+
+    const productAfterNoShow = await prisma.product.findUniqueOrThrow({
+      where: { id: productId },
+    });
+    expect(productAfterNoShow.stock).toBe(stockBeforeTest);
+
+    // Slot 17:00 yang ditinggalkan langsung terbuka untuk tamu walk-in!
+    const walkInFiller = await createWalkInReservation(
+      {
+        customer_name: "Tamu Pengganti Walk-In",
+        customer_phone: "081299998888",
+        service_id: haircutServiceId,
+        booking_date: testDate,
+        time_slot: "17:00",
+        products: [],
+      },
+      fixedNow
+    );
+    createdReservationIds.push(walkInFiller.id);
+    expect(walkInFiller.status).toBe("CONFIRMED");
+
+    // Pelanggan NO_SHOW tetap bisa reschedule ke slot lain (misal 19:00) dan kembali CONFIRMED
+    const rescheduled = await rescheduleCustomerReservation(
+      customerId,
+      resPending.id,
+      { booking_date: testDate, time_slot: "19:00" },
+      fixedNow
+    );
+    expect(rescheduled.status).toBe("CONFIRMED");
+    expect(rescheduled.time_slot).toBe("19:00");
+    expect(rescheduled.cancelled_reason).toBeNull();
+
+    const productAfterReschedule = await prisma.product.findUniqueOrThrow({
+      where: { id: productId },
+    });
+    expect(productAfterReschedule.stock).toBe(stockBeforeTest - 1);
+
+    const custNotifs = await listActorNotifications({
+      userId: customerId,
+      role: "CUSTOMER",
+    });
+    const noShowNotif = custNotifs.notifications.find(
+      (n) => n.reservation_id === resPending.id && n.type === "RESERVATION_NO_SHOW"
+    );
+    expect(noShowNotif).toBeDefined();
+  });
+
+  it("10. Pengguna Google OAuth dengan nomor '-' wajib melengkapi WhatsApp aktif sebelum booking", async () => {
+    const googleEmail = `google_user_${Date.now()}@example.com`;
+    const googleUser = await findOrCreateGoogleUser({
+      email: googleEmail,
+      name: "Google Tester",
+    });
+
+    try {
+      expect(googleUser.phone).toBe("-");
+      await expect(
+        createOnlineReservation(
+          googleUser.id,
+          {
+            service_id: haircutServiceId,
+            booking_date: testDate,
+            time_slot: "21:00",
+            payment_method: "TRANSFER",
+            products: [],
+          },
+          fixedNow
+        )
+      ).rejects.toMatchObject({ code: "PHONE_REQUIRED" });
+
+      const updated = await updateUserProfile(googleUser.id, { phone: "081234567899" });
+      expect(updated.phone).toBe("081234567899");
+
+      const bookingAfterPhone = await createOnlineReservation(
+        googleUser.id,
+        {
+          service_id: haircutServiceId,
+          booking_date: testDate,
+          time_slot: "21:00",
+          payment_method: "TRANSFER",
+          products: [],
+        },
+        fixedNow
+      );
+      createdReservationIds.push(bookingAfterPhone.id);
+      expect(bookingAfterPhone.status).toBe("PENDING");
+    } finally {
+      await prisma.user.deleteMany({ where: { id: googleUser.id } });
     }
   });
 });

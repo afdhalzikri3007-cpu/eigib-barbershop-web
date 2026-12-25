@@ -38,6 +38,21 @@ async function main() {
     },
   });
 
+  // 2b. Akun Customer Demo Default
+  const customerPasswordHash = await bcrypt.hash("CustomerEigib2026!", 10);
+  await prisma.user.upsert({
+    where: { email: "customer@eigibbarbershop.com" },
+    update: {},
+    create: {
+      name: "Pelanggan Demo",
+      username: "pelanggandemo",
+      email: "customer@eigibbarbershop.com",
+      phone: "081234567890",
+      password_hash: customerPasswordHash,
+      role: Role.CUSTOMER,
+    },
+  });
+
   // 3. Master Layanan (Sesuai Daftar Harga Eigib Barbershop)
   const existingServicesCount = await prisma.service.count();
   if (existingServicesCount === 0) {
@@ -215,7 +230,7 @@ async function main() {
         {
           title: "Precision Beard & Razor Detail",
           category: "Studio",
-          style_notes: "Sesi cukur detail kursi tunggal di Belimbing Padang bersama Khibran Hawari.",
+          style_notes: "Sesi cukur detail kursi tunggal di Kuranji, Padang bersama Khibran Hawari.",
           image_url: "/images/layanan-barber-monochrome.jpg",
           before_image_url: null,
           service_id: linkedServiceId,
@@ -278,7 +293,7 @@ async function main() {
           service_name: "Haircut + Hair Wash",
           headline: "Selesai Rapi Tanpa Drama",
           quote:
-            "Lokasi nyaman di Belimbing, booking lewat HP cepat dan pembayaran QRIS langsung terkonfirmasi. Favorit baru untuk potong rambut rutin tiap bulan.",
+            "Lokasi nyaman di Kuranji, booking lewat HP cepat dan pembayaran QRIS langsung terkonfirmasi. Favorit baru untuk potong rambut rutin tiap bulan.",
           rating: 5,
           avatar_url: "/images/testimonial-4.jpg",
           is_approved: true,

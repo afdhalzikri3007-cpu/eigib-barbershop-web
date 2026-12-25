@@ -9,10 +9,10 @@ export const ADMIN_TAB_MOTION = {
   transition: { duration: 0.28, ease: [0.22, 1, 0.36, 1] as const },
 };
 
-export const KALA_INPUT_CLASS =
+export const ADMIN_INPUT_CLASS =
   "mt-1.5 min-h-[44px] w-full rounded-none border-0 border-b border-[#00cf78]/35 bg-transparent py-2 px-0 font-mono-tech text-sm sm:text-base text-[#f4f3e8] placeholder:text-[#7e8a83]/70 transition-colors focus:border-[#00cf78] focus:outline-none";
 
-export const KALA_TEXTAREA_CLASS =
+export const ADMIN_TEXTAREA_CLASS =
   "mt-1.5 w-full resize-none rounded-none border-0 border-b border-[#767676] bg-transparent py-2 px-0 font-mono-tech text-sm sm:text-base text-[#dfdfdf] placeholder:text-[#767676]/60 transition-colors focus:border-[#EB0004] focus:outline-none";
 
 export interface AdminReservation {
@@ -24,7 +24,7 @@ export interface AdminReservation {
   time_slot: string;
   locked_slots: string;
   haircut_description: string | null;
-  status: "PENDING" | "CONFIRMED" | "COMPLETED" | "CANCELLED";
+  status: "PENDING" | "CONFIRMED" | "COMPLETED" | "CANCELLED" | "NO_SHOW";
   source: "ONLINE" | "WALK_IN";
   total_amount: number;
   service: { id: number; name: string };

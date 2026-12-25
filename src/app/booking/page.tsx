@@ -9,7 +9,7 @@ import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { Booking3DBackdrop } from "@/components/booking/Booking3DBackdrop";
 import { BookingDropdownField } from "@/components/booking/BookingDropdownField";
-import { KineticBookingTextarea } from "@/components/booking/BookingNoteTextarea";
+import { BookingNoteTextarea } from "@/components/booking/BookingNoteTextarea";
 import { Interactive3DShears } from "@/components/booking/Interactive3DShears";
 import {
   ScrollCounter,
@@ -64,7 +64,7 @@ interface CreatedReservation {
   total_amount: number;
   status: string;
   payment: {
-    payment_method: "TRANSFER" | "QRIS" | "CASH";
+    payment_method: "TRANSFER" | "QRIS";
     payment_status: string;
     expires_at: string | null;
   } | null;
@@ -107,6 +107,9 @@ function BookingStudioInner() {
   const [products, setProducts] = useState<ProductItem[]>([]);
   const [shop, setShop] = useState<ShopStatus | null>(null);
   const [isLoggedIn, setIsLoggedIn] = useState<boolean | null>(null);
+  const [userPhone, setUserPhone] = useState<string>("");
+  const [waInput, setWaInput] = useState<string>("");
+  const [savingWa, setSavingWa] = useState(false);
 
   const [selectedServiceId, setSelectedServiceId] = useState<number>(0);
   const [selectedDate, setSelectedDate] = useState<string>(() =>
@@ -122,7 +125,7 @@ function BookingStudioInner() {
   const [haircutDescription, setHaircutDescription] = useState(preselectedNote);
   const [showAddons, setShowAddons] = useState(false);
   const [productQuantities, setProductQuantities] = useState<Record<number, number>>({});
-  const [paymentMethod, setPaymentMethod] = useState<"TRANSFER" | "QRIS" | "CASH">("TRANSFER");
+  const [paymentMethod, setPaymentMethod] = useState<"TRANSFER" | "QRIS">("TRANSFER");
   const [submitting, setSubmitting] = useState(false);
 
   const [createdReservation, setCreatedReservation] = useState<CreatedReservation | null>(null);
@@ -145,7 +148,11 @@ function BookingStudioInner() {
         }
         setProducts(productsJson?.data?.products || []);
         setShop(shopJson?.data || null);
-        setIsLoggedIn(Boolean(authJson?.success));
+        const logged = Boolean(authJson?.success);
+        setIsLoggedIn(logged);
+        if (logged && authJson?.data?.user) {
+          setUserPhone(authJson.data.user.phone || "-");
+        }
       })
       .catch(() => {
         toast.error("Gagal memuat data booking.");
@@ -215,6 +222,39 @@ function BookingStudioInner() {
     });
   }
 
+  const needsWhatsApp =
+    isLoggedIn === true &&
+    (!userPhone ||
+      userPhone.trim() === "-" ||
+      !/^(\+62|62|0)8[1-9][0-9]{6,11}$/.test(userPhone.trim()));
+
+  async function handleSaveWhatsApp() {
+    const trimmed = waInput.trim();
+    if (!/^(\+62|62|0)8[1-9][0-9]{6,11}$/.test(trimmed)) {
+      toast.error("Nomor WhatsApp tidak valid (contoh: 081234567890).");
+      return;
+    }
+    setSavingWa(true);
+    try {
+      const res = await fetch("/api/auth/profile", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ phone: trimmed }),
+      });
+      const json = await res.json();
+      if (!res.ok || !json.success) {
+        toast.error(json?.error?.message || "Gagal menyimpan nomor WhatsApp.");
+        return;
+      }
+      setUserPhone(json.data.user.phone);
+      toast.success("Nomor WhatsApp tersimpan! Anda bisa melanjutkan booking.");
+    } catch {
+      toast.error("Koneksi terputus saat menyimpan nomor WhatsApp.");
+    } finally {
+      setSavingWa(false);
+    }
+  }
+
   async function handleConfirmBooking(e: React.FormEvent) {
     e.preventDefault();
     if (!activeService || !selectedSlot) {
@@ -227,6 +267,11 @@ function BookingStudioInner() {
       router.push(
         `/login?redirect=${encodeURIComponent(`/booking?serviceId=${activeService.id}`)}`
       );
+      return;
+    }
+
+    if (needsWhatsApp) {
+      toast.error("Lengkapi nomor WhatsApp aktif Anda terlebih dahulu sebelum booking.");
       return;
     }
 
@@ -260,13 +305,8 @@ function BookingStudioInner() {
       const created: CreatedReservation = json.data.reservation;
       setCreatedReservation(created);
 
-      if (paymentMethod === "CASH") {
-        toast.success(`Reservasi terkonfirmasi! Kode: ${created.booking_code}`);
-        router.push("/reservations");
-      } else {
-        toast.success("Slot berhasil dikunci! Silakan unggah bukti pembayaran.");
-        setStep("payment");
-      }
+      toast.success("Slot berhasil dikunci! Silakan unggah bukti pembayaran.");
+      setStep("payment");
     } catch {
       toast.error("Koneksi terputus saat mengirim booking.");
     } finally {
@@ -317,7 +357,7 @@ function BookingStudioInner() {
             </span>
           </div>
 
-          <h1 className="font-fc-condensed text-[48px] sm:text-[76px] md:text-[96px] lg:text-[140px] font-normal uppercase leading-[0.9] lg:leading-[140px] tracking-[-0.04em] text-[#ffffe3]">
+          <h1 className="font-fc-condensed text-[42px] sm:text-[76px] md:text-[96px] lg:text-[140px] font-normal uppercase leading-[0.9] lg:leading-[140px] tracking-[-0.04em] text-[#ffffe3]">
             WE ARE AVAILABLE
           </h1>
 
@@ -370,20 +410,20 @@ function BookingStudioInner() {
                     OPENING TIME
                   </h2>
 
-                  <div className="flex w-full items-center justify-between gap-4">
-                    <span className="text-[16px] sm:text-[18px] lg:text-[20px] font-medium leading-[1.4] tracking-[-0.02em] text-[#ffffe3]/60">
+                  <div className="flex w-full flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+                    <span className="text-[14px] sm:text-[18px] lg:text-[20px] font-medium leading-[1.4] tracking-[-0.02em] text-[#ffffe3]/60">
                       Senin – Minggu
                     </span>
-                    <span className="font-fc-condensed text-[20px] sm:text-[22px] lg:text-[24px] font-normal uppercase leading-[1.1] tracking-[-0.02em] text-[#ffffe3]/90 whitespace-nowrap tabular-nums">
+                    <span className="font-fc-condensed text-[18px] sm:text-[22px] lg:text-[24px] font-normal uppercase leading-[1.1] tracking-[-0.02em] text-[#ffffe3]/90 tabular-nums">
                       {shop ? `${shop.open_time} – ${shop.close_time} WIB` : "09:00 – 21:00 WIB"}
                     </span>
                   </div>
 
-                  <div className="flex w-full items-center justify-between gap-4">
-                    <span className="text-[16px] sm:text-[18px] lg:text-[20px] font-medium leading-[1.4] tracking-[-0.02em] text-[#ffffe3]/60">
+                  <div className="flex w-full flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+                    <span className="text-[14px] sm:text-[18px] lg:text-[20px] font-medium leading-[1.4] tracking-[-0.02em] text-[#ffffe3]/60">
                       Jeda Sholat Wajib
                     </span>
-                    <span className="font-fc-condensed text-[20px] sm:text-[22px] lg:text-[24px] font-normal uppercase leading-[1.1] tracking-[-0.02em] text-[#ffffe3]/90 whitespace-nowrap tabular-nums">
+                    <span className="font-fc-condensed text-[18px] sm:text-[22px] lg:text-[24px] font-normal uppercase leading-[1.1] tracking-[-0.02em] text-[#ffffe3]/90 tabular-nums">
                       {shop && shop.break_slots.length > 0
                         ? `${shop.break_slots.join(" · ")} WIB`
                         : "12:00 · 15:00 · 18:00 WIB"}
@@ -395,25 +435,25 @@ function BookingStudioInner() {
                 <ScrollHairline color="bg-[#ffffe3]/15" />
 
                 <div className="flex w-full flex-col items-start gap-4 lg:gap-[20px]">
-                  <h2 className="font-fc-condensed text-[36px] sm:text-[42px] lg:text-[48px] font-normal uppercase leading-[1.1] tracking-[-0.01em] text-[#ffffe3]">
+                  <h2 className="font-fc-condensed text-[34px] sm:text-[42px] lg:text-[48px] font-normal uppercase leading-[1.1] tracking-[-0.01em] text-[#ffffe3]">
                     RINGKASAN SESI
                   </h2>
 
-                  <div className="flex w-full items-center justify-between gap-4">
-                    <span className="text-[16px] sm:text-[18px] lg:text-[20px] font-medium leading-[1.4] tracking-[-0.02em] text-[#ffffe3]/60">
+                  <div className="flex w-full flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+                    <span className="text-[14px] sm:text-[18px] lg:text-[20px] font-medium leading-[1.4] tracking-[-0.02em] text-[#ffffe3]/60">
                       Barber &amp; Kursi
                     </span>
-                    <span className="font-fc-condensed text-[20px] sm:text-[22px] lg:text-[24px] font-normal uppercase leading-[1.1] tracking-[-0.02em] text-[#ffffe3]/90 whitespace-nowrap">
+                    <span className="font-fc-condensed text-[18px] sm:text-[22px] lg:text-[24px] font-normal uppercase leading-[1.1] tracking-[-0.02em] text-[#ffffe3]/90">
                       KHIBRAN HAWARI · 1 KURSI
                     </span>
                   </div>
 
                   {activeService && (
-                    <div className="flex w-full items-center justify-between gap-4">
-                      <span className="text-[16px] sm:text-[18px] lg:text-[20px] font-medium leading-[1.4] tracking-[-0.02em] text-[#ffffe3]/60">
+                    <div className="flex w-full flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+                      <span className="text-[14px] sm:text-[18px] lg:text-[20px] font-medium leading-[1.4] tracking-[-0.02em] text-[#ffffe3]/60">
                         Durasi &amp; Lokasi
                       </span>
-                      <span className="font-fc-condensed text-[20px] sm:text-[22px] lg:text-[24px] font-normal uppercase leading-[1.1] tracking-[-0.02em] text-[#ffffe3]/90 whitespace-nowrap">
+                      <span className="font-fc-condensed text-[18px] sm:text-[22px] lg:text-[24px] font-normal uppercase leading-[1.1] tracking-[-0.02em] text-[#ffffe3]/90">
                         {activeService.duration_minutes} MENIT · PADANG
                       </span>
                     </div>
@@ -555,7 +595,7 @@ function BookingStudioInner() {
                 {/* Row 3: Haircut Description Note with Reactive Typing Feedback & Viewfinder Frame */}
                 <ScrollMorphCard delay={0.08} className="viewfinder-hover relative border border-[#ffffe3]/20 bg-[#09080a] transition-colors duration-200 focus-within:border-[#FF7723]">
                   <ViewfinderCrosshairs />
-                  <KineticBookingTextarea
+                  <BookingNoteTextarea
                     value={haircutDescription}
                     onChange={setHaircutDescription}
                     placeholder="Catatan Model Rambut (Opsional, misal: mid fade rapi atas sedikit)"
@@ -683,12 +723,11 @@ function BookingStudioInner() {
                 </ScrollMorphCard>
 
                 {/* Row 5: Payment Method Selector (LayoutId Spring Morph Pill) */}
-                <ScrollMorphCard delay={0.16} className="grid grid-cols-3 gap-2">
+                <ScrollMorphCard delay={0.16} className="grid grid-cols-2 gap-2">
                   {(
                     [
                       { id: "TRANSFER", label: "Transfer Bank" },
                       { id: "QRIS", label: "QRIS" },
-                      { id: "CASH", label: "Di Tempat" },
                     ] as const
                   ).map((m) => {
                     const active = paymentMethod === m.id;
@@ -726,6 +765,40 @@ function BookingStudioInner() {
                   })}
                 </ScrollMorphCard>
 
+                {/* WhatsApp Guard for Google OAuth users without active phone */}
+                {needsWhatsApp && (
+                  <div className="border border-[#FF7723]/60 bg-[#FF7723]/10 p-4 space-y-3">
+                    <div className="flex items-start gap-2.5">
+                      <AlertTriangle className="h-4 w-4 shrink-0 text-[#FF7723] mt-0.5" />
+                      <div>
+                        <p className="font-mono-tech text-xs font-bold uppercase tracking-wider text-[#FF7723]">
+                          Nomor WhatsApp Aktif Diperlukan
+                        </p>
+                        <p className="mt-1 text-xs leading-relaxed text-[#d4d4d4]">
+                          Akun Google Anda belum memiliki nomor WhatsApp. Lengkapi untuk konfirmasi jadwal dan notifikasi tiket.
+                        </p>
+                      </div>
+                    </div>
+                    <div className="flex flex-col gap-2 sm:flex-row">
+                      <input
+                        type="tel"
+                        placeholder="081234567890"
+                        value={waInput}
+                        onChange={(e) => setWaInput(e.target.value)}
+                        className="min-h-[42px] flex-1 border border-[#ffffe3]/25 bg-[#09080a] px-3 font-mono-tech text-xs text-[#ffffe3] placeholder:text-[#767676] focus:border-[#FF7723] focus:outline-none"
+                      />
+                      <button
+                        type="button"
+                        disabled={savingWa}
+                        onClick={handleSaveWhatsApp}
+                        className="min-h-[42px] bg-[#FF7723] px-4 font-mono-tech text-xs font-bold uppercase text-[#09080a] transition-colors hover:bg-[#ffffe3] disabled:opacity-50"
+                      >
+                        {savingWa ? "MENYIMPAN..." : "SIMPAN NO. WA"}
+                      </button>
+                    </div>
+                  </div>
+                )}
+
                 {/* SUBMIT CTA BUTTON (RAWLINE Upward Curtain Wipe + Spring Detent + Arrow Leap) */}
                 <motion.button
                   type="submit"
@@ -744,8 +817,6 @@ function BookingStudioInner() {
                   <span className="relative z-10">
                     {submitting
                       ? "MEMPROSES RESERVASI..."
-                      : paymentMethod === "CASH"
-                      ? "RESERVE YOUR SEAT (BAYAR DI TEMPAT)"
                       : "RESERVE YOUR SEAT & BAYAR"}
                   </span>
                   <span

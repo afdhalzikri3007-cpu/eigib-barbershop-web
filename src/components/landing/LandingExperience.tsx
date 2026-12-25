@@ -5,13 +5,13 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight, Clock, MapPin, Phone, Plus, Scissors } from "lucide-react";
 import { useRef, useState } from "react";
-import { AstroxPhilosophySection } from "./PhilosophySection";
+import { PhilosophySection } from "./PhilosophySection";
 import {
-  AstroxTestimonialsSection,
+  TestimonialsSection,
   type PublicTestimonialItem,
 } from "./TestimonialsSection";
-import { EliasHeroSection } from "./HeroSection";
-import { LinieFaqSection, type PublicFaqItem } from "./FaqSection";
+import { HeroSection } from "./HeroSection";
+import { FaqSection, type PublicFaqItem } from "./FaqSection";
 import { ProductShowcaseSection } from "./ProductShowcaseSection";
 import {
   FannedCard,
@@ -121,7 +121,7 @@ export function LandingExperience({
       )}
 
       {/* 1. HERO SECTION (100% Clone Gaya Elias Ward untuk Halaman Awal) */}
-      <EliasHeroSection shop={shop} lowestPrice={lowestServicePrice} />
+      <HeroSection shop={shop} lowestPrice={lowestServicePrice} />
 
       {/* 2. METADATA BAR 4-KOLOM (Elian Kent Staggered Grid + Hairline Sweep + Hover Accent) */}
       <section className="border-b border-[#ffffe3]/15 bg-[#09080a]">
@@ -132,7 +132,7 @@ export function LandingExperience({
               <MapPin className="h-3.5 w-3.5 text-[#ea301f] transition-transform duration-200 md:group-hover:scale-125" /> Lokasi Toko
             </div>
             <p className="mt-2 font-display text-base font-semibold text-[#ffffe3]">
-              Jl. Mangga 1 No. 206, Belimbing, Padang
+              Jl. Mangga I, Kuranji, Kec. Kuranji, Kota Padang, Sumatera Barat 25173
             </p>
           </RevealBlock>
 
@@ -598,17 +598,17 @@ export function LandingExperience({
       <ProductShowcaseSection products={products} />
 
       {/* 7. OUR GROOMING PHILOSOPHY (100% Clone Gaya Astrox Beauty) */}
-      <AstroxPhilosophySection />
+      <PhilosophySection />
 
       {/* 8. TESTIMONI PELANGGAN (100% Clone Gaya Astrox Beauty + Kala Submission Form) */}
-      <AstroxTestimonialsSection
+      <TestimonialsSection
         testimonials={testimonials}
         currentUser={currentUser}
         serviceNames={services.map((s) => s.name)}
       />
 
       {/* 9. FAQ ACCORDION (Linie 4-Column Dashed Swiss Grid + Scroll/Hover Kinetics) */}
-      <LinieFaqSection faqs={faqs} />
+      <FaqSection faqs={faqs} />
     </div>
   );
 }

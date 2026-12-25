@@ -12,15 +12,88 @@ import { ADMIN_TAB_MOTION, type AdminReportData } from "./admin.types";
 
 interface AdminReportsTabProps {
   report: AdminReportData;
+  startDate: string;
+  endDate: string;
+  onStartDateChange: (val: string) => void;
+  onEndDateChange: (val: string) => void;
+  onApplyFilter: () => void;
+  onResetFilter: () => void;
+  filtering?: boolean;
 }
 
-export function AdminReportsTab({ report }: AdminReportsTabProps) {
+export function AdminReportsTab({
+  report,
+  startDate,
+  endDate,
+  onStartDateChange,
+  onEndDateChange,
+  onApplyFilter,
+  onResetFilter,
+  filtering = false,
+}: AdminReportsTabProps) {
   return (
     <motion.div
       key="tab-reports"
       {...ADMIN_TAB_MOTION}
       className="space-y-6"
     >
+      <div className="flex flex-wrap items-end justify-between gap-3 border border-[#ffffe3]/20 bg-[#111111] p-4">
+        <div className="flex flex-wrap items-end gap-3">
+          <div>
+            <label
+              htmlFor="report-start-date"
+              className="mb-1 block font-mono-tech text-[10px] uppercase tracking-[0.12em] text-[#a3a3a3]"
+            >
+              Dari Tanggal
+            </label>
+            <input
+              id="report-start-date"
+              type="date"
+              value={startDate}
+              onChange={(e) => onStartDateChange(e.target.value)}
+              className="min-h-[38px] border border-[#ffffe3]/25 bg-black px-3 font-mono-tech text-xs text-[#ffffe3] outline-none focus:border-[#ea301f] [color-scheme:dark]"
+            />
+          </div>
+          <div>
+            <label
+              htmlFor="report-end-date"
+              className="mb-1 block font-mono-tech text-[10px] uppercase tracking-[0.12em] text-[#a3a3a3]"
+            >
+              Sampai Tanggal
+            </label>
+            <input
+              id="report-end-date"
+              type="date"
+              value={endDate}
+              onChange={(e) => onEndDateChange(e.target.value)}
+              className="min-h-[38px] border border-[#ffffe3]/25 bg-black px-3 font-mono-tech text-xs text-[#ffffe3] outline-none focus:border-[#ea301f] [color-scheme:dark]"
+            />
+          </div>
+          <button
+            type="button"
+            disabled={filtering}
+            onClick={onApplyFilter}
+            className="min-h-[38px] border border-[#ea301f] bg-[#ea301f] px-4 font-mono-tech text-[11px] font-bold uppercase text-[#ffffe3] transition-colors hover:bg-[#ffffe3] hover:border-[#ffffe3] hover:text-[#111111] disabled:opacity-50"
+          >
+            {filtering ? "Memuat..." : "Terapkan"}
+          </button>
+          {(startDate || endDate) && (
+            <button
+              type="button"
+              disabled={filtering}
+              onClick={onResetFilter}
+              className="min-h-[38px] border border-[#ffffe3]/25 bg-black px-3 font-mono-tech text-[11px] uppercase text-[#d4d4d4] transition-colors hover:border-[#ea301f] hover:text-[#ea301f] disabled:opacity-50"
+            >
+              Reset
+            </button>
+          )}
+        </div>
+        <span className="font-mono-tech text-[10px] uppercase tracking-[0.1em] text-[#a3a3a3]">
+          {startDate || endDate
+            ? `Periode: ${startDate || "Awal"} s/d ${endDate || "Sekarang"}`
+            : "Periode: Semua Transaksi Selesai"}
+        </span>
+      </div>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <ScrollMorphCard
           delay={0}
@@ -80,14 +153,14 @@ export function AdminReportsTab({ report }: AdminReportsTabProps) {
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
-              onClick={() => exportReportCsv(report)}
+              onClick={() => exportReportCsv(report, { startDate, endDate })}
               className="inline-flex min-h-[36px] items-center gap-1.5 border border-[#ffffe3]/25 bg-black px-3 py-1.5 font-mono-tech text-[11px] uppercase text-[#ffffe3] transition-colors hover:border-[#ea301f] hover:text-[#ea301f]"
             >
               Ekspor Excel (.CSV)
             </button>
             <button
               type="button"
-              onClick={() => printReportPdf(report)}
+              onClick={() => printReportPdf(report, { startDate, endDate })}
               className="inline-flex min-h-[36px] items-center gap-1.5 border border-[#ea301f] bg-[#ea301f] px-3 py-1.5 font-mono-tech text-[11px] font-bold uppercase text-[#ffffe3] transition-colors hover:bg-[#ffffe3] hover:border-[#ffffe3] hover:text-[#111111]"
             >
               Cetak / Simpan PDF

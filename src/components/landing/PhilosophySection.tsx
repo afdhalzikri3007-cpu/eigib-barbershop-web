@@ -99,7 +99,7 @@ function EyebrowScissorsSvg({ className }: { className?: string }) {
  * - Alternating card heights (396px / 436px desktop feel) & staggered caption layout
  * - Hover: border -> #FF7723, title -> #FF7723, grayscale(1) -> color + scale(1.08) zoom
  */
-export function AstroxPhilosophySection() {
+export function PhilosophySection() {
   const outerRef = useRef<HTMLElement>(null);
   const shouldReduce = useReducedMotion();
   const [activeCounter, setActiveCounter] = useState(1);
@@ -143,7 +143,7 @@ export function AstroxPhilosophySection() {
             </span>
           </div>
 
-          <h2 className="group/phil-title relative max-w-[973px] cursor-default font-fc-condensed text-[48px] sm:text-[76px] md:text-[96px] lg:text-[124px] xl:text-[140px] font-normal uppercase leading-[0.88] lg:leading-[0.94] tracking-[-0.04em] text-[#FFF4DF] transition-all duration-500">
+          <h2 className="group/phil-title relative max-w-[973px] cursor-default font-fc-condensed text-[38px] sm:text-[76px] md:text-[96px] lg:text-[124px] xl:text-[140px] font-normal uppercase leading-[0.88] lg:leading-[0.94] tracking-[-0.04em] text-[#FFF4DF] transition-all duration-500">
             <span className="inline-block transition-all duration-300 ease-out group-hover/phil-title:translate-x-2 group-hover/phil-title:text-[#FF7723]">
               GROOMED WITH PURPOSE.
             </span>

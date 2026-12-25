@@ -8,7 +8,7 @@ import { toast } from "sonner";
 import { KineticInput, KineticTextarea } from "@/components/ui/KineticTypingField";
 import { TESTIMONIAL_SERVICE_OPTIONS } from "@/validators/testimonial";
 
-interface KalaTestimonialFormProps {
+interface TestimonialFormProps {
   currentUser: { name: string; role: string } | null;
   serviceNames?: string[];
   initialServiceName?: string;
@@ -29,13 +29,13 @@ const RATING_OPTIONS = [
  * Frame 1px dashed #767676, backdrop blur, input garis bawah murni,
  * marker merah #EB0004 (*), option pills dashed-underline, dan progres jarum merah.
  */
-export function KalaTestimonialForm({
+export function TestimonialForm({
   currentUser,
   serviceNames,
   initialServiceName,
   onSubmitted,
   onClose,
-}: KalaTestimonialFormProps) {
+}: TestimonialFormProps) {
   const options =
     serviceNames && serviceNames.length > 0
       ? [...serviceNames, "Lainnya"]
@@ -109,7 +109,7 @@ export function KalaTestimonialForm({
       {/* Header Metadata Bar + Kala Red Callout Annotation */}
       <div className="mb-2.5 flex items-end justify-between px-1">
         <div className="font-mono-tech text-[11px] sm:text-xs tracking-[0.06em] text-[#767676]">
-          <span className="text-[#dfdfdf]">Eigib Studio</span> · Padang, Belimbing //{" "}
+          <span className="text-[#dfdfdf]">Eigib Studio</span> · Kuranji, Padang //{" "}
           <span className="text-[#a3a3a3]">Kirim Testimoni</span>
         </div>
 

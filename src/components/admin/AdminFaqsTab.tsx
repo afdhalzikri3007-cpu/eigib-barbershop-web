@@ -7,11 +7,11 @@ import { toast } from "sonner";
 import { AdminCrudCard } from "@/components/admin/AdminCrudCard";
 import { ScrollMorphCard } from "@/components/motion/MotionPrimitives";
 import { KineticInput, KineticTextarea } from "@/components/ui/KineticTypingField";
-import { KalaFieldLabel } from "@/components/ui/SelectField";
+import { FieldLabel } from "@/components/ui/SelectField";
 import {
   ADMIN_TAB_MOTION,
-  KALA_INPUT_CLASS,
-  KALA_TEXTAREA_CLASS,
+  ADMIN_INPUT_CLASS,
+  ADMIN_TEXTAREA_CLASS,
   type AdminFaqItem,
 } from "./admin.types";
 
@@ -100,7 +100,7 @@ export function AdminFaqsTab({ faqs, onRefresh, onEditFaq }: AdminFaqsTabProps) 
 
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-4">
               <div className="sm:col-span-3">
-                <KalaFieldLabel htmlFor="faq-question" label="Pertanyaan" required />
+                <FieldLabel htmlFor="faq-question" label="Pertanyaan" required />
                 <KineticInput
                   id="faq-question"
                   variant="scanner-sweep"
@@ -113,11 +113,11 @@ export function AdminFaqsTab({ faqs, onRefresh, onEditFaq }: AdminFaqsTabProps) 
                   placeholder="cth: Apakah bisa bayar cash langsung di tempat?"
                   value={newFaqQuestion}
                   onChange={(e) => setNewFaqQuestion(e.target.value)}
-                  className={KALA_INPUT_CLASS}
+                  className={ADMIN_INPUT_CLASS}
                 />
               </div>
               <div>
-                <KalaFieldLabel htmlFor="faq-order" label="Urutan Tampil" optional />
+                <FieldLabel htmlFor="faq-order" label="Urutan Tampil" optional />
                 <KineticInput
                   id="faq-order"
                   variant="kala-needle"
@@ -128,13 +128,13 @@ export function AdminFaqsTab({ faqs, onRefresh, onEditFaq }: AdminFaqsTabProps) 
                   max={999}
                   value={newFaqOrder}
                   onChange={(e) => setNewFaqOrder(e.target.value)}
-                  className={KALA_INPUT_CLASS}
+                  className={ADMIN_INPUT_CLASS}
                 />
               </div>
             </div>
 
             <div>
-              <KalaFieldLabel htmlFor="faq-answer" label="Jawaban Lengkap" required />
+              <FieldLabel htmlFor="faq-answer" label="Jawaban Lengkap" required />
               <KineticTextarea
                 id="faq-answer"
                 variant="circuit-pulse"
@@ -147,7 +147,7 @@ export function AdminFaqsTab({ faqs, onRefresh, onEditFaq }: AdminFaqsTabProps) 
                 placeholder="Jelaskan jawaban secara ringkas dan jelas untuk pelanggan..."
                 value={newFaqAnswer}
                 onChange={(e) => setNewFaqAnswer(e.target.value)}
-                className={KALA_TEXTAREA_CLASS}
+                className={ADMIN_TEXTAREA_CLASS}
               />
             </div>
 

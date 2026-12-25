@@ -169,7 +169,7 @@ const FLANK_NODES = [
     id: "studio",
     side: "right" as const,
     code: "04",
-    title: "BELIMBING STUDIO",
+    title: "KURANJI STUDIO",
     detail: "0.92°S · 100.39°E Padang",
     metric: "ONLINE",
     icon: Compass,

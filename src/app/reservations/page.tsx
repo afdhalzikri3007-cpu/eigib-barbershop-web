@@ -2,7 +2,7 @@
 
 import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
-import { Calendar, Clock, RefreshCw, Scissors, Ticket, Upload, User } from "lucide-react";
+import { Ban, Calendar, Clock, RefreshCw, Scissors, Ticket, Upload, User } from "lucide-react";
 import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { getUpcomingWibDates } from "@/lib/datetime";
@@ -24,7 +24,7 @@ interface ReservationItem {
   time_slot: string;
   locked_slots: string;
   haircut_description: string | null;
-  status: "PENDING" | "CONFIRMED" | "COMPLETED" | "CANCELLED";
+  status: "PENDING" | "CONFIRMED" | "COMPLETED" | "CANCELLED" | "NO_SHOW";
   total_amount: number;
   cancelled_reason: string | null;
   service: {
@@ -70,6 +70,10 @@ function ReservationsContent() {
   const [availableSlots, setAvailableSlots] = useState<SlotOption[]>([]);
   const [newSlot, setNewSlot] = useState<string>("");
   const [rescheduleSaving, setRescheduleSaving] = useState(false);
+
+  const [cancellingItem, setCancellingItem] = useState<ReservationItem | null>(null);
+  const [cancelReason, setCancelReason] = useState("");
+  const [cancelSaving, setCancelSaving] = useState(false);
 
   const fetchReservations = useCallback(async () => {
     setLoading(true);
@@ -177,6 +181,37 @@ function ReservationsContent() {
     }
   }
 
+  async function handleConfirmCancel(e: React.FormEvent) {
+    e.preventDefault();
+    if (!cancellingItem) return;
+    setCancelSaving(true);
+    try {
+      const res = await fetch(
+        `/api/reservations/${cancellingItem.id}/cancel`,
+        {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            reason: cancelReason.trim() || undefined,
+          }),
+        }
+      );
+      const json = await res.json();
+      if (!res.ok || !json.success) {
+        toast.error(json?.error?.message || "Gagal membatalkan reservasi.");
+        return;
+      }
+      toast.success("Reservasi dibatalkan. Slot waktu dan stok produk telah dilepas.");
+      setCancellingItem(null);
+      setCancelReason("");
+      fetchReservations();
+    } catch {
+      toast.error("Koneksi terputus.");
+    } finally {
+      setCancelSaving(false);
+    }
+  }
+
   if (unauthorized) {
     return (
       <RevealBlock className="mx-auto flex min-h-[60dvh] max-w-lg flex-col items-center justify-center px-4 text-center">
@@ -259,6 +294,10 @@ function ReservationsContent() {
                 item.payment?.payment_status === "REJECTED") &&
               item.payment.payment_method !== "CASH";
             const canReschedule =
+              item.status === "PENDING" ||
+              item.status === "CONFIRMED" ||
+              item.status === "NO_SHOW";
+            const canCancel =
               item.status === "PENDING" || item.status === "CONFIRMED";
 
             return (
@@ -299,6 +338,8 @@ function ReservationsContent() {
                             ? "bg-emerald-500/20 text-emerald-300"
                             : item.status === "COMPLETED"
                             ? "bg-[#ffffe3]/15 text-[#ffffe3]"
+                            : item.status === "NO_SHOW"
+                            ? "bg-[#ff6200]/20 text-[#ff9d5c]"
                             : item.status === "CANCELLED"
                             ? "bg-[#ea301f]/20 text-[#ea301f]"
                             : "bg-amber-500/20 text-amber-300"
@@ -345,12 +386,22 @@ function ReservationsContent() {
                 )}
 
                 {item.cancelled_reason && (
-                  <p className="mt-3 text-xs text-[#ea301f]">
+                  <p
+                    className={`mt-3 text-xs ${
+                      item.status === "NO_SHOW" ? "text-[#ff9d5c]" : "text-[#ea301f]"
+                    }`}
+                  >
                     Keterangan: {item.cancelled_reason}
                   </p>
                 )}
 
-                {(canUploadProof || canReschedule || item.status === "COMPLETED") && (
+                {item.status === "NO_SHOW" && (
+                  <div className="mt-3 border border-[#ff6200]/35 bg-[#ff6200]/10 px-3.5 py-2.5 text-xs text-[#f4f3e8]">
+                    Pembayaran Anda <span className="font-semibold text-[#ff9d5c]">tetap aman (tidak hangus)</span>. Gunakan tombol <span className="font-semibold">Ubah Jadwal (Reschedule)</span> di bawah untuk memilih waktu kunjungan baru.
+                  </div>
+                )}
+
+                {(canUploadProof || canReschedule || canCancel || item.status === "COMPLETED") && (
                   <div className="mt-5 flex flex-wrap gap-3 border-t border-[#ffffe3]/15 pt-4">
                     {item.status === "COMPLETED" && (
                       <Link
@@ -398,8 +449,11 @@ function ReservationsContent() {
                         type="button"
                         whileTap={{ scale: 0.96 }}
                         onClick={() => {
+                          const initialDate = dateChoices.includes(dateDisplay)
+                            ? dateDisplay
+                            : dateChoices[0];
                           setReschedulingItem(item);
-                          setNewDate(dateDisplay);
+                          setNewDate(initialDate);
                           setNewSlot("");
                         }}
                         data-cursor="cta"
@@ -407,6 +461,23 @@ function ReservationsContent() {
                         className="bh-diag-hover inline-flex min-h-[44px] items-center gap-2 border border-[#ffffe3]/25 bg-[#09080a] px-4 py-2 font-mono-tech text-xs uppercase text-[#ffffe3] press-tactile"
                       >
                         Ubah Jadwal (Reschedule)
+                      </motion.button>
+                    )}
+
+                    {canCancel && (
+                      <motion.button
+                        type="button"
+                        whileTap={{ scale: 0.96 }}
+                        onClick={() => {
+                          setCancellingItem(item);
+                          setCancelReason("");
+                        }}
+                        data-cursor="cta"
+                        data-cursor-label="BATALKAN"
+                        className="inline-flex min-h-[44px] items-center gap-2 border border-[#ea301f]/45 bg-[#ea301f]/10 px-4 py-2 font-mono-tech text-xs uppercase text-[#ea301f] transition-colors hover:border-[#ea301f] hover:bg-[#ea301f] hover:text-[#ffffe3] press-tactile"
+                      >
+                        <Ban className="h-3.5 w-3.5" />
+                        Batalkan Reservasi
                       </motion.button>
                     )}
                   </div>
@@ -524,6 +595,124 @@ function ReservationsContent() {
                   <span className="cta-wipe-bg absolute inset-0 translate-y-full bg-[#ea301f] transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)]" />
                   <span className="relative z-10 transition-colors duration-200 hover:text-[#ffffe3]">
                     {rescheduleSaving ? "Menyimpan..." : "Simpan Jadwal"}
+                  </span>
+                </motion.button>
+              </div>
+            </motion.form>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Customer Self-Cancel Confirmation Modal */}
+      <AnimatePresence>
+        {cancellingItem && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2 }}
+            onClick={() => !cancelSaving && setCancellingItem(null)}
+            className="fixed inset-0 z-50 flex items-center justify-center bg-[#09080a]/85 p-4 backdrop-blur-sm"
+          >
+            <motion.form
+              initial={{ opacity: 0, scale: 0.93, y: 18 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.94, y: 12 }}
+              transition={{ type: "spring", stiffness: 340, damping: 28 }}
+              onClick={(e) => e.stopPropagation()}
+              onSubmit={handleConfirmCancel}
+              className="viewfinder-hover relative w-full max-w-md overflow-hidden border border-[#ea301f]/50 bg-[#121214] p-6 shadow-[0_28px_80px_-16px_rgba(234,48,31,0.45)] space-y-5"
+            >
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-transparent via-[#ea301f] to-[#ff6200] animate-[shimmer_2.5s_ease-in-out_infinite]"
+              />
+              <ViewfinderCrosshairs />
+
+              <div className="flex items-start gap-3 border-b border-[#262626] pb-4">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center border border-[#ea301f]/40 bg-[#ea301f]/15 text-[#ea301f]">
+                  <Ban className="h-5 w-5" />
+                </div>
+                <div>
+                  <span className="font-mono-tech text-[11px] uppercase tracking-wider text-[#ea301f]">
+                    [ BATALKAN {cancellingItem.booking_code} ]
+                  </span>
+                  <h3 className="mt-1 font-display text-xl font-bold uppercase text-[#ffffe3]">
+                    Konfirmasi Pembatalan
+                  </h3>
+                  <p className="mt-1 text-xs leading-relaxed text-[#a3a3a3]">
+                    {cancellingItem.service.name} · {cancellingItem.booking_date.slice(0, 10)} pukul{" "}
+                    {cancellingItem.time_slot} WIB. Slot waktu dan stok produk Hair Care akan
+                    otomatis dikembalikan.
+                  </p>
+                </div>
+              </div>
+
+              {cancellingItem.status === "CONFIRMED" && (
+                <div className="border-l-2 border-amber-400 bg-amber-500/10 px-3 py-2.5 text-xs leading-relaxed text-amber-200">
+                  Pembatalan reservasi <strong>CONFIRMED</strong> maksimal dilakukan 1 jam sebelum
+                  jadwal dimulai.
+                  {cancellingItem.payment?.payment_status === "PAID" &&
+                    " Karena pembayaran sudah lunas, silakan koordinasikan pengembalian dana (refund) dengan Owner melalui WhatsApp."}
+                </div>
+              )}
+
+              <div>
+                <label className="mb-2 block font-mono-tech text-xs uppercase text-[#a3a3a3]">
+                  Alasan Pembatalan (Opsional)
+                </label>
+                <div className="mb-2.5 flex flex-wrap gap-1.5">
+                  {[
+                    "Berhalangan hadir",
+                    "Salah pilih jam/layanan",
+                    "Ganti rencana",
+                  ].map((preset) => (
+                    <button
+                      key={preset}
+                      type="button"
+                      onClick={() => setCancelReason(preset)}
+                      className={`border px-2.5 py-1 font-mono-tech text-[11px] transition-colors press-tactile ${
+                        cancelReason === preset
+                          ? "border-[#ea301f] bg-[#ea301f]/20 text-[#ffffe3]"
+                          : "border-[#383838] bg-[#0a0a0c] text-[#a3a3a3] hover:border-[#ffffe3]/50 hover:text-[#ffffe3]"
+                      }`}
+                    >
+                      {preset}
+                    </button>
+                  ))}
+                </div>
+                <textarea
+                  rows={2}
+                  maxLength={300}
+                  value={cancelReason}
+                  onChange={(e) => setCancelReason(e.target.value)}
+                  placeholder="Tulis alasan singkat pembatalan jika ada..."
+                  className="w-full border border-[#4d4d4d] bg-[#0f0f0f] px-3 py-2 text-sm text-[#ffffe3] placeholder:text-[#666666] focus:border-[#ea301f] focus:outline-none"
+                />
+              </div>
+
+              <div className="flex items-center gap-3 pt-1">
+                <motion.button
+                  type="button"
+                  disabled={cancelSaving}
+                  whileTap={{ scale: 0.96 }}
+                  onClick={() => setCancellingItem(null)}
+                  className="bh-diag-hover min-h-[44px] flex-1 border border-[#4d4d4d] font-mono-tech text-xs uppercase text-[#d4d4d4] press-tactile disabled:opacity-50"
+                >
+                  Kembali
+                </motion.button>
+                <motion.button
+                  type="submit"
+                  disabled={cancelSaving}
+                  whileTap={{ scale: 0.96 }}
+                  className="group relative min-h-[44px] flex-1 overflow-hidden border border-[#ea301f] bg-[#ea301f] font-mono-tech text-xs font-semibold uppercase tracking-wider text-[#ffffe3] transition-shadow hover:shadow-[0_0_24px_rgba(234,48,31,0.5)] disabled:opacity-50 press-tactile"
+                >
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/25 to-transparent transition-transform duration-500 ease-out group-hover:translate-x-full"
+                  />
+                  <span className="relative z-10">
+                    {cancelSaving ? "Membatalkan..." : "Ya, Batalkan"}
                   </span>
                 </motion.button>
               </div>

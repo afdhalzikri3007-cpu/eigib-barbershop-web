@@ -11,7 +11,7 @@ import {
 } from "motion/react";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
-import { KalaTestimonialForm } from "./TestimonialForm";
+import { TestimonialForm } from "./TestimonialForm";
 
 export interface PublicTestimonialItem {
   id: number;
@@ -112,7 +112,7 @@ function StarRow({ rating, compact = false }: { rating: number; compact?: boolea
  * Typewriter Headline (Astrox signature):
  * Starts empty and types out dynamically as item enters viewport with an orange | cursor.
  */
-function AstroxTypewriterHeadline({ text }: { text: string }) {
+function TypewriterHeadline({ text }: { text: string }) {
   const ref = useRef<HTMLHeadingElement>(null);
   const shouldReduce = useReducedMotion();
   const isInView = useInView(ref, { once: false, amount: 0.35 });
@@ -154,7 +154,7 @@ function AstroxTypewriterHeadline({ text }: { text: string }) {
  * Testimonials Section — 100% cloned structure, typography & kinetics from Astrox Beauty (#7)
  * Calibrated for Eigib Barbershop's dark editorial theme (#09080a / #ffffe3 / #FF7723)
  */
-export function AstroxTestimonialsSection({
+export function TestimonialsSection({
   testimonials,
   currentUser = null,
   serviceNames = [],
@@ -252,7 +252,7 @@ export function AstroxTestimonialsSection({
             <h2
               data-cursor="cta"
               data-cursor-label="SUARA KLIEN"
-              className="group/heading relative inline-block cursor-default font-fc-condensed text-[46px] sm:text-[64px] md:text-[82px] lg:text-[96px] xl:text-[124px] 2xl:text-[140px] font-normal uppercase leading-[0.88] xl:leading-[0.92] tracking-[-0.04em] text-[#ffffe3] transition-all duration-300"
+              className="group/heading relative inline-block cursor-default font-fc-condensed text-[38px] sm:text-[64px] md:text-[82px] lg:text-[96px] xl:text-[124px] 2xl:text-[140px] font-normal uppercase leading-[0.88] xl:leading-[0.92] tracking-[-0.04em] text-[#ffffe3] transition-all duration-300"
             >
               <span className="inline-block transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover/heading:translate-x-2 group-hover/heading:text-white">
                 MENJAGA GAYA &amp;
@@ -338,7 +338,7 @@ export function AstroxTestimonialsSection({
 
                     {/* Right Content Column */}
                     <div className="flex max-w-[848px] flex-1 flex-col items-start gap-6 sm:gap-8 lg:gap-[32px]">
-                      <AstroxTypewriterHeadline
+                      <TypewriterHeadline
                         text={formatHeadlineDisplay(item.headline)}
                       />
 
@@ -491,7 +491,7 @@ export function AstroxTestimonialsSection({
               onClick={(e) => e.stopPropagation()}
               className="my-auto w-full max-w-[780px]"
             >
-              <KalaTestimonialForm
+              <TestimonialForm
                 currentUser={currentUser}
                 serviceNames={serviceNames}
                 initialServiceName={preselectedService}

@@ -5,13 +5,13 @@ import { ChevronDown } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
-export interface KalaSelectOption {
+export interface SelectOption {
   value: string;
   label: string;
   hint?: string;
 }
 
-export function KalaFieldLabel({
+export function FieldLabel({
   htmlFor,
   label,
   required,
@@ -41,7 +41,7 @@ export function KalaFieldLabel({
   );
 }
 
-export function KalaTogglePill({
+export function TogglePill({
   checked,
   onChange,
   label,
@@ -81,7 +81,7 @@ export function KalaTogglePill({
  * Custom Animated Dropdown terinspirasi Kala Web Studio (trykala.com):
  * Trigger garis bawah murni + popover hitam 1px dashed #767676 + highlight #EB0004 (tanpa highlight biru OS).
  */
-export function KalaSelect({
+export function SelectField({
   id,
   label,
   required,
@@ -98,7 +98,7 @@ export function KalaSelect({
   optional?: boolean;
   value: string;
   onChange: (value: string) => void;
-  options: KalaSelectOption[];
+  options: SelectOption[];
   placeholder?: string;
   className?: string;
 }) {
@@ -170,7 +170,7 @@ export function KalaSelect({
   return (
     <div ref={rootRef} className={`relative ${className}`}>
       {label && (
-        <KalaFieldLabel
+        <FieldLabel
           htmlFor={id}
           label={label}
           required={required}

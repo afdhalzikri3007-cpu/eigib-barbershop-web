@@ -60,7 +60,7 @@ export async function GET(request: NextRequest) {
     });
 
     return NextResponse.redirect(
-      new URL(user.role === "OWNER" ? "/admin" : "/booking", origin)
+      new URL(user.role === "OWNER" ? "/admin" : "/", origin)
     );
   } catch {
     return NextResponse.redirect(new URL("/login?error=google_failed", origin));

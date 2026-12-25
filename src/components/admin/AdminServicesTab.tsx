@@ -7,10 +7,10 @@ import { toast } from "sonner";
 import { AdminCrudCard } from "@/components/admin/AdminCrudCard";
 import { ScrollCounter, ScrollMorphCard } from "@/components/motion/MotionPrimitives";
 import { KineticInput } from "@/components/ui/KineticTypingField";
-import { KalaFieldLabel, KalaSelect } from "@/components/ui/SelectField";
+import { FieldLabel, SelectField } from "@/components/ui/SelectField";
 import {
   ADMIN_TAB_MOTION,
-  KALA_INPUT_CLASS,
+  ADMIN_INPUT_CLASS,
   type AdminService,
 } from "./admin.types";
 
@@ -83,7 +83,7 @@ export function AdminServicesTab({
 
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4 items-end">
               <div>
-                <KalaFieldLabel htmlFor="srv-name" label="Nama Layanan" required />
+                <FieldLabel htmlFor="srv-name" label="Nama Layanan" required />
                 <KineticInput
                   id="srv-name"
                   variant="circuit-pulse"
@@ -94,11 +94,11 @@ export function AdminServicesTab({
                   placeholder="cth: Skin Fade + Beard"
                   value={newServiceName}
                   onChange={(e) => setNewServiceName(e.target.value)}
-                  className={KALA_INPUT_CLASS}
+                  className={ADMIN_INPUT_CLASS}
                 />
               </div>
               <div>
-                <KalaFieldLabel htmlFor="srv-price" label="Tarif (Rp)" required />
+                <FieldLabel htmlFor="srv-price" label="Tarif (Rp)" required />
                 <KineticInput
                   id="srv-price"
                   variant="brass-hatch"
@@ -110,10 +110,10 @@ export function AdminServicesTab({
                   placeholder="35000"
                   value={newServicePrice}
                   onChange={(e) => setNewServicePrice(e.target.value)}
-                  className={KALA_INPUT_CLASS}
+                  className={ADMIN_INPUT_CLASS}
                 />
               </div>
-              <KalaSelect
+              <SelectField
                 id="srv-duration"
                 label="Durasi Pengerjaan"
                 required

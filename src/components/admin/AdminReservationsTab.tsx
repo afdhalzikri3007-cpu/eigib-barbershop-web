@@ -1,7 +1,7 @@
 "use client";
 
 import { motion } from "motion/react";
-import { Ban, Check, Eye, X } from "lucide-react";
+import { Ban, Check, Eye, UserX, X } from "lucide-react";
 import { ScrollMorphCard } from "@/components/motion/MotionPrimitives";
 import { formatRupiah, parseJsonStringArray } from "@/lib/format";
 import { ADMIN_TAB_MOTION, type AdminReservation } from "./admin.types";
@@ -12,11 +12,12 @@ interface AdminReservationsTabProps {
   onChangeStatusFilter: (status: string) => void;
   onVerifyPayment: (id: number, action: "APPROVE" | "REJECT") => void;
   onComplete: (id: number) => void;
+  onNoShow: (id: number) => void;
   onCancel: (id: number) => void;
   onPreviewProof: (url: string) => void;
 }
 
-const STATUS_FILTERS = ["", "PENDING", "CONFIRMED", "COMPLETED", "CANCELLED"] as const;
+const STATUS_FILTERS = ["", "PENDING", "CONFIRMED", "COMPLETED", "NO_SHOW", "CANCELLED"] as const;
 
 export function AdminReservationsTab({
   reservations,
@@ -24,6 +25,7 @@ export function AdminReservationsTab({
   onChangeStatusFilter,
   onVerifyPayment,
   onComplete,
+  onNoShow,
   onCancel,
   onPreviewProof,
 }: AdminReservationsTabProps) {
@@ -76,6 +78,8 @@ export function AdminReservationsTab({
               ? "border-[#00cf78]/45 bg-[#00cf78]/15 text-[#c9f2d8]"
               : reservation.status === "COMPLETED"
               ? "border-[#c9f2d8]/35 bg-[#c9f2d8]/10 text-[#f4f3e8]"
+              : reservation.status === "NO_SHOW"
+              ? "border-[#ff6200]/50 bg-[#ff6200]/15 text-[#ff9d5c]"
               : reservation.status === "CANCELLED"
               ? "border-[#ea301f]/50 bg-[#ea301f]/15 text-[#ea301f]"
               : "border-amber-400/40 bg-amber-400/15 text-amber-200";
@@ -202,22 +206,38 @@ export function AdminReservationsTab({
                       )}
 
                       {reservation.status === "CONFIRMED" && (
-                        <motion.button
-                          type="button"
-                          whileHover={{ y: -1.5, scale: 1.015 }}
-                          whileTap={{ scale: 0.96 }}
-                          onClick={() => onComplete(reservation.id)}
-                          className="group/btn relative inline-flex min-h-[42px] w-full items-center justify-center gap-2 overflow-hidden bg-[#c9f2d8] px-4 py-2 font-mono-tech text-xs font-bold uppercase tracking-wider text-[#091510] transition-shadow hover:shadow-[0_0_18px_rgba(0,207,120,0.4)] press-tactile"
-                        >
-                          <span
-                            aria-hidden="true"
-                            className="pointer-events-none absolute inset-0 -translate-x-full bg-[#00cf78] transition-transform duration-300 ease-out group-hover/btn:translate-x-0"
-                          />
-                          <span className="relative z-10">Tandai Selesai</span>
-                          <span className="relative z-10 transition-transform duration-200 group-hover/btn:translate-x-1">
-                            →
-                          </span>
-                        </motion.button>
+                        <div className="grid grid-cols-1 gap-2">
+                          <motion.button
+                            type="button"
+                            whileHover={{ y: -1.5, scale: 1.015 }}
+                            whileTap={{ scale: 0.96 }}
+                            onClick={() => onComplete(reservation.id)}
+                            className="group/btn relative inline-flex min-h-[42px] w-full items-center justify-center gap-2 overflow-hidden bg-[#c9f2d8] px-4 py-2 font-mono-tech text-xs font-bold uppercase tracking-wider text-[#091510] transition-shadow hover:shadow-[0_0_18px_rgba(0,207,120,0.4)] press-tactile"
+                          >
+                            <span
+                              aria-hidden="true"
+                              className="pointer-events-none absolute inset-0 -translate-x-full bg-[#00cf78] transition-transform duration-300 ease-out group-hover/btn:translate-x-0"
+                            />
+                            <span className="relative z-10">Tandai Selesai</span>
+                            <span className="relative z-10 transition-transform duration-200 group-hover/btn:translate-x-1">
+                              →
+                            </span>
+                          </motion.button>
+                          <motion.button
+                            type="button"
+                            whileHover={{ y: -1, scale: 1.015 }}
+                            whileTap={{ scale: 0.96 }}
+                            onClick={() => onNoShow(reservation.id)}
+                            className="group/btn relative inline-flex min-h-[38px] w-full items-center justify-center gap-1.5 overflow-hidden border border-[#ff6200]/50 bg-[#ff6200]/10 px-3 py-1.5 font-mono-tech text-[11px] font-semibold uppercase tracking-wider text-[#ff9d5c] transition-colors hover:border-[#ff6200] hover:text-[#09080a] press-tactile"
+                          >
+                            <span
+                              aria-hidden="true"
+                              className="pointer-events-none absolute inset-0 -translate-x-full bg-[#ff6200] transition-transform duration-300 ease-out group-hover/btn:translate-x-0"
+                            />
+                            <UserX className="relative z-10 h-3.5 w-3.5" />
+                            <span className="relative z-10">Tandai No-Show</span>
+                          </motion.button>
+                        </div>
                       )}
 
                       {(reservation.payment?.proof_image_url ||

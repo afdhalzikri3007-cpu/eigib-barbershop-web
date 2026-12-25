@@ -67,7 +67,7 @@ function LoginFormContent() {
       {/* Top Kala Studio Metadata Bar + Red Callout */}
       <div className="mb-2.5 flex items-end justify-between px-1">
         <span className="font-mono-tech text-[11px] tracking-[0.08em] text-[#767676]">
-          <span className="text-[#dfdfdf]">Eigib Studio</span> · Belimbing, Padang
+          <span className="text-[#dfdfdf]">Eigib Studio</span> · Kuranji, Padang
         </span>
         <span className="inline-flex items-center gap-1 font-mono-tech text-[11px] text-[#EB0004] select-none">
           <span>Access</span>

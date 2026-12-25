@@ -1,4 +1,5 @@
 import { AppError } from "@/lib/errors";
+import { parseJsonStringArray } from "@/lib/format";
 import { BlockedSlotItem } from "./shop-setting.service";
 
 /**
@@ -65,10 +66,5 @@ export function isSlotBlockedByOwner(
 }
 
 export function parseLockedSlots(raw: string): string[] {
-  try {
-    const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed : [];
-  } catch {
-    return [];
-  }
+  return parseJsonStringArray(raw, []);
 }

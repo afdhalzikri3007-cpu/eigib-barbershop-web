@@ -7,11 +7,11 @@ import { toast } from "sonner";
 import { AdminCrudCard } from "@/components/admin/AdminCrudCard";
 import { ScrollMorphCard } from "@/components/motion/MotionPrimitives";
 import { KineticInput, KineticTextarea } from "@/components/ui/KineticTypingField";
-import { KalaFieldLabel, KalaSelect } from "@/components/ui/SelectField";
+import { FieldLabel, SelectField } from "@/components/ui/SelectField";
 import {
   ADMIN_TAB_MOTION,
-  KALA_INPUT_CLASS,
-  KALA_TEXTAREA_CLASS,
+  ADMIN_INPUT_CLASS,
+  ADMIN_TEXTAREA_CLASS,
   type AdminSetting,
 } from "./admin.types";
 
@@ -140,7 +140,7 @@ export function AdminSettingsTab({
             </span>
           </div>
           <div>
-            <KalaFieldLabel
+            <FieldLabel
               htmlFor="announcement-draft"
               label="Pesan Pengumuman Pelanggan"
               optional
@@ -154,7 +154,7 @@ export function AdminSettingsTab({
               value={announcementDraft}
               onChange={(e) => onChangeAnnouncementDraft(e.target.value)}
               placeholder="Misal: Barbershop tutup sementara hari ini karena ada keperluan mendesak."
-              className={`${KALA_TEXTAREA_CLASS} pr-12`}
+              className={`${ADMIN_TEXTAREA_CLASS} pr-12`}
             />
           </div>
           <motion.button
@@ -202,7 +202,7 @@ export function AdminSettingsTab({
           </div>
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
             <div>
-              <KalaFieldLabel htmlFor="block-date" label="Tanggal Target" required />
+              <FieldLabel htmlFor="block-date" label="Tanggal Target" required />
               <KineticInput
                 id="block-date"
                 variant="blueprint-ink"
@@ -211,10 +211,10 @@ export function AdminSettingsTab({
                 type="date"
                 value={blockDate}
                 onChange={(e) => onChangeBlockDate(e.target.value)}
-                className={`${KALA_INPUT_CLASS} [color-scheme:dark]`}
+                className={`${ADMIN_INPUT_CLASS} [color-scheme:dark]`}
               />
             </div>
-            <KalaSelect
+            <SelectField
               id="block-slot"
               label="Pilihan Slot Waktu"
               required
@@ -333,7 +333,7 @@ export function AdminSettingsTab({
           </div>
           <form onSubmit={handleSaveBankSettings} className="space-y-4">
             <div>
-              <KalaFieldLabel htmlFor="bank-name" label="Nama Bank" required />
+              <FieldLabel htmlFor="bank-name" label="Nama Bank" required />
               <KineticInput
                 id="bank-name"
                 variant="scanner-sweep"
@@ -343,11 +343,11 @@ export function AdminSettingsTab({
                 placeholder="cth: BCA / BRI / Mandiri"
                 value={bankNameDraft}
                 onChange={(e) => onChangeBankNameDraft(e.target.value)}
-                className={KALA_INPUT_CLASS}
+                className={ADMIN_INPUT_CLASS}
               />
             </div>
             <div>
-              <KalaFieldLabel htmlFor="bank-acc-num" label="Nomor Rekening" required />
+              <FieldLabel htmlFor="bank-acc-num" label="Nomor Rekening" required />
               <KineticInput
                 id="bank-acc-num"
                 variant="waveform-equalizer"
@@ -357,11 +357,11 @@ export function AdminSettingsTab({
                 placeholder="Nomor rekening transfer aktif"
                 value={bankAccountNumberDraft}
                 onChange={(e) => onChangeBankAccountNumberDraft(e.target.value)}
-                className={`${KALA_INPUT_CLASS} pr-14`}
+                className={`${ADMIN_INPUT_CLASS} pr-14`}
               />
             </div>
             <div>
-              <KalaFieldLabel
+              <FieldLabel
                 htmlFor="bank-acc-holder"
                 label="Atas Nama Pemilik Rekening"
                 required
@@ -375,7 +375,7 @@ export function AdminSettingsTab({
                 placeholder="Nama pemilik rekening"
                 value={bankAccountHolderDraft}
                 onChange={(e) => onChangeBankAccountHolderDraft(e.target.value)}
-                className={KALA_INPUT_CLASS}
+                className={ADMIN_INPUT_CLASS}
               />
             </div>
             <motion.button

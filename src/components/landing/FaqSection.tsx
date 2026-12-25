@@ -20,7 +20,7 @@ export interface PublicFaqItem {
  * - Animasi scroll: garis progress menyala di rel 25% + word-by-word H1 appear + staggered row reveal
  * - Animasi hover: sapuan hairline oranye #ff6200 di atas baris + indeks bergeser halus + ikon +/- kinetik
  */
-export function LinieFaqSection({ faqs }: { faqs: PublicFaqItem[] }) {
+export function FaqSection({ faqs }: { faqs: PublicFaqItem[] }) {
   const sectionRef = useRef<HTMLElement>(null);
   const [openIndices, setOpenIndices] = useState<number[]>([0]);
   const shouldReduce = useReducedMotion();

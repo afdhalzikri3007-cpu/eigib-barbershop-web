@@ -15,10 +15,27 @@ export interface ReportExportData {
   }>;
 }
 
-export function exportReportCsv(report: ReportExportData) {
+export interface ReportExportOptions {
+  startDate?: string;
+  endDate?: string;
+}
+
+function formatPeriodLabel(options?: ReportExportOptions): string {
+  const start = options?.startDate?.trim();
+  const end = options?.endDate?.trim();
+  if (!start && !end) return "Semua Transaksi Selesai";
+  return `${start || "Awal"} s/d ${end || "Sekarang"}`;
+}
+
+export function exportReportCsv(
+  report: ReportExportData,
+  options?: ReportExportOptions
+) {
   const today = new Date().toISOString().slice(0, 10);
+  const periodLabel = formatPeriodLabel(options);
   const lines = [
     ["LAPORAN OMZET & STATISTIK - EIGIB BARBERSHOP"],
+    ["Periode Laporan", periodLabel],
     ["Tanggal Ekspor", today],
     [],
     ["RINGKASAN", "NILAI"],
@@ -56,12 +73,16 @@ export function exportReportCsv(report: ReportExportData) {
   URL.revokeObjectURL(url);
 }
 
-export function printReportPdf(report: ReportExportData) {
+export function printReportPdf(
+  report: ReportExportData,
+  options?: ReportExportOptions
+) {
   const today = new Date().toLocaleDateString("id-ID", {
     day: "2-digit",
     month: "long",
     year: "numeric",
   });
+  const periodLabel = formatPeriodLabel(options);
   const rowsHtml =
     report.daily_trend.length === 0
       ? `<tr><td colspan="5" style="text-align:center;padding:12px;color:#666;">Belum ada transaksi selesai.</td></tr>`
@@ -128,8 +149,9 @@ export function printReportPdf(report: ReportExportData) {
       </div>
       <div class="meta">
         <strong>Dokumen Resmi Owner</strong>
+        Periode: ${escapeHtml(periodLabel)}<br/>
         Dicetak: ${today}<br/>
-        Belimbing, Padang · Solo Barber
+        Kuranji, Padang · Solo Barber
       </div>
     </div>
 

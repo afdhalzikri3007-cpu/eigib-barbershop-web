@@ -3,7 +3,7 @@
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 
-interface RejectReasonKineticTextareaProps {
+interface RejectReasonTextareaProps {
   value: string;
   onChange: (nextValue: string) => void;
   placeholder?: string;
@@ -15,12 +15,12 @@ interface RejectReasonKineticTextareaProps {
  * 1) Efek karakter baru muncul (keystroke pulse + floating char badge + sweep line)
  * 2) Efek selesai 1 kata (deteksi kata lengkap saat spasi/tanda baca + animasi badge & shockwave)
  */
-export function RejectReasonKineticTextarea({
+export function RejectReasonTextarea({
   value,
   onChange,
   placeholder = "Tulis alasan penolakan...",
   className = "",
-}: RejectReasonKineticTextareaProps) {
+}: RejectReasonTextareaProps) {
   const shouldReduce = useReducedMotion();
   const prevValueRef = useRef(value);
   const clearCharTimerRef = useRef<number | null>(null);

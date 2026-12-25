@@ -7,7 +7,7 @@ import { listGalleryItems } from "@/services/gallery.service";
 export const metadata: Metadata = {
   title: "Cut Archive & Gallery",
   description:
-    "Galeri hasil potongan rambut, skin fade, two-block, perm, dan suasana studio Eigib Barbershop di Belimbing, Padang.",
+    "Galeri hasil potongan rambut, skin fade, two-block, perm, dan suasana studio Eigib Barbershop di Kuranji, Padang.",
 };
 
 async function GalleryDataLoader() {
