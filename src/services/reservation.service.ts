@@ -1,9 +1,11 @@
 import {
+  NotificationType,
   PaymentMethod,
   PaymentStatus,
   Prisma,
   ReservationSource,
   ReservationStatus,
+  Role,
 } from "@prisma/client";
 import {
   formatDateToYmd,
@@ -15,6 +17,7 @@ import {
 } from "@/lib/datetime";
 import { AppError } from "@/lib/errors";
 import { prisma } from "@/lib/prisma";
+import { createNotificationInTx } from "./notification.service";
 import { getOrInitShopSetting } from "./shop-setting.service";
 import {
   generateDailyActiveSlots,
@@ -78,7 +81,7 @@ export async function expireOverduePendingReservations(now: Date = new Date()) {
         },
       },
     },
-    select: { id: true },
+    select: { id: true, user_id: true, booking_code: true },
   });
 
   if (overdueList.length === 0) return 0;
@@ -104,6 +107,15 @@ export async function expireOverduePendingReservations(now: Date = new Date()) {
           },
         });
         await restoreProductStocksInTx(tx, item.id);
+        await createNotificationInTx(tx, {
+          recipientRole: Role.CUSTOMER,
+          recipientUserId: item.user_id,
+          reservationId: item.id,
+          type: NotificationType.RESERVATION_EXPIRED,
+          title: "Reservasi Kedaluwarsa",
+          message: `Batas waktu pembayaran untuk ${item.booking_code} telah habis sehingga slot otomatis dilepas.`,
+          actionUrl: "/reservations",
+        });
       }
     }
   });
@@ -455,7 +467,7 @@ export async function createOnlineReservation(
       const bookingCode = await generateBookingCodeInTx(tx, input.booking_date);
       const isCash = input.payment_method === "CASH";
 
-      return tx.reservation.create({
+      const reservation = await tx.reservation.create({
         data: {
           booking_code: bookingCode,
           user_id: userId,
@@ -488,6 +500,19 @@ export async function createOnlineReservation(
         },
         include: reservationInclude,
       });
+
+      await createNotificationInTx(tx, {
+        recipientRole: Role.OWNER,
+        reservationId: reservation.id,
+        type: NotificationType.NEW_BOOKING,
+        title: isCash ? "Booking Baru (Bayar di Tempat)" : "Booking Baru Masuk",
+        message: isCash
+          ? `${user.name} memesan ${service.name} pada ${input.booking_date} pukul ${input.time_slot} WIB (${bookingCode}).`
+          : `${user.name} memesan ${service.name} pada ${input.booking_date} pukul ${input.time_slot} WIB (${bookingCode}) via ${input.payment_method}. Menunggu bukti pembayaran.`,
+        actionUrl: `/admin?tab=reservations&code=${encodeURIComponent(bookingCode)}`,
+      });
+
+      return reservation;
     },
     { isolationLevel: Prisma.TransactionIsolationLevel.Serializable }
   );
@@ -539,18 +564,32 @@ export async function uploadPaymentProof(
     );
   }
 
-  await prisma.payment.update({
-    where: { reservation_id: reservationId },
-    data: {
-      proof_image_url: proofImageUrl,
-      payment_status: PaymentStatus.WAITING_APPROVAL,
-      expires_at: null,
-    },
-  });
+  const paymentMethod = reservation.payment.payment_method;
 
-  return prisma.reservation.findUniqueOrThrow({
-    where: { id: reservationId },
-    include: reservationInclude,
+  return prisma.$transaction(async (tx) => {
+    await tx.payment.update({
+      where: { reservation_id: reservationId },
+      data: {
+        proof_image_url: proofImageUrl,
+        payment_status: PaymentStatus.WAITING_APPROVAL,
+        rejection_reason: null,
+        expires_at: null,
+      },
+    });
+
+    await createNotificationInTx(tx, {
+      recipientRole: Role.OWNER,
+      reservationId: reservation.id,
+      type: NotificationType.PAYMENT_UPLOADED,
+      title: "Bukti Pembayaran Diunggah",
+      message: `${reservation.customer_name} mengunggah bukti ${paymentMethod} untuk ${reservation.booking_code}. Silakan verifikasi.`,
+      actionUrl: `/admin?tab=reservations&code=${encodeURIComponent(reservation.booking_code)}`,
+    });
+
+    return tx.reservation.findUniqueOrThrow({
+      where: { id: reservationId },
+      include: reservationInclude,
+    });
   });
 }
 
@@ -653,7 +692,7 @@ export async function rescheduleCustomerReservation(
   return prisma.$transaction(
     async (tx) => {
       await assertSlotsFreeInTx(tx, newBookingDate, newRequiredSlots, reservationId);
-      return tx.reservation.update({
+      const updated = await tx.reservation.update({
         where: { id: reservationId },
         data: {
           booking_date: newBookingDate,
@@ -662,6 +701,17 @@ export async function rescheduleCustomerReservation(
         },
         include: reservationInclude,
       });
+
+      await createNotificationInTx(tx, {
+        recipientRole: Role.OWNER,
+        reservationId: updated.id,
+        type: NotificationType.BOOKING_RESCHEDULED,
+        title: "Pelanggan Ubah Jadwal",
+        message: `${reservation.customer_name} (${reservation.booking_code}) memindahkan jadwal dari ${oldDateStr} ${reservation.time_slot} WIB ke ${input.booking_date} ${input.time_slot} WIB.`,
+        actionUrl: `/admin?tab=reservations&code=${encodeURIComponent(reservation.booking_code)}`,
+      });
+
+      return updated;
     },
     { isolationLevel: Prisma.TransactionIsolationLevel.Serializable }
   );
@@ -754,7 +804,7 @@ export async function verifyPaymentByOwner(
 ) {
   const reservation = await prisma.reservation.findUnique({
     where: { id: reservationId },
-    include: { payment: true },
+    include: { payment: true, service: true },
   });
 
   if (!reservation || !reservation.payment) {
@@ -778,29 +828,52 @@ export async function verifyPaymentByOwner(
           expires_at: null,
         },
       });
-      return tx.reservation.update({
+      const confirmed = await tx.reservation.update({
         where: { id: reservationId },
         data: { status: ReservationStatus.CONFIRMED },
         include: reservationInclude,
       });
+
+      await createNotificationInTx(tx, {
+        recipientRole: Role.CUSTOMER,
+        recipientUserId: reservation.user_id,
+        reservationId: reservation.id,
+        type: NotificationType.RESERVATION_APPROVED,
+        title: "Reservasi Disetujui",
+        message: `Pembayaran ${reservation.booking_code} (${reservation.service.name}) telah disetujui. Kursi Anda siap pada ${formatDateToYmd(reservation.booking_date)} pukul ${reservation.time_slot} WIB.`,
+        actionUrl: "/reservations",
+      });
+
+      return confirmed;
     }
 
-    // REJECT: batalkan reservasi, buka slot, kembalikan stok produk
+    // REJECT: tahan reservasi tetap PENDING agar user dapat upload ulang bukti dalam 15 menit
+    const reuploadExpiresAt = new Date(now.getTime() + 15 * 60 * 1000);
+    const reasonText =
+      input.rejection_reason ??
+      "Bukti pembayaran ditolak. Silakan unggah ulang bukti yang valid.";
+
     await tx.payment.update({
       where: { reservation_id: reservationId },
       data: {
         payment_status: PaymentStatus.REJECTED,
-        rejection_reason: input.rejection_reason ?? "Bukti pembayaran ditolak.",
-        expires_at: null,
+        rejection_reason: reasonText,
+        expires_at: reuploadExpiresAt,
       },
     });
-    await restoreProductStocksInTx(tx, reservationId);
-    return tx.reservation.update({
+
+    await createNotificationInTx(tx, {
+      recipientRole: Role.CUSTOMER,
+      recipientUserId: reservation.user_id,
+      reservationId: reservation.id,
+      type: NotificationType.PAYMENT_REJECTED,
+      title: "Bukti Pembayaran Ditolak",
+      message: `Bukti bayar ${reservation.booking_code} ditolak (${reasonText}). Silakan unggah ulang bukti yang valid dalam 15 menit.`,
+      actionUrl: "/reservations",
+    });
+
+    return tx.reservation.findUniqueOrThrow({
       where: { id: reservationId },
-      data: {
-        status: ReservationStatus.CANCELLED,
-        cancelled_reason: input.rejection_reason ?? "Bukti pembayaran ditolak oleh Owner.",
-      },
       include: reservationInclude,
     });
   });
@@ -813,7 +886,7 @@ export async function completeReservationByOwner(
 ) {
   const reservation = await prisma.reservation.findUnique({
     where: { id: reservationId },
-    include: { payment: true },
+    include: { payment: true, service: true },
   });
 
   if (!reservation || !reservation.payment) {
@@ -841,11 +914,23 @@ export async function completeReservationByOwner(
       });
     }
 
-    return tx.reservation.update({
+    const completed = await tx.reservation.update({
       where: { id: reservationId },
       data: { status: ReservationStatus.COMPLETED },
       include: reservationInclude,
     });
+
+    await createNotificationInTx(tx, {
+      recipientRole: Role.CUSTOMER,
+      recipientUserId: reservation.user_id,
+      reservationId: reservation.id,
+      type: NotificationType.RESERVATION_COMPLETED,
+      title: "Potongan Selesai",
+      message: `Reservasi ${reservation.booking_code} (${reservation.service.name}) telah selesai. Terima kasih telah berkunjung ke Eigib Barbershop!`,
+      actionUrl: "/reservations",
+    });
+
+    return completed;
   });
 }
 
@@ -884,7 +969,7 @@ export async function cancelReservationByOwner(
         },
       });
     }
-    return tx.reservation.update({
+    const cancelled = await tx.reservation.update({
       where: { id: reservationId },
       data: {
         status: ReservationStatus.CANCELLED,
@@ -892,6 +977,18 @@ export async function cancelReservationByOwner(
       },
       include: reservationInclude,
     });
+
+    await createNotificationInTx(tx, {
+      recipientRole: Role.CUSTOMER,
+      recipientUserId: reservation.user_id,
+      reservationId: reservation.id,
+      type: NotificationType.RESERVATION_CANCELLED,
+      title: "Reservasi Dibatalkan",
+      message: `Reservasi ${reservation.booking_code} dibatalkan oleh Owner: ${reason}`,
+      actionUrl: "/reservations",
+    });
+
+    return cancelled;
   });
 }
 

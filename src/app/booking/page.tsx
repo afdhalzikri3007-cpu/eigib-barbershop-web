@@ -4,9 +4,13 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { AlertTriangle, Check, CheckCircle2, Minus, Plus, Upload } from "lucide-react";
-import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { AlertTriangle, CheckCircle2, Minus, Plus, Upload } from "lucide-react";
+import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
+import { Booking3DBackdrop } from "@/components/booking/Booking3DBackdrop";
+import { BookingDropdownField } from "@/components/booking/BookingDropdownField";
+import { KineticBookingTextarea } from "@/components/booking/BookingNoteTextarea";
+import { Interactive3DShears } from "@/components/booking/Interactive3DShears";
 import {
   ScrollCounter,
   ScrollDepthStage,
@@ -15,10 +19,9 @@ import {
   ScrollMovingSectionBg,
   ScrollParallaxLayer,
   ViewfinderCrosshairs,
-} from "@/components/MotionPrimitives";
-import { Booking3DBackdrop } from "@/components/Booking3DBackdrop";
-import { Interactive3DShears } from "@/components/Interactive3DShears";
-import { KineticBookingTextarea } from "@/components/KineticBookingTextarea";
+} from "@/components/motion/MotionPrimitives";
+import { getUpcomingWibDates } from "@/lib/datetime";
+import { formatRupiah } from "@/lib/format";
 
 interface ServiceItem {
   id: number;
@@ -67,41 +70,6 @@ interface CreatedReservation {
   } | null;
 }
 
-function getNext8WibDates() {
-  const offsetMs = 7 * 60 * 60 * 1000;
-  const nowWib = new Date(Date.now() + offsetMs);
-  const dates: Array<{ ymd: string; label: string }> = [];
-  const dayNames = ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"];
-  const monthNames = [
-    "Jan",
-    "Feb",
-    "Mar",
-    "Apr",
-    "Mei",
-    "Jun",
-    "Jul",
-    "Agu",
-    "Sep",
-    "Okt",
-    "Nov",
-    "Des",
-  ];
-
-  for (let i = 0; i <= 7; i++) {
-    const d = new Date(nowWib.getTime() + i * 24 * 60 * 60 * 1000);
-    const ymd = d.toISOString().slice(0, 10);
-    const dd = String(d.getUTCDate()).padStart(2, "0");
-    const mm = monthNames[d.getUTCMonth()];
-    const label = i === 0 ? `Hari Ini (${dd} ${mm})` : `${dayNames[d.getUTCDay()]}, ${dd} ${mm}`;
-    dates.push({ ymd, label });
-  }
-  return dates;
-}
-
-function formatRupiah(val: number) {
-  return `Rp ${val.toLocaleString("id-ID")}`;
-}
-
 function EyebrowScissorsSvg({ className }: { className?: string }) {
   return (
     <svg
@@ -124,219 +92,6 @@ function EyebrowScissorsSvg({ className }: { className?: string }) {
   );
 }
 
-interface DropdownOption {
-  value: string;
-  label: string;
-  badge?: string;
-  priceLabel?: string;
-}
-
-function AstroxSelectField({
-  eyebrow,
-  placeholder,
-  value,
-  displayText,
-  onChange,
-  options,
-  wideMenu = false,
-}: {
-  eyebrow: string;
-  placeholder: string;
-  value: string;
-  displayText: string;
-  onChange: (val: string) => void;
-  options: DropdownOption[];
-  wideMenu?: boolean;
-}) {
-  const [open, setOpen] = useState(false);
-  const containerRef = useRef<HTMLDivElement>(null);
-  const shouldReduce = useReducedMotion();
-  const hasValue = Boolean(value);
-
-  useEffect(() => {
-    if (!open) return;
-    const handleOutside = (e: PointerEvent) => {
-      if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
-        setOpen(false);
-      }
-    };
-    const handleEsc = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpen(false);
-    };
-    window.addEventListener("pointerdown", handleOutside);
-    window.addEventListener("keydown", handleEsc);
-    return () => {
-      window.removeEventListener("pointerdown", handleOutside);
-      window.removeEventListener("keydown", handleEsc);
-    };
-  }, [open]);
-
-  return (
-    <div ref={containerRef} className={`relative w-full ${open ? "z-40" : "z-20"}`}>
-      {/* Animated Custom Trigger */}
-      <motion.button
-        type="button"
-        aria-haspopup="listbox"
-        aria-expanded={open}
-        whileTap={shouldReduce ? undefined : { scale: 0.985 }}
-        onClick={() => setOpen((prev) => !prev)}
-        className={`group relative flex h-[54px] w-full cursor-pointer items-center justify-between gap-2 border bg-[#09080a] pl-3.5 pr-1.5 text-left transition-all duration-200 ${
-          open
-            ? "border-[#FF7723] shadow-[0_0_24px_rgba(255,119,35,0.22)]"
-            : "border-[#ffffe3]/20 hover:border-[#FF7723]/70"
-        }`}
-      >
-        <div className="min-w-0 flex-1">
-          <span className="block font-mono-tech text-[9px] uppercase tracking-[0.14em] text-[#FF7723]">
-            {eyebrow}
-          </span>
-          <span
-            className={`mt-0.5 block truncate font-sans text-[14px] font-medium ${
-              hasValue ? "text-[#ffffe3]" : "text-[#ffffe3]/45"
-            }`}
-          >
-            {hasValue ? displayText : placeholder}
-          </span>
-        </div>
-
-        {/* Inset Animated Chevron Square */}
-        <span
-          aria-hidden="true"
-          className={`flex h-[36px] w-[36px] shrink-0 items-center justify-center border transition-colors duration-200 ${
-            open
-              ? "border-[#FF7723] bg-[#FF7723] text-[#09080a]"
-              : "border-[#ffffe3]/15 bg-[#1c1a1b] text-[#FF7723] group-hover:border-[#FF7723] group-hover:bg-[#FF7723] group-hover:text-[#09080a]"
-          }`}
-        >
-          <motion.svg
-            viewBox="0 0 12 8"
-            className="h-2.5 w-3"
-            fill="none"
-            animate={{ rotate: open ? 180 : 0 }}
-            transition={{ type: "spring", stiffness: 380, damping: 24 }}
-          >
-            <path
-              d="M1 1.5L6 6.5L11 1.5"
-              stroke="currentColor"
-              strokeWidth="1.8"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </motion.svg>
-        </span>
-      </motion.button>
-
-      {/* Custom Animated Dark Glass Dropdown Menu */}
-      <AnimatePresence>
-        {open && (
-          <motion.div
-            role="listbox"
-            initial={
-              shouldReduce
-                ? { opacity: 1 }
-                : { opacity: 0, y: -8, scaleY: 0.94 }
-            }
-            animate={{ opacity: 1, y: 0, scaleY: 1 }}
-            exit={
-              shouldReduce
-                ? { opacity: 0 }
-                : { opacity: 0, y: -6, scaleY: 0.96 }
-            }
-            transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-            style={{ transformOrigin: "top center" }}
-            className={`absolute left-0 top-[calc(100%+6px)] z-50 w-full overflow-hidden border border-[#FF7723]/55 bg-[#0d0c0e]/95 shadow-[0_24px_48px_rgba(0,0,0,0.85),0_0_24px_rgba(255,119,35,0.14)] backdrop-blur-xl ${
-              wideMenu ? "sm:min-w-[400px]" : ""
-            }`}
-          >
-            {/* Animated Top Orange Laser Line */}
-            <motion.div
-              initial={shouldReduce ? false : { scaleX: 0 }}
-              animate={{ scaleX: 1 }}
-              transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
-              className="h-[2px] w-full origin-left bg-[#FF7723]"
-            />
-
-            {/* Header Status Strip */}
-            <div className="flex items-center justify-between border-b border-[#ffffe3]/10 bg-[#141316] px-3.5 py-2 font-mono-tech text-[10px] uppercase tracking-[0.12em] text-[#a3a3a3]">
-              <span>{eyebrow}</span>
-              <span className="text-[#FF7723]">{options.length} PILIHAN</span>
-            </div>
-
-            {/* Option List */}
-            <div className="max-h-[290px] divide-y divide-[#ffffe3]/8 overflow-y-auto">
-              {options.map((opt, idx) => {
-                const isSelected = opt.value === value;
-                return (
-                  <motion.button
-                    key={opt.value}
-                    type="button"
-                    role="option"
-                    aria-selected={isSelected}
-                    initial={shouldReduce ? false : { opacity: 0, x: -6 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{
-                      duration: 0.16,
-                      delay: Math.min(idx * 0.02, 0.16),
-                    }}
-                    onClick={() => {
-                      onChange(opt.value);
-                      setOpen(false);
-                    }}
-                    className={`group/item relative flex w-full cursor-pointer items-center justify-between gap-3 overflow-hidden px-3.5 py-2.5 text-left transition-colors duration-150 ${
-                      isSelected
-                        ? "bg-[#FF7723]/15 text-[#ffffe3]"
-                        : "text-[#d4d4d4] hover:bg-[#FF7723]/10 hover:text-[#ffffe3]"
-                    }`}
-                  >
-                    {/* Left Vertical Highlight Bar */}
-                    <span
-                      aria-hidden="true"
-                      className={`pointer-events-none absolute inset-y-0 left-0 w-[3px] bg-[#FF7723] transition-transform duration-150 ${
-                        isSelected
-                          ? "scale-y-100"
-                          : "origin-top scale-y-0 group-hover/item:scale-y-100"
-                      }`}
-                    />
-
-                    <div className="flex min-w-0 flex-1 items-center gap-2.5 transition-transform duration-150 group-hover/item:translate-x-1">
-                      <span className="font-mono-tech text-[10px] font-semibold text-[#FF7723] shrink-0">
-                        {String(idx + 1).padStart(2, "0")}
-                      </span>
-                      <span className="truncate font-sans text-[13.5px] font-medium">
-                        {opt.label}
-                      </span>
-                    </div>
-
-                    <div className="flex shrink-0 items-center gap-2">
-                      {opt.badge && (
-                        <span className="border border-[#ffffe3]/15 bg-[#1a191c] px-1.5 py-0.5 font-mono-tech text-[10px] uppercase text-[#a3a3a3]">
-                          {opt.badge}
-                        </span>
-                      )}
-                      {opt.priceLabel && (
-                        <span className="font-mono-tech text-[12px] font-bold text-[#ffffe3] tabular-nums">
-                          {opt.priceLabel}
-                        </span>
-                      )}
-                      {isSelected ? (
-                        <Check className="h-3.5 w-3.5 text-[#FF7723]" />
-                      ) : (
-                        <span className="font-mono-tech text-[11px] text-[#FF7723] opacity-0 transition-opacity duration-150 group-hover/item:opacity-100">
-                          ↗
-                        </span>
-                      )}
-                    </div>
-                  </motion.button>
-                );
-              })}
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </div>
-  );
-}
-
 function BookingStudioInner() {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -347,7 +102,7 @@ function BookingStudioInner() {
   const preselectedSlot = searchParams.get("slot") || "";
   const preselectedNote = searchParams.get("note") || "";
 
-  const dateChoices = useMemo(() => getNext8WibDates(), []);
+  const dateChoices = useMemo(() => getUpcomingWibDates(7), []);
   const [services, setServices] = useState<ServiceItem[]>([]);
   const [products, setProducts] = useState<ProductItem[]>([]);
   const [shop, setShop] = useState<ShopStatus | null>(null);
@@ -364,9 +119,9 @@ function BookingStudioInner() {
   const [selectedSlot, setSelectedSlot] = useState<SlotItem | null>(null);
 
   const [step, setStep] = useState<"form" | "payment">("form");
-  const [haircutDesc, setHaircutDesc] = useState(preselectedNote);
+  const [haircutDescription, setHaircutDescription] = useState(preselectedNote);
   const [showAddons, setShowAddons] = useState(false);
-  const [productQty, setProductQty] = useState<Record<number, number>>({});
+  const [productQuantities, setProductQuantities] = useState<Record<number, number>>({});
   const [paymentMethod, setPaymentMethod] = useState<"TRANSFER" | "QRIS" | "CASH">("TRANSFER");
   const [submitting, setSubmitting] = useState(false);
 
@@ -381,14 +136,14 @@ function BookingStudioInner() {
       fetch("/api/shop-status").then((r) => r.json()),
       fetch("/api/auth/me").then((r) => (r.ok ? r.json() : null)),
     ])
-      .then(([srvJson, prdJson, shopJson, authJson]) => {
-        const list: ServiceItem[] = srvJson?.data?.services || [];
+      .then(([servicesJson, productsJson, shopJson, authJson]) => {
+        const list: ServiceItem[] = servicesJson?.data?.services || [];
         setServices(list);
         if (list.length > 0) {
           const validPreselect = list.find((s) => s.id === preselectedServiceId);
           setSelectedServiceId(validPreselect ? validPreselect.id : list[0].id);
         }
-        setProducts(prdJson?.data?.products || []);
+        setProducts(productsJson?.data?.products || []);
         setShop(shopJson?.data || null);
         setIsLoggedIn(Boolean(authJson?.success));
       })
@@ -398,12 +153,12 @@ function BookingStudioInner() {
   }, [preselectedServiceId]);
 
   const loadSlots = useCallback(
-    async (dateYmd: string, srvId: number) => {
-      if (!srvId) return;
+    async (dateYmd: string, serviceId: number) => {
+      if (!serviceId) return;
       setSlotsLoading(true);
       setSelectedSlot(null);
       try {
-        const res = await fetch(`/api/slots?date=${dateYmd}&serviceId=${srvId}`, {
+        const res = await fetch(`/api/slots?date=${dateYmd}&serviceId=${serviceId}`, {
           cache: "no-store",
         });
         const json = await res.json();
@@ -440,21 +195,21 @@ function BookingStudioInner() {
     dateChoices.find((d) => d.ymd === selectedDate)?.label || selectedDate;
 
   const addonsTotal = useMemo(() => {
-    return products.reduce((sum, p) => {
-      const qty = productQty[p.id] || 0;
-      return sum + p.price * qty;
+    return products.reduce((sum, product) => {
+      const quantity = productQuantities[product.id] || 0;
+      return sum + product.price * quantity;
     }, 0);
-  }, [products, productQty]);
+  }, [products, productQuantities]);
 
   const totalAddonCount = useMemo(
-    () => Object.values(productQty).reduce((a, b) => a + b, 0),
-    [productQty]
+    () => Object.values(productQuantities).reduce((a, b) => a + b, 0),
+    [productQuantities]
   );
 
   const grandTotal = (activeService?.price || 0) + addonsTotal;
 
-  function adjustQty(productId: number, delta: number, maxStock: number) {
-    setProductQty((prev) => {
+  function adjustQuantity(productId: number, delta: number, maxStock: number) {
+    setProductQuantities((prev) => {
       const next = Math.max(0, Math.min(maxStock, (prev[productId] || 0) + delta));
       return { ...prev, [productId]: next };
     });
@@ -477,9 +232,9 @@ function BookingStudioInner() {
 
     setSubmitting(true);
     try {
-      const selectedAddons = Object.entries(productQty)
-        .filter(([, qty]) => qty > 0)
-        .map(([pid, quantity]) => ({ product_id: Number(pid), quantity }));
+      const selectedAddons = Object.entries(productQuantities)
+        .filter(([, quantity]) => quantity > 0)
+        .map(([productId, quantity]) => ({ product_id: Number(productId), quantity }));
 
       const res = await fetch("/api/reservations", {
         method: "POST",
@@ -488,7 +243,7 @@ function BookingStudioInner() {
           service_id: activeService.id,
           booking_date: selectedDate,
           time_slot: selectedSlot.time_slot,
-          haircut_description: haircutDesc.trim() || null,
+          haircut_description: haircutDescription.trim() || null,
           payment_method: paymentMethod,
           products: selectedAddons,
         }),
@@ -686,7 +441,7 @@ function BookingStudioInner() {
               >
                 {/* Row 1: Custom Animated Service & Date Dropdowns */}
                 <div className="relative z-30 grid grid-cols-1 gap-4 sm:grid-cols-2">
-                  <AstroxSelectField
+                  <BookingDropdownField
                     eyebrow="01. Layanan"
                     placeholder="Pilih Layanan"
                     value={String(selectedServiceId || "")}
@@ -697,23 +452,23 @@ function BookingStudioInner() {
                     }
                     onChange={(val) => setSelectedServiceId(Number(val))}
                     wideMenu
-                    options={services.map((s) => ({
-                      value: String(s.id),
-                      label: s.name,
-                      badge: `${s.duration_minutes}M`,
-                      priceLabel: formatRupiah(s.price),
+                    options={services.map((service) => ({
+                      value: String(service.id),
+                      label: service.name,
+                      badge: `${service.duration_minutes}M`,
+                      priceLabel: formatRupiah(service.price),
                     }))}
                   />
 
-                  <AstroxSelectField
+                  <BookingDropdownField
                     eyebrow="02. Tanggal (H+7)"
                     placeholder="Pilih Tanggal"
                     value={selectedDate}
                     displayText={activeDateLabel}
                     onChange={setSelectedDate}
-                    options={dateChoices.map((d, idx) => ({
-                      value: d.ymd,
-                      label: d.label,
+                    options={dateChoices.map((dateOption, idx) => ({
+                      value: dateOption.ymd,
+                      label: dateOption.label,
                       badge: idx === 0 ? "HARI INI" : `H+${idx}`,
                     }))}
                   />
@@ -801,8 +556,8 @@ function BookingStudioInner() {
                 <ScrollMorphCard delay={0.08} className="viewfinder-hover relative border border-[#ffffe3]/20 bg-[#09080a] transition-colors duration-200 focus-within:border-[#FF7723]">
                   <ViewfinderCrosshairs />
                   <KineticBookingTextarea
-                    value={haircutDesc}
-                    onChange={setHaircutDesc}
+                    value={haircutDescription}
+                    onChange={setHaircutDescription}
                     placeholder="Catatan Model Rambut (Opsional, misal: mid fade rapi atas sedikit)"
                   />
                 </ScrollMorphCard>
@@ -859,12 +614,12 @@ function BookingStudioInner() {
                         className="overflow-hidden border-t border-[#ffffe3]/15"
                       >
                         <div className="divide-y divide-[#ffffe3]/10 max-h-56 overflow-y-auto">
-                          {products.map((p) => {
-                            const qty = productQty[p.id] || 0;
-                            const out = p.stock <= 0;
+                          {products.map((product) => {
+                            const qty = productQuantities[product.id] || 0;
+                            const isOutOfStock = product.stock <= 0;
                             return (
                               <div
-                                key={p.id}
+                                key={product.id}
                                 className={`group/addon relative flex items-center justify-between gap-3 px-3.5 py-2.5 transition-colors duration-200 ${
                                   qty > 0 ? "bg-[#FF7723]/[0.08]" : "hover:bg-[#171619]"
                                 }`}
@@ -879,10 +634,10 @@ function BookingStudioInner() {
                                 />
                                 <div className="min-w-0 flex-1 pl-1">
                                   <p className="truncate text-sm font-medium text-[#ffffe3] transition-colors group-hover/addon:text-white">
-                                    {p.name}
+                                    {product.name}
                                   </p>
                                   <p className="font-mono-tech text-[11px] text-[#a3a3a3]">
-                                    {formatRupiah(p.price)} · {out ? "Habis" : `Stok ${p.stock}`}
+                                    {formatRupiah(product.price)} · {isOutOfStock ? "Habis" : `Stok ${product.stock}`}
                                   </p>
                                 </div>
                                 <div className="flex items-center gap-2">
@@ -891,8 +646,8 @@ function BookingStudioInner() {
                                     disabled={qty <= 0}
                                     whileHover={qty > 0 && !shouldReduce ? { scale: 1.08, borderColor: "#FF7723" } : undefined}
                                     whileTap={qty > 0 && !shouldReduce ? { scale: 0.84 } : undefined}
-                                    onClick={() => adjustQty(p.id, -1, p.stock)}
-                                    aria-label={`Kurangi ${p.name}`}
+                                    onClick={() => adjustQuantity(product.id, -1, product.stock)}
+                                    aria-label={`Kurangi ${product.name}`}
                                     className="flex h-9 w-9 items-center justify-center border border-[#ffffe3]/25 bg-[#111111] text-[#ffffe3] transition-colors hover:text-[#FF7723] disabled:opacity-30"
                                   >
                                     <Minus className="h-3.5 w-3.5" />
@@ -908,11 +663,11 @@ function BookingStudioInner() {
                                   </motion.span>
                                   <motion.button
                                     type="button"
-                                    disabled={out || qty >= p.stock}
-                                    whileHover={!out && qty < p.stock && !shouldReduce ? { scale: 1.08, borderColor: "#FF7723" } : undefined}
-                                    whileTap={!out && qty < p.stock && !shouldReduce ? { scale: 0.84 } : undefined}
-                                    onClick={() => adjustQty(p.id, 1, p.stock)}
-                                    aria-label={`Tambah ${p.name}`}
+                                    disabled={isOutOfStock || qty >= product.stock}
+                                    whileHover={!isOutOfStock && qty < product.stock && !shouldReduce ? { scale: 1.08, borderColor: "#FF7723" } : undefined}
+                                    whileTap={!isOutOfStock && qty < product.stock && !shouldReduce ? { scale: 0.84 } : undefined}
+                                    onClick={() => adjustQuantity(product.id, 1, product.stock)}
+                                    aria-label={`Tambah ${product.name}`}
                                     className="flex h-9 w-9 items-center justify-center border border-[#ffffe3]/25 bg-[#111111] text-[#ffffe3] transition-colors hover:text-[#FF7723] disabled:opacity-30"
                                   >
                                     <Plus className="h-3.5 w-3.5" />

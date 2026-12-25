@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { connection } from "next/server";
-import { LandingExperience } from "@/components/LandingExperience";
+import { LandingExperience } from "@/components/landing/LandingExperience";
 import { getSessionUser } from "@/lib/auth";
 import { getWibTodayDateStr } from "@/lib/datetime";
 import { listProducts, listServices } from "@/services/catalog.service";

@@ -1,6 +1,7 @@
 import { NextRequest } from "next/server";
 import { requireOwner } from "@/lib/auth";
-import { AppError, apiSuccess, handleApiError } from "@/lib/errors";
+import { apiSuccess, handleApiError } from "@/lib/errors";
+import { extractUploadedFile, parsePositiveIntId } from "@/lib/request";
 import { saveUploadedImage } from "@/lib/storage";
 import { updateProduct } from "@/services/catalog.service";
 
@@ -11,17 +12,12 @@ export async function POST(
   try {
     await requireOwner();
     const { id } = await context.params;
-    const productId = Number(id);
-    if (!Number.isInteger(productId) || productId <= 0) {
-      throw new AppError("ID produk tidak valid.", 400, "INVALID_PRODUCT_ID");
-    }
+    const productId = parsePositiveIntId(id, "produk", "INVALID_PRODUCT_ID");
 
-    const formData = await request.formData();
-    const file = formData.get("file");
-    if (!(file instanceof File)) {
-      throw new AppError("Berkas foto produk ('file') wajib diunggah.", 400, "MISSING_FILE");
-    }
-
+    const file = await extractUploadedFile(
+      request,
+      "Berkas foto produk ('file') wajib diunggah."
+    );
     const uploaded = await saveUploadedImage(file, "products");
     const product = await updateProduct(productId, { image_url: uploaded.publicUrl });
     return apiSuccess({ product });

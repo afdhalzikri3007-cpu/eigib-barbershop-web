@@ -2,9 +2,11 @@
 
 import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
-import { Calendar, Clock, RefreshCw, Scissors, Ticket, Upload } from "lucide-react";
+import { Calendar, Clock, RefreshCw, Scissors, Ticket, Upload, User } from "lucide-react";
 import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
+import { getUpcomingWibDates } from "@/lib/datetime";
+import { parseJsonStringArray } from "@/lib/format";
 import {
   RevealBlock,
   ScrollCounter,
@@ -13,7 +15,7 @@ import {
   ScrollMovingSectionBg,
   ScrollParallaxHeader,
   ViewfinderCrosshairs,
-} from "@/components/MotionPrimitives";
+} from "@/components/motion/MotionPrimitives";
 
 interface ReservationItem {
   id: number;
@@ -30,6 +32,12 @@ interface ReservationItem {
     name: string;
     duration_minutes: number;
   };
+  user?: {
+    id: number;
+    name: string;
+    email?: string;
+    phone?: string;
+  } | null;
   products: Array<{
     id: number;
     quantity: number;
@@ -50,14 +58,6 @@ interface SlotOption {
   available: boolean;
 }
 
-function getNextDates() {
-  const offsetMs = 7 * 60 * 60 * 1000;
-  const nowWib = new Date(Date.now() + offsetMs);
-  return Array.from({ length: 8 }, (_, i) =>
-    new Date(nowWib.getTime() + i * 24 * 60 * 60 * 1000).toISOString().slice(0, 10)
-  );
-}
-
 function ReservationsContent() {
   const [items, setItems] = useState<ReservationItem[]>([]);
   const [loading, setLoading] = useState(true);
@@ -65,7 +65,7 @@ function ReservationsContent() {
 
   const [uploadingId, setUploadingId] = useState<number | null>(null);
   const [reschedulingItem, setReschedulingItem] = useState<ReservationItem | null>(null);
-  const dateChoices = useMemo(() => getNextDates(), []);
+  const dateChoices = useMemo(() => getUpcomingWibDates(7).map((d) => d.ymd), []);
   const [newDate, setNewDate] = useState<string>(dateChoices[0]);
   const [availableSlots, setAvailableSlots] = useState<SlotOption[]>([]);
   const [newSlot, setNewSlot] = useState<string>("");
@@ -94,7 +94,18 @@ function ReservationsContent() {
     const timer = setTimeout(() => {
       void fetchReservations();
     }, 0);
-    return () => clearTimeout(timer);
+
+    const handleRealtimeRefresh = () => {
+      void fetchReservations();
+    };
+    window.addEventListener("eigib:notifications-arrived", handleRealtimeRefresh);
+    window.addEventListener("eigib:reservations-refresh", handleRealtimeRefresh);
+
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener("eigib:notifications-arrived", handleRealtimeRefresh);
+      window.removeEventListener("eigib:reservations-refresh", handleRealtimeRefresh);
+    };
   }, [fetchReservations]);
 
   useEffect(() => {
@@ -240,17 +251,12 @@ function ReservationsContent() {
       ) : (
         <div className="space-y-5">
           {items.map((item, idx) => {
-            const locked: string[] = (() => {
-              try {
-                return JSON.parse(item.locked_slots);
-              } catch {
-                return [item.time_slot];
-              }
-            })();
+            const locked = parseJsonStringArray(item.locked_slots, [item.time_slot]);
             const dateDisplay = item.booking_date.slice(0, 10);
             const canUploadProof =
               item.status === "PENDING" &&
-              item.payment?.payment_status === "UNPAID" &&
+              (item.payment?.payment_status === "UNPAID" ||
+                item.payment?.payment_status === "REJECTED") &&
               item.payment.payment_method !== "CASH";
             const canReschedule =
               item.status === "PENDING" || item.status === "CONFIRMED";
@@ -270,10 +276,18 @@ function ReservationsContent() {
 
                   <div className="flex flex-col justify-between gap-3 pb-4 sm:flex-row sm:items-center">
                     <div>
-                      <span className="font-mono-tech text-xs font-bold tracking-wider text-[#ea301f]">
-                        {item.booking_code}
-                      </span>
-                      <h2 className="mt-0.5 font-display text-xl font-bold text-[#ffffe3]">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="font-mono-tech text-xs font-bold tracking-wider text-[#ea301f]">
+                          {item.booking_code}
+                        </span>
+                        {item.user?.name && (
+                          <span className="inline-flex items-center gap-1 border border-[#ffffe3]/15 bg-[#09080a] px-2 py-0.5 font-mono-tech text-[10px] uppercase tracking-[0.06em] text-[#ffffe3]/85">
+                            <User className="h-3 w-3 text-[#ff6200]" />
+                            {item.user.name}
+                          </span>
+                        )}
+                      </div>
+                      <h2 className="mt-1 font-display text-xl font-bold text-[#ffffe3]">
                         {item.service.name}
                       </h2>
                     </div>
@@ -362,6 +376,8 @@ function ReservationsContent() {
                           <Upload className="h-4 w-4" />
                           {uploadingId === item.id
                             ? "Mengunggah..."
+                            : item.payment?.payment_status === "REJECTED"
+                            ? "Upload Ulang Bukti Bayar"
                             : "Upload Bukti Bayar"}
                         </span>
                         <input

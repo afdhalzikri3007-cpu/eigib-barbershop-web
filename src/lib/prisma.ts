@@ -10,7 +10,8 @@ export const prisma =
   cachedPrisma &&
   "galleryItem" in cachedPrisma &&
   "testimonial" in cachedPrisma &&
-  "faqItem" in cachedPrisma
+  "faqItem" in cachedPrisma &&
+  "notification" in cachedPrisma
     ? cachedPrisma
     : new PrismaClient({
         log: process.env.NODE_ENV === "development" ? ["error", "warn"] : ["error"],

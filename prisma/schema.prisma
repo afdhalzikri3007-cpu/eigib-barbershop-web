@@ -50,6 +50,7 @@ model User {
 
   reservations  Reservation[]
   testimonials  Testimonial[]
+  notifications Notification[]
 
   @@map("users")
 }
@@ -126,6 +127,7 @@ model Reservation {
   service             Service              @relation(fields: [service_id], references: [id], onDelete: Restrict)
   products            ReservationProduct[]
   payment             Payment?
+  notifications       Notification[]
 
   @@index([booking_date, status])
   @@index([user_id])
@@ -219,4 +221,37 @@ model FaqItem {
 
   @@index([is_active, sort_order])
   @@map("faq_items")
+}
+
+enum NotificationType {
+  NEW_BOOKING
+  PAYMENT_UPLOADED
+  BOOKING_RESCHEDULED
+  RESERVATION_APPROVED
+  PAYMENT_REJECTED
+  RESERVATION_COMPLETED
+  RESERVATION_CANCELLED
+  RESERVATION_EXPIRED
+}
+
+model Notification {
+  id                Int              @id @default(autoincrement())
+  recipient_user_id Int?
+  recipient_role    Role
+  reservation_id    Int?
+  type              NotificationType
+  title             String           @db.VarChar(160)
+  message           String           @db.Text
+  action_url        String           @default("/reservations") @db.VarChar(255)
+  is_read           Boolean          @default(false)
+  read_at           DateTime?
+  created_at        DateTime         @default(now())
+
+  recipient_user    User?            @relation(fields: [recipient_user_id], references: [id], onDelete: Cascade)
+  reservation       Reservation?     @relation(fields: [reservation_id], references: [id], onDelete: Cascade)
+
+  @@index([recipient_role, is_read, created_at])
+  @@index([recipient_user_id, is_read, created_at])
+  @@index([reservation_id])
+  @@map("notifications")
 }

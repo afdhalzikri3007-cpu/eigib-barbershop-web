@@ -6,14 +6,14 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { CornerRightDown, Eye, EyeOff, Lock, Mail, Phone, User } from "lucide-react";
 import { Suspense, useState } from "react";
 import { toast } from "sonner";
-import { AuthInteractiveBackdrop } from "@/components/AuthInteractiveBackdrop";
-import { NeonTypingButton } from "@/components/CyberButtons";
-import { KineticInput } from "@/components/KineticTypingField";
+import { AuthInteractiveBackdrop } from "@/components/auth/AuthInteractiveBackdrop";
+import { NeonTypingButton } from "@/components/ui/CyberButtons";
+import { KineticInput } from "@/components/ui/KineticTypingField";
 import {
   ParallaxExposureRuler,
   RevealBlock,
   ViewfinderCrosshairs,
-} from "@/components/MotionPrimitives";
+} from "@/components/motion/MotionPrimitives";
 
 function RegisterFormContent() {
   const router = useRouter();
@@ -88,9 +88,11 @@ function RegisterFormContent() {
           <span className="font-mono-tech text-[11px] uppercase tracking-[0.18em] text-[#EB0004]">
             [ 02 // AKUN PELANGGAN BARU ]
           </span>
-          <h1 className="mt-2 font-display text-3xl sm:text-4xl font-bold tracking-[-0.03em] text-[#dfdfdf] uppercase">
-            Daftar{" "}
-            <span className="font-editorial-italic font-semibold lowercase text-[#ff6200]">
+          <h1 className="group/reghead relative mt-2 inline-block cursor-default font-display text-3xl sm:text-4xl font-bold tracking-[-0.03em] text-[#dfdfdf] uppercase">
+            <span className="inline-block transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover/reghead:-translate-y-0.5">
+              Daftar
+            </span>{" "}
+            <span className="inline-block font-editorial-italic font-semibold lowercase text-[#ff6200] transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover/reghead:translate-x-1.5 group-hover/reghead:text-[#ffffe3]">
               akun
             </span>
           </h1>

@@ -1,6 +1,7 @@
 import { NextRequest } from "next/server";
 import { requireOwner } from "@/lib/auth";
-import { AppError, apiSuccess, handleApiError } from "@/lib/errors";
+import { apiSuccess, handleApiError } from "@/lib/errors";
+import { parsePositiveIntId } from "@/lib/request";
 import { deleteService, updateService } from "@/services/catalog.service";
 import { serviceUpdateSchema } from "@/validators/catalog";
 
@@ -11,10 +12,7 @@ export async function PATCH(
   try {
     await requireOwner();
     const { id } = await context.params;
-    const serviceId = Number(id);
-    if (!Number.isInteger(serviceId) || serviceId <= 0) {
-      throw new AppError("ID layanan tidak valid.", 400, "INVALID_SERVICE_ID");
-    }
+    const serviceId = parsePositiveIntId(id, "layanan", "INVALID_SERVICE_ID");
 
     const body = await request.json();
     const parsed = serviceUpdateSchema.parse(body);
@@ -32,10 +30,7 @@ export async function DELETE(
   try {
     await requireOwner();
     const { id } = await context.params;
-    const serviceId = Number(id);
-    if (!Number.isInteger(serviceId) || serviceId <= 0) {
-      throw new AppError("ID layanan tidak valid.", 400, "INVALID_SERVICE_ID");
-    }
+    const serviceId = parsePositiveIntId(id, "layanan", "INVALID_SERVICE_ID");
 
     const result = await deleteService(serviceId);
     return apiSuccess(result);

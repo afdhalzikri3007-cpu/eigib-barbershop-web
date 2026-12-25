@@ -55,3 +55,49 @@ export function isWithinBookingWindow(
   const diffDays = (targetUtc - todayUtc) / (24 * 60 * 60 * 1000);
   return diffDays >= 0 && diffDays <= maxDays;
 }
+
+export interface UpcomingWibDateItem {
+  ymd: string;
+  label: string;
+}
+
+const SHORT_DAY_NAMES = ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"] as const;
+const SHORT_MONTH_NAMES = [
+  "Jan",
+  "Feb",
+  "Mar",
+  "Apr",
+  "Mei",
+  "Jun",
+  "Jul",
+  "Agu",
+  "Sep",
+  "Okt",
+  "Nov",
+  "Des",
+] as const;
+
+/**
+ * Menghasilkan daftar tanggal WIB mulai hari ini hingga `days` hari ke depan (inklusif).
+ */
+export function getUpcomingWibDates(
+  days = 7,
+  now: Date = new Date()
+): UpcomingWibDateItem[] {
+  const nowWib = new Date(now.getTime() + WIB_OFFSET_MS);
+  const dates: UpcomingWibDateItem[] = [];
+
+  for (let offset = 0; offset <= days; offset += 1) {
+    const target = new Date(nowWib.getTime() + offset * 24 * 60 * 60 * 1000);
+    const ymd = target.toISOString().slice(0, 10);
+    const dayNumber = String(target.getUTCDate()).padStart(2, "0");
+    const monthName = SHORT_MONTH_NAMES[target.getUTCMonth()];
+    const label =
+      offset === 0
+        ? `Hari Ini (${dayNumber} ${monthName})`
+        : `${SHORT_DAY_NAMES[target.getUTCDay()]}, ${dayNumber} ${monthName}`;
+    dates.push({ ymd, label });
+  }
+
+  return dates;
+}

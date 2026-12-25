@@ -1,6 +1,6 @@
 import { connection } from "next/server";
 import { Suspense } from "react";
-import { ProductShowcaseSection } from "@/components/ProductShowcaseSection";
+import { ProductShowcaseSection } from "@/components/landing/ProductShowcaseSection";
 import { listProducts } from "@/services/catalog.service";
 
 async function ProductsLoader() {

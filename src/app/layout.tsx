@@ -15,11 +15,11 @@ import {
 import {
   BottomProgressiveBlur,
   ScrollProgressLine,
-} from "@/components/MotionPrimitives";
-import { Navbar } from "@/components/Navbar";
-import { Preloader } from "@/components/Preloader";
-import { Providers } from "@/components/Providers";
-import { PublicFooters } from "@/components/PublicFooters";
+} from "@/components/motion/MotionPrimitives";
+import { Navbar } from "@/components/layout/Navbar";
+import { Preloader } from "@/components/layout/Preloader";
+import { Providers } from "@/components/layout/Providers";
+import { PublicFooters } from "@/components/layout/PublicFooters";
 import "./globals.css";
 
 const hostGrotesk = Host_Grotesk({

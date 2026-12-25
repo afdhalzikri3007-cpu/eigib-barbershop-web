@@ -3,6 +3,11 @@ import { prisma } from "@/lib/prisma";
 import { authenticateUser, registerCustomer } from "@/services/auth.service";
 import { getRevenueReport } from "@/services/report.service";
 import {
+  listActorNotifications,
+  markAllNotificationsAsRead,
+  markNotificationAsRead,
+} from "@/services/notification.service";
+import {
   cancelReservationByOwner,
   completeReservationByOwner,
   createOnlineReservation,
@@ -141,7 +146,7 @@ describe("Integrasi Backend & MySQL: Auth, Booking, Anti-Bentrok, Reschedule, Pe
     ).rejects.toMatchObject({ code: "SLOT_ALREADY_OCCUPIED" });
   });
 
-  it("3. Upload bukti bayar & verifikasi ditolak mengembalikan stok dan membebaskan slot", async () => {
+  it("3. Upload bukti bayar & verifikasi ditolak mempertahankan PENDING agar user bisa upload ulang", async () => {
     const resId = createdReservationIds[0];
     const afterProof = await uploadPaymentProof(
       customerId,
@@ -156,13 +161,30 @@ describe("Integrasi Backend & MySQL: Auth, Booking, Anti-Bentrok, Reschedule, Pe
       { action: "REJECT", rejection_reason: "Nominal transfer tidak sesuai" },
       fixedNow
     );
-    expect(rejected.status).toBe("CANCELLED");
+    expect(rejected.status).toBe("PENDING");
     expect(rejected.payment?.payment_status).toBe("REJECTED");
+    expect(rejected.payment?.rejection_reason).toBe("Nominal transfer tidak sesuai");
+    expect(rejected.payment?.expires_at).not.toBeNull();
 
-    const restoredProduct = await prisma.product.findUniqueOrThrow({
+    // Stok tetap tertahan selama PENDING menunggu upload ulang
+    const reservedProduct = await prisma.product.findUniqueOrThrow({
       where: { id: productId },
     });
-    expect(restoredProduct.stock).toBe(initialProductStock);
+    expect(reservedProduct.stock).toBe(initialProductStock - 1);
+
+    // User upload ulang bukti pembayaran pada reservasi yang sama
+    const reuploaded = await uploadPaymentProof(
+      customerId,
+      resId,
+      "/api/uploads/payments/test-proof-valid.jpg",
+      new Date(fixedNow.getTime() + 2 * 60 * 1000)
+    );
+    expect(reuploaded.status).toBe("PENDING");
+    expect(reuploaded.payment?.payment_status).toBe("WAITING_APPROVAL");
+    expect(reuploaded.payment?.rejection_reason).toBeNull();
+
+    // Cleanup: batalkan reservasi test 3 agar stok kembali ke initialProductStock untuk test berikutnya
+    await cancelReservationByOwner(resId, "Cleanup test 3");
   });
 
   it("4. Batas maksimal 1 booking aktif CASH per pelanggan (Opsi A)", async () => {
@@ -282,5 +304,137 @@ describe("Integrasi Backend & MySQL: Auth, Booking, Anti-Bentrok, Reschedule, Pe
     expect(report.total_completed_reservations).toBeGreaterThanOrEqual(1);
     expect(report.service_revenue).toBeGreaterThan(0);
     expect(report.product_revenue).toBeGreaterThan(0);
+  });
+
+  it("8. Notifikasi dua arah (Customer <-> Owner), anti-spam walk-in, dan isolasi kepemilikan", async () => {
+    // Pastikan customer kedua dibuat untuk uji isolasi antar-customer
+    const otherUser = await registerCustomer({
+      name: "Pelanggan Lain",
+      email: `test_other_${Date.now()}@example.com`,
+      phone: "081299988877",
+      password: "PasswordAman123!",
+    });
+
+    try {
+      const bookingDate = "2026-12-04";
+      const created = await createOnlineReservation(
+        customerId,
+        {
+          service_id: haircutServiceId,
+          booking_date: bookingDate,
+          time_slot: "11:00",
+          payment_method: "QRIS",
+          products: [],
+        },
+        fixedNow
+      );
+      createdReservationIds.push(created.id);
+
+      // 1) Owner menerima NEW_BOOKING
+      const ownerNotifs1 = await listActorNotifications({
+        userId: 1,
+        role: "OWNER",
+      });
+      const newBookingNotif = ownerNotifs1.notifications.find(
+        (n) => n.reservation_id === created.id && n.type === "NEW_BOOKING"
+      );
+      expect(newBookingNotif).toBeDefined();
+
+      // 2) Customer upload bukti bayar -> Owner menerima PAYMENT_UPLOADED
+      await uploadPaymentProof(customerId, created.id, "/api/uploads/payments/dummy.jpg", fixedNow);
+      const ownerNotifs2 = await listActorNotifications({
+        userId: 1,
+        role: "OWNER",
+      });
+      const uploadNotif = ownerNotifs2.notifications.find(
+        (n) => n.reservation_id === created.id && n.type === "PAYMENT_UPLOADED"
+      );
+      expect(uploadNotif).toBeDefined();
+
+      // 3) Owner menyetujui -> Customer menerima RESERVATION_APPROVED
+      await verifyPaymentByOwner(created.id, { action: "APPROVE" }, fixedNow);
+      const custNotifs = await listActorNotifications({
+        userId: customerId,
+        role: "CUSTOMER",
+      });
+      const approvedNotif = custNotifs.notifications.find(
+        (n) => n.reservation_id === created.id && n.type === "RESERVATION_APPROVED"
+      );
+      expect(approvedNotif).toBeDefined();
+      expect(approvedNotif?.recipient_user_id).toBe(customerId);
+      expect(custNotifs.unreadCount).toBeGreaterThanOrEqual(1);
+
+      // 4) Isolasi keamanan: customer lain & customer pemesan tidak bisa baca/tandai notifikasi milik pihak lain
+      if (newBookingNotif) {
+        await expect(
+          markNotificationAsRead(
+            { userId: customerId, role: "CUSTOMER" },
+            newBookingNotif.id
+          )
+        ).rejects.toMatchObject({ code: "FORBIDDEN" });
+      }
+      if (approvedNotif) {
+        await expect(
+          markNotificationAsRead(
+            { userId: otherUser.id, role: "CUSTOMER" },
+            approvedNotif.id
+          )
+        ).rejects.toMatchObject({ code: "FORBIDDEN" });
+
+        const marked = await markNotificationAsRead(
+          { userId: customerId, role: "CUSTOMER" },
+          approvedNotif.id
+        );
+        expect(marked.is_read).toBe(true);
+      }
+
+      // 5) Customer reschedule -> Owner menerima BOOKING_RESCHEDULED
+      await rescheduleCustomerReservation(
+        customerId,
+        created.id,
+        { booking_date: bookingDate, time_slot: "14:00" },
+        fixedNow
+      );
+      const ownerNotifs3 = await listActorNotifications({
+        userId: 1,
+        role: "OWNER",
+      });
+      const rescheduleNotif = ownerNotifs3.notifications.find(
+        (n) => n.reservation_id === created.id && n.type === "BOOKING_RESCHEDULED"
+      );
+      expect(rescheduleNotif).toBeDefined();
+
+      // 6) Walk-in oleh Owner tidak memicu notifikasi NEW_BOOKING maupun error user_id null
+      const walkIn = await createWalkInReservation(
+        {
+          customer_name: "Tamu Walk-In Notif Test",
+          customer_phone: "081200001111",
+          service_id: haircutServiceId,
+          booking_date: bookingDate,
+          time_slot: "16:00",
+          products: [],
+        },
+        fixedNow
+      );
+      createdReservationIds.push(walkIn.id);
+      const walkInNotifs = await prisma.notification.findMany({
+        where: { reservation_id: walkIn.id },
+      });
+      expect(walkInNotifs.length).toBe(0);
+
+      // 7) Mark all read hanya menandai milik customer terkait
+      await verifyPaymentByOwner(
+        created.id,
+        { action: "REJECT", rejection_reason: "Foto buram uji" },
+        fixedNow
+      );
+      const markedAll = await markAllNotificationsAsRead({
+        userId: customerId,
+        role: "CUSTOMER",
+      });
+      expect(markedAll.updatedCount).toBeGreaterThanOrEqual(1);
+    } finally {
+      await prisma.user.deleteMany({ where: { id: otherUser.id } });
+    }
   });
 });

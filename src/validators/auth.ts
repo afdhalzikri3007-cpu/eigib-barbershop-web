@@ -43,13 +43,43 @@ export const loginSchema = z.object({
 
 export const updateProfileSchema = z
   .object({
-    name: z.string().trim().min(2).max(100).optional(),
+    name: z.string().trim().min(2, "Nama minimal 2 karakter.").max(100).optional(),
     phone: z
       .string()
       .trim()
-      .regex(indonesianPhoneRegex, "Nomor WhatsApp tidak valid.")
+      .regex(indonesianPhoneRegex, "Nomor WhatsApp tidak valid (contoh: 081234567890).")
+      .optional(),
+    current_password: z.string().min(1, "Kata sandi saat ini wajib diisi.").optional(),
+    new_password: z
+      .string()
+      .min(8, "Kata sandi baru minimal 8 karakter.")
+      .max(100, "Kata sandi baru maksimal 100 karakter.")
       .optional(),
   })
-  .refine((data) => data.name !== undefined || data.phone !== undefined, {
-    message: "Minimal satu kolom harus diubah.",
-  });
+  .refine(
+    (data) =>
+      data.name !== undefined ||
+      data.phone !== undefined ||
+      data.new_password !== undefined,
+    {
+      message: "Minimal satu kolom harus diubah.",
+    }
+  )
+  .refine(
+    (data) => !data.new_password || Boolean(data.current_password),
+    {
+      message: "Masukkan kata sandi saat ini untuk mengganti kata sandi.",
+      path: ["current_password"],
+    }
+  );
+
+export const forgotPasswordSchema = z.object({
+  email: z.string().trim().email("Format email tidak valid."),
+});
+
+export const resetPasswordSchema = z.object({
+  email: z.string().trim().email("Format email tidak valid."),
+  code: z.string().trim().length(6, "Kode verifikasi harus 6 digit."),
+  token: z.string().min(10, "Token reset tidak valid."),
+  newPassword: z.string().min(6, "Password baru minimal 6 karakter."),
+});

@@ -6,14 +6,14 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { CornerRightDown, Eye, EyeOff, Lock, User } from "lucide-react";
 import { Suspense, useState } from "react";
 import { toast } from "sonner";
-import { AuthInteractiveBackdrop } from "@/components/AuthInteractiveBackdrop";
-import { LeftToRightScanButton } from "@/components/CyberButtons";
-import { KineticInput } from "@/components/KineticTypingField";
+import { AuthInteractiveBackdrop } from "@/components/auth/AuthInteractiveBackdrop";
+import { LeftToRightScanButton } from "@/components/ui/CyberButtons";
+import { KineticInput } from "@/components/ui/KineticTypingField";
 import {
   ParallaxExposureRuler,
   RevealBlock,
   ViewfinderCrosshairs,
-} from "@/components/MotionPrimitives";
+} from "@/components/motion/MotionPrimitives";
 
 function LoginFormContent() {
   const router = useRouter();
@@ -47,7 +47,7 @@ function LoginFormContent() {
       toast.success(`Selamat datang kembali, ${json.data.user.name}.`);
       const target =
         redirectTarget ||
-        (json.data.user.role === "OWNER" ? "/admin" : "/booking");
+        (json.data.user.role === "OWNER" ? "/admin" : "/");
       router.push(target);
       router.refresh();
     } catch {
@@ -85,9 +85,11 @@ function LoginFormContent() {
           <span className="font-mono-tech text-[11px] uppercase tracking-[0.18em] text-[#EB0004]">
             [ 01 // AUTENTIKASI AKUN ]
           </span>
-          <h1 className="mt-2 font-display text-3xl sm:text-4xl font-bold tracking-[-0.03em] text-[#dfdfdf] uppercase">
-            Masuk ke{" "}
-            <span className="font-editorial-italic font-semibold lowercase text-[#ff6200]">
+          <h1 className="group/loginhead relative mt-2 inline-block cursor-default font-display text-3xl sm:text-4xl font-bold tracking-[-0.03em] text-[#dfdfdf] uppercase">
+            <span className="inline-block transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover/loginhead:translate-x-1">
+              Masuk ke
+            </span>{" "}
+            <span className="inline-block font-editorial-italic font-semibold lowercase text-[#ff6200] transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover/loginhead:skew-x-[-6deg] group-hover/loginhead:text-[#EB0004]">
               eigib
             </span>
           </h1>

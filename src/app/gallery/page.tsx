@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { connection } from "next/server";
 import { Suspense } from "react";
-import { GalleryExperience } from "@/components/GalleryExperience";
+import { GalleryExperience } from "@/components/gallery/GalleryExperience";
 import { listGalleryItems } from "@/services/gallery.service";
 
 export const metadata: Metadata = {

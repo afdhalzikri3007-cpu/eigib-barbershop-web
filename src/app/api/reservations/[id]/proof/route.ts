@@ -1,6 +1,7 @@
 import { NextRequest } from "next/server";
 import { requireAuth } from "@/lib/auth";
-import { AppError, apiSuccess, handleApiError } from "@/lib/errors";
+import { apiSuccess, handleApiError } from "@/lib/errors";
+import { extractUploadedFile, parsePositiveIntId } from "@/lib/request";
 import { saveUploadedImage } from "@/lib/storage";
 import { uploadPaymentProof } from "@/services/reservation.service";
 
@@ -11,21 +12,12 @@ export async function POST(
   try {
     const session = await requireAuth();
     const { id } = await context.params;
-    const reservationId = Number(id);
-    if (!Number.isInteger(reservationId) || reservationId <= 0) {
-      throw new AppError("ID reservasi tidak valid.", 400, "INVALID_RESERVATION_ID");
-    }
+    const reservationId = parsePositiveIntId(id, "reservasi", "INVALID_RESERVATION_ID");
 
-    const formData = await request.formData();
-    const file = formData.get("file");
-    if (!(file instanceof File)) {
-      throw new AppError(
-        "Berkas bukti pembayaran ('file') wajib diunggah.",
-        400,
-        "MISSING_FILE"
-      );
-    }
-
+    const file = await extractUploadedFile(
+      request,
+      "Berkas bukti pembayaran ('file') wajib diunggah."
+    );
     const uploaded = await saveUploadedImage(file, "payments");
     const reservation = await uploadPaymentProof(
       session.userId,

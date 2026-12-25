@@ -1,6 +1,7 @@
 import { NextRequest } from "next/server";
 import { requireOwner } from "@/lib/auth";
-import { AppError, apiSuccess, handleApiError } from "@/lib/errors";
+import { apiSuccess, handleApiError } from "@/lib/errors";
+import { parsePositiveIntId } from "@/lib/request";
 import {
   deleteTestimonialAdmin,
   updateTestimonialAdmin,
@@ -14,10 +15,7 @@ export async function PATCH(
   try {
     await requireOwner();
     const { id } = await context.params;
-    const testimonialId = Number(id);
-    if (!Number.isInteger(testimonialId) || testimonialId <= 0) {
-      throw new AppError("ID testimoni tidak valid.", 400, "INVALID_TESTIMONIAL_ID");
-    }
+    const testimonialId = parsePositiveIntId(id, "testimoni", "INVALID_TESTIMONIAL_ID");
 
     const body = await request.json();
     const parsed = testimonialAdminUpdateSchema.parse(body);
@@ -35,10 +33,7 @@ export async function DELETE(
   try {
     await requireOwner();
     const { id } = await context.params;
-    const testimonialId = Number(id);
-    if (!Number.isInteger(testimonialId) || testimonialId <= 0) {
-      throw new AppError("ID testimoni tidak valid.", 400, "INVALID_TESTIMONIAL_ID");
-    }
+    const testimonialId = parsePositiveIntId(id, "testimoni", "INVALID_TESTIMONIAL_ID");
 
     const result = await deleteTestimonialAdmin(testimonialId);
     return apiSuccess(result);

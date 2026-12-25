@@ -4,10 +4,10 @@ import { motion } from "motion/react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { AuthInteractiveBackdrop } from "@/components/AuthInteractiveBackdrop";
-import { LeftToRightScanButton } from "@/components/CyberButtons";
-import { KineticInput } from "@/components/KineticTypingField";
-import { RevealBlock } from "@/components/MotionPrimitives";
+import { AuthInteractiveBackdrop } from "@/components/auth/AuthInteractiveBackdrop";
+import { LeftToRightScanButton } from "@/components/ui/CyberButtons";
+import { KineticInput } from "@/components/ui/KineticTypingField";
+import { RevealBlock } from "@/components/motion/MotionPrimitives";
 
 export default function ForgotPasswordPage() {
   const router = useRouter();

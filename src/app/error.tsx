@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { InteractiveErrorScene } from "@/components/InteractiveErrorScene";
+import { InteractiveErrorScene } from "@/components/ui/InteractiveErrorScene";
 
 export default function ErrorPage({
   error,

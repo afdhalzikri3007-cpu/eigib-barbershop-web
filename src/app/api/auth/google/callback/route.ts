@@ -1,8 +1,6 @@
-import bcrypt from "bcryptjs";
-import crypto from "crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { setSessionCookie } from "@/lib/auth";
-import { prisma } from "@/lib/prisma";
+import { findOrCreateGoogleUser } from "@/services/auth.service";
 
 export async function GET(request: NextRequest) {
   const origin = request.nextUrl.origin;
@@ -45,25 +43,14 @@ export async function GET(request: NextRequest) {
     }
 
     const profile = (await userRes.json()) as { email?: string; name?: string };
-    const email = profile.email?.trim().toLowerCase();
-    if (!email) {
+    if (!profile.email?.trim()) {
       return NextResponse.redirect(new URL("/login?error=google_failed", origin));
     }
 
-    let user = await prisma.user.findUnique({ where: { email } });
-    if (!user) {
-      const randomPass = crypto.randomBytes(24).toString("hex");
-      const passwordHash = await bcrypt.hash(randomPass, 10);
-      user = await prisma.user.create({
-        data: {
-          name: profile.name?.trim() || email.split("@")[0],
-          email,
-          phone: "-",
-          password_hash: passwordHash,
-          role: "CUSTOMER",
-        },
-      });
-    }
+    const user = await findOrCreateGoogleUser({
+      email: profile.email,
+      name: profile.name,
+    });
 
     await setSessionCookie({
       userId: user.id,

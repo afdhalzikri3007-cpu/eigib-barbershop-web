@@ -50,20 +50,20 @@ export async function getRevenueReport(options: {
     { date: string; reservations: number; service_revenue: number; product_revenue: number; total_revenue: number }
   >();
 
-  for (const res of completedReservations) {
-    const productsSubtotal = res.products.reduce((acc, p) => acc + p.subtotal, 0);
-    const serviceAmount = res.total_amount - productsSubtotal;
-    const productsQty = res.products.reduce((acc, p) => acc + p.quantity, 0);
+  for (const reservation of completedReservations) {
+    const productsSubtotal = reservation.products.reduce((acc, item) => acc + item.subtotal, 0);
+    const serviceAmount = reservation.total_amount - productsSubtotal;
+    const productsQuantity = reservation.products.reduce((acc, item) => acc + item.quantity, 0);
 
     serviceRevenue += serviceAmount;
     productRevenue += productsSubtotal;
-    totalProductsSold += productsQty;
+    totalProductsSold += productsQuantity;
 
-    if (res.payment) {
-      paymentMethodBreakdown[res.payment.payment_method] += res.total_amount;
+    if (reservation.payment) {
+      paymentMethodBreakdown[reservation.payment.payment_method] += reservation.total_amount;
     }
 
-    const dateKey = formatDateToYmd(res.booking_date);
+    const dateKey = formatDateToYmd(reservation.booking_date);
     const existingDay = dailyMap.get(dateKey) ?? {
       date: dateKey,
       reservations: 0,
@@ -74,7 +74,7 @@ export async function getRevenueReport(options: {
     existingDay.reservations += 1;
     existingDay.service_revenue += serviceAmount;
     existingDay.product_revenue += productsSubtotal;
-    existingDay.total_revenue += res.total_amount;
+    existingDay.total_revenue += reservation.total_amount;
     dailyMap.set(dateKey, existingDay);
   }
 
