@@ -1,6 +1,6 @@
 # Eigib Barbershop — Web Platform & Reservation System
 
-Website resmi dan sistem reservasi online **Eigib Barbershop** (Jl. Mangga 1 No. 206, Belimbing, Padang) yang dibangun menggunakan **Next.js 16 (App Router)**, **React 19**, **TypeScript**, **Tailwind CSS v4**, dan **Prisma ORM (MySQL)**.
+Website resmi dan sistem reservasi online **Eigib Barbershop** (Jl. Mangga I, Kuranji, Kec. Kuranji, Kota Padang, Sumatera Barat 25173) yang dibangun menggunakan **Next.js 16 (App Router)**, **React 19**, **TypeScript**, **Tailwind CSS v4**, dan **Prisma ORM (MySQL)**.
 
 Dirancang dengan pendekatan **Dark Editorial Architectural** dan **Android Mobile-First** untuk mendukung informasi layanan, etalase produk *hair care*, galeri *lookbook*, reservasi jadwal anti *double-booking*, hingga panel operasional tunggal (*solo operator*) bagi pemilik.
 

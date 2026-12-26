@@ -12,7 +12,7 @@ Synthesized from Mugen Studio, Elian Kent, RAWLINE, DG Cinema, Astrox Salon, Poc
 - **Muted Silver Ink (`--text-muted`)**: `#a3a3a3`
 - **Signal Crimson Accent (`--accent-crimson`)**: `#ea301f` (hover `#d62818`)
 - **Warm Cream Contrast (`--accent-cream`)**: `#FFF4DF` (dark ink `#111111` on cream fills)
-- **Hairline Borders**: `--border-subtle: rgba(255, 244, 223, 0.14)`, `--border-strong: rgba(255, 244, 223, 0.28)`, `--border-active: #828282`
+- **Hairline Borders**: `--border-subtle: rgba(255, 244, 223, 0.14)`, `--border-strong: rgba(255, 255, 227, 0.3)`, `--border-active: #828282`
 
 ## Typography
 - **Display (`--font-display`)**: `Host Grotesk` (600, 700, 800), tight tracking `-0.04em`, uppercase/sentence editorial split-tone (`#f8f3f3` + `#a3a3a3`).

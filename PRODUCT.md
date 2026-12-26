@@ -1,7 +1,7 @@
 # Eigib Barbershop — Product Context
 
 ## Ringkasan Produk
-Website resmi **Eigib Barbershop** (Jl. Mangga 1 No. 206, Belimbing, Padang) untuk informasi bisnis, katalog layanan pangkas & perawatan, etalase produk *hair care*, reservasi jadwal online anti *double-booking*, serta panel operasional tunggal bagi pemilik (*solo operator*: **Khibran Hawari**).
+Website resmi **Eigib Barbershop** (Jl. Mangga I, Kuranji, Kec. Kuranji, Kota Padang, Sumatera Barat 25173) untuk informasi bisnis, katalog layanan pangkas & perawatan, etalase produk *hair care*, reservasi jadwal online anti *double-booking*, serta panel operasional tunggal bagi pemilik (*solo operator*: **Khibran Hawari**).
 
 ## Target Pengguna & Perangkat Utama
 - **Pelanggan**: Pengguna smartphone **Android (360px–430px)** maupun desktop yang mencari info jam buka/harga, memesan kursi cukur H+0 s.d. H+7, menulis catatan gaya rambut, menambah produk *hair care* (diambil di tempat), mengunggah bukti bayar atau bayar di tempat, dan memantau tiket digital.
