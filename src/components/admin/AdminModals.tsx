@@ -1,3 +1,9 @@
+export {
+  AdminConfirmModal,
+  DeleteFaqModal,
+  DeleteGalleryModal,
+  DeleteTestimonialModal,
+} from "./modals/AdminConfirmModal";
 export { EditFaqModal } from "./modals/EditFaqModal";
 export { EditGalleryModal } from "./modals/EditGalleryModal";
 export { EditProductModal } from "./modals/EditProductModal";

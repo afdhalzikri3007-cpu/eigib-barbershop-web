@@ -19,9 +19,15 @@ interface AdminFaqsTabProps {
   faqs: AdminFaqItem[];
   onRefresh: () => void;
   onEditFaq: (item: AdminFaqItem) => void;
+  onDeleteFaq: (item: AdminFaqItem) => void;
 }
 
-export function AdminFaqsTab({ faqs, onRefresh, onEditFaq }: AdminFaqsTabProps) {
+export function AdminFaqsTab({
+  faqs,
+  onRefresh,
+  onEditFaq,
+  onDeleteFaq,
+}: AdminFaqsTabProps) {
   const [newFaqQuestion, setNewFaqQuestion] = useState("");
   const [newFaqAnswer, setNewFaqAnswer] = useState("");
   const [newFaqOrder, setNewFaqOrder] = useState("1");
@@ -64,17 +70,6 @@ export function AdminFaqsTab({ faqs, onRefresh, onEditFaq }: AdminFaqsTabProps) 
     });
     if ((await res.json()).success) {
       toast.success(item.is_active ? "FAQ dinonaktifkan." : "FAQ diaktifkan.");
-      onRefresh();
-    }
-  }
-
-  async function handleDeleteFaq(item: AdminFaqItem) {
-    if (!window.confirm(`Hapus FAQ "${item.question}"?`)) return;
-    const res = await fetch(`/api/admin/faqs/${item.id}`, {
-      method: "DELETE",
-    });
-    if ((await res.json()).success) {
-      toast.success("FAQ dihapus.");
       onRefresh();
     }
   }
@@ -229,7 +224,7 @@ export function AdminFaqsTab({ faqs, onRefresh, onEditFaq }: AdminFaqsTabProps) 
                   </button>
                   <button
                     type="button"
-                    onClick={() => handleDeleteFaq(item)}
+                    onClick={() => onDeleteFaq(item)}
                     className="min-h-[40px] border border-[#ea301f]/50 px-3 font-mono-tech text-xs text-[#ea301f] hover:bg-[#ea301f] hover:text-[#ffffe3] press-tactile"
                   >
                     Hapus

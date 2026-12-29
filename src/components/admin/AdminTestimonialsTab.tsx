@@ -10,12 +10,14 @@ interface AdminTestimonialsTabProps {
   testimonials: AdminTestimonial[];
   pendingTestimonialsCount: number;
   onRefresh: () => void;
+  onDeleteTestimonial: (item: AdminTestimonial) => void;
 }
 
 export function AdminTestimonialsTab({
   testimonials,
   pendingTestimonialsCount,
   onRefresh,
+  onDeleteTestimonial,
 }: AdminTestimonialsTabProps) {
   const [testimonialFilter, setTestimonialFilter] = useState<"all" | "pending" | "approved">("all");
 
@@ -57,17 +59,6 @@ export function AdminTestimonialsTab({
       toast.success(
         nextFeatured ? "Ditandai sebagai testimoni unggulan." : "Status unggulan dilepas."
       );
-      onRefresh();
-    }
-  }
-
-  async function handleDeleteTestimonial(item: AdminTestimonial) {
-    if (!window.confirm(`Hapus testimoni dari "${item.author_name}"?`)) return;
-    const res = await fetch(`/api/admin/testimonials/${item.id}`, {
-      method: "DELETE",
-    });
-    if ((await res.json()).success) {
-      toast.success("Testimoni dihapus.");
       onRefresh();
     }
   }
@@ -229,7 +220,7 @@ export function AdminTestimonialsTab({
                   </button>
                   <button
                     type="button"
-                    onClick={() => handleDeleteTestimonial(item)}
+                    onClick={() => onDeleteTestimonial(item)}
                     className="min-h-[42px] border border-[#ea301f]/50 px-3 font-mono-tech text-xs text-[#ea301f] hover:bg-[#ea301f] hover:text-[#ffffe3] press-tactile"
                   >
                     Hapus

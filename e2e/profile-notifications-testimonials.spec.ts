@@ -73,10 +73,6 @@ test.describe("Profil, Notifikasi, Testimoni, Lupa Password & OAuth Guard", () =
     const ownerContext = await browser.newContext();
     const ownerPage = await ownerContext.newPage();
     try {
-      ownerPage.on("dialog", async (dialog) => {
-        await dialog.accept();
-      });
-
       await loginViaUi(ownerPage, "owner@eigibbarbershop.com", "OwnerEigib2026!");
       await expect(ownerPage).toHaveURL(/\/admin/);
       await ownerPage.waitForLoadState("networkidle");
@@ -92,13 +88,17 @@ test.describe("Profil, Notifikasi, Testimoni, Lupa Password & OAuth Guard", () =
       await tCard.getByRole("button", { name: /Setujui|Tayangkan/i }).click();
       await expect(ownerPage.locator("body")).toContainText(/disetujui|tampil/i);
 
-      // Hapus testimoni uji agar database bersih
+      // Hapus testimoni uji via popup konfirmasi agar database bersih
       const deleteCard = ownerPage
         .locator("div")
         .filter({ hasText: headlineText })
-        .filter({ has: ownerPage.getByRole("button", { name: /Hapus/i }) })
+        .filter({ has: ownerPage.getByRole("button", { name: /^Hapus$/i }) })
         .last();
-      await deleteCard.getByRole("button", { name: /Hapus/i }).click();
+      await deleteCard.getByRole("button", { name: /^Hapus$/i }).click();
+      await ownerPage
+        .getByRole("button", { name: /Ya, Hapus Testimoni/i })
+        .last()
+        .click();
       await expect(ownerPage.locator("body")).not.toContainText(headlineText);
     } finally {
       await ownerContext.close();

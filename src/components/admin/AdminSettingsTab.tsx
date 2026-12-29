@@ -128,7 +128,7 @@ export function AdminSettingsTab({
       {...ADMIN_TAB_MOTION}
       className="grid grid-cols-1 gap-6 lg:grid-cols-2"
     >
-      <ScrollMorphCard delay={0}>
+      <ScrollMorphCard delay={0} className="h-full">
         <AdminCrudCard className="p-5 sm:p-6 space-y-5">
           <div className="flex items-center justify-between border-b border-dashed border-[#00cf78]/30 pb-3">
             <h2 className="font-display text-xl font-bold text-[#f4f3e8] uppercase">
@@ -189,7 +189,7 @@ export function AdminSettingsTab({
         </AdminCrudCard>
       </ScrollMorphCard>
 
-      <ScrollMorphCard delay={0.08}>
+      <ScrollMorphCard delay={0.08} className="h-full">
         <AdminCrudCard className="p-5 sm:p-6 space-y-5">
           <div className="flex items-center justify-between border-b border-dashed border-[#00cf78]/30 pb-3">
             <h2 className="font-display text-xl font-bold text-[#f4f3e8] uppercase">
@@ -274,7 +274,7 @@ export function AdminSettingsTab({
       </ScrollMorphCard>
 
       {/* QRIS BARCODE PEMBAYARAN */}
-      <ScrollMorphCard delay={0.12}>
+      <ScrollMorphCard delay={0.12} className="h-full">
         <AdminCrudCard className="p-5 sm:p-6 space-y-5">
           <div className="flex items-center justify-between border-b border-dashed border-[#00cf78]/30 pb-3">
             <h2 className="font-display text-xl font-bold text-[#f4f3e8] uppercase">
@@ -320,7 +320,7 @@ export function AdminSettingsTab({
       </ScrollMorphCard>
 
       {/* REKENING BANK TRANSFER */}
-      <ScrollMorphCard delay={0.16}>
+      <ScrollMorphCard delay={0.16} className="h-full">
         <AdminCrudCard className="p-5 sm:p-6 space-y-5">
           <div className="flex items-center justify-between border-b border-dashed border-[#00cf78]/30 pb-3">
             <h2 className="font-display text-xl font-bold text-[#f4f3e8] uppercase">

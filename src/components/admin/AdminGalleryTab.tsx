@@ -24,6 +24,7 @@ interface AdminGalleryTabProps {
   services: AdminService[];
   onRefresh: () => void;
   onEditGallery: (item: AdminGalleryItem) => void;
+  onDeleteGallery: (item: AdminGalleryItem) => void;
 }
 
 export function AdminGalleryTab({
@@ -31,6 +32,7 @@ export function AdminGalleryTab({
   services,
   onRefresh,
   onEditGallery,
+  onDeleteGallery,
 }: AdminGalleryTabProps) {
   const [newGalleryTitle, setNewGalleryTitle] = useState("");
   const [newGalleryCategory, setNewGalleryCategory] = useState("Skin Fade");
@@ -96,15 +98,6 @@ export function AdminGalleryTab({
       onRefresh();
     } finally {
       setSavingNewGallery(false);
-    }
-  }
-
-  async function handleDeleteGalleryItem(item: AdminGalleryItem) {
-    if (!window.confirm(`Hapus foto "${item.title}" dari Gallery?`)) return;
-    const res = await fetch(`/api/admin/gallery/${item.id}`, { method: "DELETE" });
-    if ((await res.json()).success) {
-      toast.success("Item gallery dihapus.");
-      onRefresh();
     }
   }
 
@@ -306,7 +299,7 @@ export function AdminGalleryTab({
                 </button>
                 <button
                   type="button"
-                  onClick={() => handleDeleteGalleryItem(item)}
+                  onClick={() => onDeleteGallery(item)}
                   className="min-h-[40px] border border-[#ea301f]/50 px-3 font-mono-tech text-xs text-[#ea301f] hover:bg-[#ea301f] hover:text-[#ffffe3] press-tactile"
                 >
                   Hapus

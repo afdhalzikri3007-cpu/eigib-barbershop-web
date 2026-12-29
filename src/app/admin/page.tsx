@@ -9,6 +9,9 @@ import { AdminFaqsTab } from "@/components/admin/AdminFaqsTab";
 import { AdminGalleryTab } from "@/components/admin/AdminGalleryTab";
 import {
   CancelReservationModal,
+  DeleteFaqModal,
+  DeleteGalleryModal,
+  DeleteTestimonialModal,
   EditFaqModal,
   EditGalleryModal,
   EditProductModal,
@@ -92,6 +95,18 @@ function AdminDashboardContent() {
 
   const [noShowTargetId, setNoShowTargetId] = useState<number | null>(null);
   const [submittingNoShow, setSubmittingNoShow] = useState(false);
+
+  const [deletingFaq, setDeletingFaq] = useState<AdminFaqItem | null>(null);
+  const [submittingDeleteFaq, setSubmittingDeleteFaq] = useState(false);
+
+  const [deletingTestimonial, setDeletingTestimonial] =
+    useState<AdminTestimonial | null>(null);
+  const [submittingDeleteTestimonial, setSubmittingDeleteTestimonial] =
+    useState(false);
+
+  const [deletingGallery, setDeletingGallery] =
+    useState<AdminGalleryItem | null>(null);
+  const [submittingDeleteGallery, setSubmittingDeleteGallery] = useState(false);
 
   const [announcementDraft, setAnnouncementDraft] = useState("");
   const [blockDate, setBlockDate] = useState("");
@@ -334,6 +349,72 @@ function AdminDashboardContent() {
     }
   }
 
+  async function handleConfirmDeleteFaq() {
+    if (!deletingFaq) return;
+    setSubmittingDeleteFaq(true);
+    try {
+      const res = await fetch(`/api/admin/faqs/${deletingFaq.id}`, {
+        method: "DELETE",
+      });
+      const json = await res.json();
+      if (res.ok && json.success) {
+        toast.success("FAQ dihapus.");
+        setDeletingFaq(null);
+        loadAll();
+      } else {
+        toast.error(json?.error?.message || "Gagal menghapus FAQ.");
+      }
+    } catch {
+      toast.error("Koneksi terputus saat menghapus FAQ.");
+    } finally {
+      setSubmittingDeleteFaq(false);
+    }
+  }
+
+  async function handleConfirmDeleteTestimonial() {
+    if (!deletingTestimonial) return;
+    setSubmittingDeleteTestimonial(true);
+    try {
+      const res = await fetch(`/api/admin/testimonials/${deletingTestimonial.id}`, {
+        method: "DELETE",
+      });
+      const json = await res.json();
+      if (res.ok && json.success) {
+        toast.success("Testimoni dihapus.");
+        setDeletingTestimonial(null);
+        loadAll();
+      } else {
+        toast.error(json?.error?.message || "Gagal menghapus testimoni.");
+      }
+    } catch {
+      toast.error("Koneksi terputus saat menghapus testimoni.");
+    } finally {
+      setSubmittingDeleteTestimonial(false);
+    }
+  }
+
+  async function handleConfirmDeleteGallery() {
+    if (!deletingGallery) return;
+    setSubmittingDeleteGallery(true);
+    try {
+      const res = await fetch(`/api/admin/gallery/${deletingGallery.id}`, {
+        method: "DELETE",
+      });
+      const json = await res.json();
+      if (res.ok && json.success) {
+        toast.success("Item gallery dihapus.");
+        setDeletingGallery(null);
+        loadAll();
+      } else {
+        toast.error(json?.error?.message || "Gagal menghapus item gallery.");
+      }
+    } catch {
+      toast.error("Koneksi terputus saat menghapus item gallery.");
+    } finally {
+      setSubmittingDeleteGallery(false);
+    }
+  }
+
   const pendingCount = reservations.filter((r) => r.status === "PENDING").length;
   const pendingTestimonialsCount = testimonials.filter((t) => !t.is_approved).length;
   const defaultWalkInServiceId = services[0]?.id ?? 0;
@@ -479,6 +560,7 @@ function AdminDashboardContent() {
                 services={services}
                 onRefresh={loadAll}
                 onEditGallery={setEditingGallery}
+                onDeleteGallery={setDeletingGallery}
               />
             )}
 
@@ -487,6 +569,7 @@ function AdminDashboardContent() {
                 testimonials={testimonials}
                 pendingTestimonialsCount={pendingTestimonialsCount}
                 onRefresh={loadAll}
+                onDeleteTestimonial={setDeletingTestimonial}
               />
             )}
 
@@ -495,6 +578,7 @@ function AdminDashboardContent() {
                 faqs={faqs}
                 onRefresh={loadAll}
                 onEditFaq={setEditingFaq}
+                onDeleteFaq={setDeletingFaq}
               />
             )}
 
@@ -577,6 +661,27 @@ function AdminDashboardContent() {
             submitting={submittingNoShow}
             onClose={() => setNoShowTargetId(null)}
             onConfirm={handleConfirmNoShow}
+          />
+
+          <DeleteFaqModal
+            item={deletingFaq}
+            submitting={submittingDeleteFaq}
+            onClose={() => setDeletingFaq(null)}
+            onConfirm={handleConfirmDeleteFaq}
+          />
+
+          <DeleteTestimonialModal
+            item={deletingTestimonial}
+            submitting={submittingDeleteTestimonial}
+            onClose={() => setDeletingTestimonial(null)}
+            onConfirm={handleConfirmDeleteTestimonial}
+          />
+
+          <DeleteGalleryModal
+            item={deletingGallery}
+            submitting={submittingDeleteGallery}
+            onClose={() => setDeletingGallery(null)}
+            onConfirm={handleConfirmDeleteGallery}
           />
         </div>
       </div>

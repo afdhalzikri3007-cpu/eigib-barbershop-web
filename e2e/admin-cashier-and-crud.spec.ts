@@ -77,12 +77,7 @@ test.describe("Aksi Kasir Owner, CRUD Penuh & Pengaturan Toko (/admin)", () => {
     await expect(page).toHaveURL(/\/admin/);
     await page.waitForLoadState("networkidle");
 
-    // Terima dialog window.confirm untuk tombol Hapus
-    page.on("dialog", async (dialog) => {
-      await dialog.accept();
-    });
-
-    // 1. CRUD FAQ: Tambah -> Hapus
+    // 1. CRUD FAQ: Tambah -> Hapus via Popup Konfirmasi
     await openAdminTab(page, /^FAQ$/i);
     const faqQuestion = `Pertanyaan Uji E2E ${suffix}?`;
     await page.locator("#faq-question").fill(faqQuestion);
@@ -93,12 +88,13 @@ test.describe("Aksi Kasir Owner, CRUD Penuh & Pengaturan Toko (/admin)", () => {
     const faqCard = page
       .locator("div")
       .filter({ hasText: faqQuestion })
-      .filter({ has: page.getByRole("button", { name: /Hapus/i }) })
+      .filter({ has: page.getByRole("button", { name: /^Hapus$/i }) })
       .last();
-    await faqCard.getByRole("button", { name: /Hapus/i }).click();
+    await faqCard.getByRole("button", { name: /^Hapus$/i }).click();
+    await page.getByRole("button", { name: /Ya, Hapus FAQ/i }).last().click();
     await expect(page.locator("body")).not.toContainText(faqQuestion);
 
-    // 2. CRUD Gallery: Tambah dengan upload gambar PNG -> Hapus
+    // 2. CRUD Gallery: Tambah dengan upload gambar PNG -> Hapus via Popup Konfirmasi
     await openAdminTab(page, /^GALLERY$/i);
     const galleryTitle = `E2E Cut ${suffix}`;
     await page.locator('input[placeholder*="Skin Fade"], input[id*="gal"], input[type="text"]').first().fill(galleryTitle);
@@ -114,9 +110,10 @@ test.describe("Aksi Kasir Owner, CRUD Penuh & Pengaturan Toko (/admin)", () => {
     const galleryCard = page
       .locator("div")
       .filter({ hasText: galleryTitle })
-      .filter({ has: page.getByRole("button", { name: /Hapus/i }) })
+      .filter({ has: page.getByRole("button", { name: /^Hapus$/i }) })
       .last();
-    await galleryCard.getByRole("button", { name: /Hapus/i }).click();
+    await galleryCard.getByRole("button", { name: /^Hapus$/i }).click();
+    await page.getByRole("button", { name: /Ya, Hapus Foto/i }).last().click();
     await expect(page.locator("body")).not.toContainText(galleryTitle);
 
     // 3. Pengaturan Toko: Blokir Slot H+6 lalu Buka Kembali + Simpan Info Rekening
