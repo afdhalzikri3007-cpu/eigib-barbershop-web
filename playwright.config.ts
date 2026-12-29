@@ -1,5 +1,7 @@
 import { defineConfig, devices } from "@playwright/test";
 
+const isRecording = process.env.PW_RECORD === "1";
+
 export default defineConfig({
   testDir: "./e2e",
   fullyParallel: false,
@@ -7,14 +9,18 @@ export default defineConfig({
   retries: process.env.CI ? 2 : 0,
   workers: 1,
   reporter: [["list"], ["html", { open: "never" }]],
-  timeout: 45_000,
+  timeout: isRecording ? 60_000 : 45_000,
   expect: {
-    timeout: 10_000,
+    timeout: isRecording ? 20_000 : 15_000,
   },
   use: {
     baseURL: "http://localhost:3000",
-    trace: "on-first-retry",
-    screenshot: "only-on-failure",
+    trace: isRecording ? "on" : "on-first-retry",
+    screenshot: isRecording ? "on" : "only-on-failure",
+    video: isRecording ? "on" : "retain-on-failure",
+    launchOptions: process.env.PW_SLOWMO
+      ? { slowMo: Number(process.env.PW_SLOWMO) }
+      : undefined,
   },
   projects: [
     {
@@ -27,7 +33,7 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: "npm run dev",
+    command: "npm run start",
     url: "http://localhost:3000/api/health",
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,

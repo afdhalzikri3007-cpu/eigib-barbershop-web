@@ -9,6 +9,7 @@
     "lint": "eslint",
     "test": "vitest run",
     "test:e2e": "playwright test",
+    "test:e2e:headed": "playwright test --headed",
     "db:seed": "tsx prisma/seed.ts"
   },
   "prisma": {
